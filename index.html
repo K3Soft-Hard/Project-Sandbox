@@ -97,32 +97,17 @@
       border-color: var(--border-active);
     }
 
-    button.active {
-      background: var(--text);
-      color: var(--bg);
-      border-color: var(--text);
-      font-weight: 600;
-    }
-
     .toolbar {
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+      margin-bottom: 20px;
     }
 
     .search-box {
       flex: 1;
-      min-width: 220px;
-      max-width: 340px;
+      max-width: 420px;
     }
 
     .search-box input {
@@ -131,13 +116,38 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 7px 11px;
-      font-size: 0.85rem;
+      padding: 8px 12px;
+      font-size: 0.86rem;
       outline: none;
     }
 
     .search-box input:focus {
       border-color: var(--border-active);
+    }
+
+    .count {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .section {
+      margin-bottom: 26px;
+    }
+
+    .section-title {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .section-title.pinned-label {
+      color: var(--pin);
     }
 
     .grid {
@@ -209,7 +219,7 @@
       border: 1px solid transparent;
       color: var(--muted);
       padding: 2px 6px;
-      font-size: 0.85rem;
+      font-size: 0.9rem;
       line-height: 1;
       border-radius: 4px;
       flex-shrink: 0;
@@ -265,14 +275,14 @@
     </header>
 
     <div class="toolbar">
-      <div class="tabs" id="tabs"></div>
       <div class="search-box">
         <input type="search" id="searchInput" placeholder="Search projects..." autocomplete="off" />
       </div>
+      <div class="count" id="countLabel"></div>
     </div>
 
     <div class="status" id="status">Loading projects...</div>
-    <div class="grid" id="grid"></div>
+    <div id="content"></div>
   </div>
 
   <script>
@@ -285,7 +295,6 @@
     const FALLBACK_REPO = { owner: "K3Soft-Hard", repo: "project-sandbox" };
 
     let projects = [];
-    let activeFilter = "all";
     let pinnedIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.pins) || "[]"));
 
     function applyTheme(theme) {
@@ -408,69 +417,101 @@
       return treeData.tree;
     }
 
-    function renderTabs() {
-      const tabsEl = document.getElementById("tabs");
-      const counts = {
-        all: projects.length,
-        pinned: 0,
-        "single-file": 0,
-        folder: 0
+    function buildCard(p) {
+      const isPinned = pinnedIds.has(p.id);
+      const card = document.createElement("a");
+      card.className = isPinned ? "card pinned" : "card";
+      card.href = p.href;
+
+      const head = document.createElement("div");
+      head.className = "card-head";
+
+      const titleGroup = document.createElement("div");
+      titleGroup.className = "title-group";
+
+      const title = document.createElement("div");
+      title.className = "title";
+      title.textContent = p.title;
+
+      const detected = document.createElement("span");
+      detected.className = "detected-file";
+      detected.textContent = p.detectedPath;
+
+      titleGroup.append(title, detected);
+
+      const pinBtn = document.createElement("button");
+      pinBtn.type = "button";
+      pinBtn.className = isPinned ? "pin-btn pinned" : "pin-btn";
+      pinBtn.title = isPinned ? "Unpin favorite" : "Pin to favorites";
+      pinBtn.textContent = isPinned ? "★" : "☆";
+      pinBtn.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (pinnedIds.has(p.id)) {
+          pinnedIds.delete(p.id);
+        } else {
+          pinnedIds.add(p.id);
+        }
+        savePins();
+        render();
       };
 
-      for (const p of projects) {
-        if (pinnedIds.has(p.id)) counts.pinned++;
-        counts[p.type]++;
-      }
+      head.append(titleGroup, pinBtn);
 
-      const tabOrder = [
-        "all",
-        ...(counts.pinned > 0 ? ["pinned"] : []),
-        ...(counts["single-file"] > 0 ? ["single-file"] : []),
-        ...(counts.folder > 0 ? ["folder"] : [])
-      ];
+      const foot = document.createElement("div");
+      foot.className = "card-foot";
 
-      if (activeFilter === "pinned" && counts.pinned === 0) activeFilter = "all";
+      const typeLabel = document.createElement("span");
+      typeLabel.textContent = p.type;
 
-      tabsEl.innerHTML = "";
-      for (const key of tabOrder) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = `${key} (${counts[key]})`;
-        if (key === activeFilter) btn.classList.add("active");
-        btn.onclick = () => {
-          activeFilter = key;
-          renderTabs();
-          renderGrid();
-        };
-        tabsEl.appendChild(btn);
-      }
+      const sizeLabel = document.createElement("span");
+      sizeLabel.className = p.bytes < 1024 ? "size" : "";
+      sizeLabel.textContent = formatSize(p.bytes);
+
+      foot.append(typeLabel, sizeLabel);
+      card.append(head, foot);
+      return card;
     }
 
-    function renderGrid() {
-      const gridEl = document.getElementById("grid");
+    function renderSection(label, items, isPinnedSection = false) {
+      const section = document.createElement("section");
+      section.className = "section";
+
+      if (label) {
+        const heading = document.createElement("div");
+        heading.className = isPinnedSection ? "section-title pinned-label" : "section-title";
+        heading.textContent = label;
+        section.appendChild(heading);
+      }
+
+      const grid = document.createElement("div");
+      grid.className = "grid";
+      for (const item of items) {
+        grid.appendChild(buildCard(item));
+      }
+
+      section.appendChild(grid);
+      return section;
+    }
+
+    function render() {
+      const contentEl = document.getElementById("content");
       const statusEl = document.getElementById("status");
+      const countEl = document.getElementById("countLabel");
       const query = document.getElementById("searchInput").value.trim().toLowerCase();
 
-      const visible = projects
-        .filter((p) => {
-          if (activeFilter === "pinned" && !pinnedIds.has(p.id)) return false;
-          if (activeFilter === "single-file" && p.type !== "single-file") return false;
-          if (activeFilter === "folder" && p.type !== "folder") return false;
-          if (!query) return true;
-          return (
-            p.title.toLowerCase().includes(query) ||
-            p.detectedPath.toLowerCase().includes(query)
-          );
-        })
-        .sort((a, b) => {
-          const aPin = pinnedIds.has(a.id) ? 0 : 1;
-          const bPin = pinnedIds.has(b.id) ? 0 : 1;
-          return aPin - bPin || a.title.localeCompare(b.title);
-        });
+      const matching = projects.filter((p) => {
+        if (!query) return true;
+        return (
+          p.title.toLowerCase().includes(query) ||
+          p.detectedPath.toLowerCase().includes(query)
+        );
+      });
 
-      gridEl.innerHTML = "";
+      countEl.textContent = `${matching.length} ${matching.length === 1 ? "project" : "projects"}`;
+      contentEl.innerHTML = "";
 
-      if (visible.length === 0) {
+      if (matching.length === 0) {
         statusEl.style.display = "block";
         statusEl.textContent = "No matching projects.";
         return;
@@ -478,61 +519,21 @@
 
       statusEl.style.display = "none";
 
-      for (const p of visible) {
-        const isPinned = pinnedIds.has(p.id);
-        const card = document.createElement("a");
-        card.className = isPinned ? "card pinned" : "card";
-        card.href = p.href;
+      const pinned = matching
+        .filter((p) => pinnedIds.has(p.id))
+        .sort((a, b) => a.title.localeCompare(b.title));
 
-        const head = document.createElement("div");
-        head.className = "card-head";
+      const others = matching
+        .filter((p) => !pinnedIds.has(p.id))
+        .sort((a, b) => a.title.localeCompare(b.title));
 
-        const titleGroup = document.createElement("div");
-        titleGroup.className = "title-group";
-
-        const title = document.createElement("div");
-        title.className = "title";
-        title.textContent = p.title;
-
-        const detected = document.createElement("span");
-        detected.className = "detected-file";
-        detected.textContent = p.detectedPath;
-
-        titleGroup.append(title, detected);
-
-        const pinBtn = document.createElement("button");
-        pinBtn.type = "button";
-        pinBtn.className = isPinned ? "pin-btn pinned" : "pin-btn";
-        pinBtn.title = isPinned ? "Unpin favorite" : "Pin to top";
-        pinBtn.textContent = isPinned ? "★" : "☆";
-        pinBtn.onclick = (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          if (pinnedIds.has(p.id)) {
-            pinnedIds.delete(p.id);
-          } else {
-            pinnedIds.add(p.id);
-          }
-          savePins();
-          renderTabs();
-          renderGrid();
-        };
-
-        head.append(titleGroup, pinBtn);
-
-        const foot = document.createElement("div");
-        foot.className = "card-foot";
-
-        const typeLabel = document.createElement("span");
-        typeLabel.textContent = p.type;
-
-        const sizeLabel = document.createElement("span");
-        sizeLabel.className = p.bytes < 1024 ? "size" : "";
-        sizeLabel.textContent = formatSize(p.bytes);
-
-        foot.append(typeLabel, sizeLabel);
-        card.append(head, foot);
-        gridEl.appendChild(card);
+      if (pinned.length > 0) {
+        contentEl.appendChild(renderSection(`Pinned (${pinned.length})`, pinned, true));
+        if (others.length > 0) {
+          contentEl.appendChild(renderSection(`All Projects (${others.length})`, others, false));
+        }
+      } else {
+        contentEl.appendChild(renderSection("", others, false));
       }
     }
 
@@ -559,8 +560,7 @@
       try {
         const tree = await loadTree(config, bypassCache);
         projects = extractProjects(tree);
-        renderTabs();
-        renderGrid();
+        render();
       } catch (err) {
         statusEl.style.display = "block";
         statusEl.textContent = `Failed to load repo tree (${err.message}).`;
@@ -573,7 +573,7 @@
     };
 
     document.getElementById("reloadBtn").onclick = hardReload;
-    document.getElementById("searchInput").oninput = renderGrid;
+    document.getElementById("searchInput").oninput = render;
 
     const url = new URL(window.location.href);
     const hasReloadParam = url.searchParams.has("_r");
