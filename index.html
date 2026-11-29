@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Sandbox</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0b0b0b;
+      --surface-hover: #141414;
+      --border: #1f1f1f;
+      --border-active: #444444;
+      --text: #f0f0f0;
+      --muted: #808080;
+      --pin: #e5c07b;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.45;
+      padding: 28px 16px 64px;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .meta {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-active);
+    }
+
+    button.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+      font-weight: 600;
+    }
+
+    .config {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .config.open {
+      display: block;
+    }
+
+    .config p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .config-fields {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    input {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 11px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--border-active);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+      max-width: 340px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--surface);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 10px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .card:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-active);
+    }
+
+    .card.pinned {
+      border-color: #362f1d;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .pin-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 2px 6px;
+      font-size: 0.85rem;
+      line-height: 1;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .pin-btn:hover {
+      background: var(--bg);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .pin-btn.pinned {
+      color: var(--pin);
+    }
+
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .size {
+      color: var(--text);
+    }
+
+    .status {
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 36px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1 id="heading">Project Sandbox</h1>
+        <div class="meta" id="repoMeta">Detecting repository...</div>
+      </div>
+      <div class="actions">
+        <button type="button" id="toggleConfigBtn">Repo</button>
+        <button type="button" id="syncBtn">Sync</button>
+      </div>
+    </header>
+
+    <div class="config" id="configPanel">
+      <p>Auto-detected on GitHub Pages. Set manually for local testing or custom domains:</p>
+      <div class="config-fields">
+        <input type="text" id="ownerInput" placeholder="username" />
+        <input type="text" id="repoInput" placeholder="project-sandbox" />
+        <input type="text" id="branchInput" placeholder="branch (main)" />
+        <button type="button" id="saveConfigBtn">Save</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="tabs" id="tabs"></div>
+      <div class="search-box">
+        <input type="search" id="searchInput" placeholder="Search projects..." autocomplete="off" />
+      </div>
+    </div>
+
+    <div class="status" id="status">Loading projects...</div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      config: "project_sandbox_config_v1",
+      cache: "project_sandbox_tree_v1",
+      pins: "project_sandbox_pins_v1"
+    };
+    const CACHE_TTL = 10 * 60 * 1000;
+
+    let projects = [];
+    let activeFilter = "all";
+    let pinnedPaths = new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.pins) || "[]"));
+
+    function savePins() {
+      localStorage.setItem(STORAGE_KEYS.pins, JSON.stringify([...pinnedPaths]));
+    }
+
+    function getRepoConfig() {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.config) || "null");
+      if (saved && saved.owner && saved.repo) {
+        return { owner: saved.owner, repo: saved.repo, branch: saved.branch || "main" };
+      }
+
+      const host = window.location.hostname;
+      const segments = window.location.pathname.split("/").filter(Boolean);
+
+      if (host.endsWith(".github.io")) {
+        const owner = host.replace(".github.io", "");
+        const repo = segments.length > 0 ? segments[0] : `${owner}.github.io`;
+        return { owner, repo, branch: "main" };
+      }
+
+      return { owner: "", repo: "", branch: "main" };
+    }
+
+    function toTitle(slug) {
+      return slug
+        .replace(/\.html?$/i, "")
+        .replace(/[-_]+/g, " ")
+        .replace(/\b\w/g, (char) => char.toUpperCase());
+    }
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function extractProjects(tree) {
+      const blobs = tree.filter((item) => item.type === "blob");
+      const folderSizes = {};
+
+      for (const item of blobs) {
+        const parts = item.path.split("/");
+        if (parts.length >= 3) {
+          const folder = `${parts[0]}/${parts[1]}`;
+          folderSizes[folder] = (folderSizes[folder] || 0) + (item.size || 0);
+        }
+      }
+
+      const list = [];
+      const seen = new Set();
+
+      for (const item of blobs) {
+        const parts = item.path.split("/");
+        if (parts.length < 2) continue;
+        if (parts.some((p) => p.startsWith(".") || p.startsWith("_"))) continue;
+
+        const category = parts[0];
+
+        // Multi-file project: category/project-name/index.html
+        if (parts.length === 3 && /^index\.html?$/i.test(parts[2])) {
+          const id = `${category}/${parts[1]}`;
+          if (seen.has(id)) continue;
+          seen.add(id);
+
+          list.push({
+            id,
+            title: toTitle(parts[1]),
+            category,
+            href: `./${id}/`,
+            bytes: folderSizes[id] || item.size || 0
+          });
+        }
+
+        // Single-file project (ideal for <1KB experiments): category/tool.html
+        if (parts.length === 2 && /\.html?$/i.test(parts[1])) {
+          list.push({
+            id: item.path,
+            title: toTitle(parts[1]),
+            category,
+            href: `./${item.path}`,
+            bytes: item.size || 0
+          });
+        }
+      }
+
+      return list;
+    }
+
+    async function loadTree(config, force = false) {
+      const key = `${config.owner}/${config.repo}@${config.branch}`;
+      if (!force) {
+        const cached = JSON.parse(localStorage.getItem(STORAGE_KEYS.cache) || "null");
+        if (cached && cached.key === key && Date.now() - cached.time < CACHE_TTL) {
+          return cached.tree;
+        }
+      }
+
+      const branches = config.branch === "main" ? ["main", "master"] : [config.branch];
+      let lastErr = null;
+
+      for (const branch of branches) {
+        const url = `https://api.github.com/repos/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repo)}/git/trees/${encodeURIComponent(branch)}?recursive=1`;
+        const response = await fetch(url);
+        if (response.ok) {
+          const data = await response.json();
+          localStorage.setItem(
+            STORAGE_KEYS.cache,
+            JSON.stringify({ key, time: Date.now(), tree: data.tree })
+          );
+          return data.tree;
+        }
+        lastErr = new Error(`HTTP ${response.status}`);
+      }
+
+      throw lastErr;
+    }
+
+    function renderTabs() {
+      const tabsEl = document.getElementById("tabs");
+      const counts = { all: projects.length, pinned: 0 };
+
+      for (const p of projects) {
+        if (pinnedPaths.has(p.id)) counts.pinned++;
+        counts[p.category] = (counts[p.category] || 0) + 1;
+      }
+
+      const categories = Object.keys(counts)
+        .filter((k) => k !== "all" && k !== "pinned")
+        .sort();
+
+      const tabOrder = ["all", ...(counts.pinned > 0 ? ["pinned"] : []), ...categories];
+      if (activeFilter === "pinned" && counts.pinned === 0) activeFilter = "all";
+
+      tabsEl.innerHTML = "";
+      for (const key of tabOrder) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = `${key} (${counts[key]})`;
+        if (key === activeFilter) btn.classList.add("active");
+        btn.onclick = () => {
+          activeFilter = key;
+          renderTabs();
+          renderGrid();
+        };
+        tabsEl.appendChild(btn);
+      }
+    }
+
+    function renderGrid() {
+      const gridEl = document.getElementById("grid");
+      const statusEl = document.getElementById("status");
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      const visible = projects
+        .filter((p) => {
+          if (activeFilter === "pinned" && !pinnedPaths.has(p.id)) return false;
+          if (activeFilter !== "all" && activeFilter !== "pinned" && p.category !== activeFilter) {
+            return false;
+          }
+          if (!query) return true;
+          return (
+            p.title.toLowerCase().includes(query) ||
+            p.id.toLowerCase().includes(query) ||
+            p.category.toLowerCase().includes(query)
+          );
+        })
+        .sort((a, b) => {
+          const aPin = pinnedPaths.has(a.id) ? 0 : 1;
+          const bPin = pinnedPaths.has(b.id) ? 0 : 1;
+          return aPin - bPin || a.title.localeCompare(b.title);
+        });
+
+      gridEl.innerHTML = "";
+
+      if (visible.length === 0) {
+        statusEl.style.display = "block";
+        statusEl.textContent = "No matching projects.";
+        return;
+      }
+
+      statusEl.style.display = "none";
+
+      for (const p of visible) {
+        const isPinned = pinnedPaths.has(p.id);
+        const card = document.createElement("a");
+        card.className = isPinned ? "card pinned" : "card";
+        card.href = p.href;
+
+        const head = document.createElement("div");
+        head.className = "card-head";
+
+        const title = document.createElement("div");
+        title.className = "title";
+        title.textContent = p.title;
+
+        const pinBtn = document.createElement("button");
+        pinBtn.type = "button";
+        pinBtn.className = isPinned ? "pin-btn pinned" : "pin-btn";
+        pinBtn.title = isPinned ? "Unpin favorite" : "Pin to top";
+        pinBtn.textContent = isPinned ? "★" : "☆";
+        pinBtn.onclick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (pinnedPaths.has(p.id)) {
+            pinnedPaths.delete(p.id);
+          } else {
+            pinnedPaths.add(p.id);
+          }
+          savePins();
+          renderTabs();
+          renderGrid();
+        };
+
+        head.append(title, pinBtn);
+
+        const foot = document.createElement("div");
+        foot.className = "card-foot";
+
+        const pathLabel = document.createElement("span");
+        pathLabel.textContent = p.id;
+
+        const sizeLabel = document.createElement("span");
+        sizeLabel.className = p.bytes < 1024 ? "size" : "";
+        sizeLabel.textContent = formatSize(p.bytes);
+
+        foot.append(pathLabel, sizeLabel);
+        card.append(head, foot);
+        gridEl.appendChild(card);
+      }
+    }
+
+    async function boot(force = false) {
+      const config = getRepoConfig();
+      const metaEl = document.getElementById("repoMeta");
+      const statusEl = document.getElementById("status");
+
+      document.getElementById("ownerInput").value = config.owner;
+      document.getElementById("repoInput").value = config.repo;
+      document.getElementById("branchInput").value = config.branch;
+
+      if (!config.owner || !config.repo) {
+        metaEl.textContent = "Local mode — configure repository to load tree";
+        statusEl.textContent = "Set your GitHub username and repo above.";
+        document.getElementById("configPanel").classList.add("open");
+        return;
+      }
+
+      metaEl.textContent = `${config.owner}/${config.repo}`;
+      statusEl.style.display = "block";
+      statusEl.textContent = "Loading projects...";
+
+      try {
+        const tree = await loadTree(config, force);
+        projects = extractProjects(tree);
+        renderTabs();
+        renderGrid();
+      } catch (err) {
+        statusEl.style.display = "block";
+        statusEl.textContent = `Failed to load repo tree (${err.message}).`;
+      }
+    }
+
+    document.getElementById("toggleConfigBtn").onclick = () => {
+      document.getElementById("configPanel").classList.toggle("open");
+    };
+
+    document.getElementById("saveConfigBtn").onclick = () => {
+      const owner = document.getElementById("ownerInput").value.trim();
+      const repo = document.getElementById("repoInput").value.trim();
+      const branch = document.getElementById("branchInput").value.trim() || "main";
+      localStorage.setItem(STORAGE_KEYS.config, JSON.stringify({ owner, repo, branch }));
+      document.getElementById("configPanel").classList.remove("open");
+      boot(true);
+    };
+
+    document.getElementById("syncBtn").onclick = () => boot(true);
+    document.getElementById("searchInput").oninput = renderGrid;
+
+    boot(false);
+  </script>
+</body>
+</html>
