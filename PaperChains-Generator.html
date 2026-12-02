@@ -197,7 +197,6 @@
     margin-top: 8px;
   }
 
-  /* Native Document List for Added Sources */
   .doc-list {
     margin: 14px 0;
     border: 1px solid var(--border);
@@ -330,31 +329,32 @@
     border: 1px solid var(--border);
   }
 
-  .btn-next-section {
-    background: var(--surface-2);
-    color: var(--text);
-    border: 1px solid var(--border);
+  .next-wrap {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 14px 16px;
+    justify-content: flex-end;
     margin-bottom: 16px;
   }
 
-  .btn-next-section:hover {
-    border-color: var(--accent);
-  }
-
-  .btn-next-section span.next-label {
-    font-size: 0.78rem;
-    color: var(--text-dim);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-
-  .btn-next-section span.next-dest {
+  .btn-next {
+    width: auto;
+    padding: 9px 16px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    font-size: 0.84rem;
     font-weight: 600;
-    color: var(--accent);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .btn-next:hover {
+    border-color: var(--accent);
+    background: var(--surface-3);
+  }
+
+  .btn-next:active {
+    opacity: 0.8;
   }
 
   .output-box {
@@ -391,7 +391,6 @@
     font-weight: 600;
   }
 
-  /* Modern Dark Preview Table */
   .table-wrap {
     overflow-x: auto;
     border: 1px solid var(--border);
@@ -420,11 +419,14 @@
     font-weight: 600;
   }
 
+  .modern-table th.ctx-col {
+    color: var(--accent);
+  }
+
   .modern-table tr:last-child td {
     border-bottom: none;
   }
 
-  /* Saved Models List */
   .saved-list {
     display: flex;
     flex-direction: column;
@@ -475,7 +477,6 @@
     color: var(--danger);
   }
 
-  /* Modal Overlay */
   .modal-backdrop {
     display: none;
     position: fixed;
@@ -512,7 +513,6 @@
     margin: auto;
   }
 
-  /* Actual A4 Paper Layout inside Modal & Print */
   .a4-paper-doc {
     background: #ffffff;
     color: #000000;
@@ -522,6 +522,7 @@
     padding: 28px 32px;
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     border-radius: 4px;
+    overflow-x: auto;
   }
 
   .a4-header {
@@ -581,7 +582,6 @@
     font-weight: 700;
   }
 
-  /* Interactive Guide */
   .stepper-nav {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -744,16 +744,15 @@
       </div>
     </div>
 
-    <!-- Clean Native List (Tap any row to edit) -->
     <div class="doc-list" id="docList"></div>
 
     <div class="grid-2">
       <div class="field">
-        <label>Context Window (Words in Context, e.g. 2 or 100)</label>
+        <label>Context Window (Creates N Input Columns)</label>
         <input type="number" id="contextSize" value="2" min="1" max="500">
       </div>
       <div class="field">
-        <label>Max Context Rows in Table</label>
+        <label>Max Rows in Table</label>
         <input type="number" id="vocabLimit" value="36" min="5" max="200">
       </div>
     </div>
@@ -768,10 +767,9 @@
     </div>
   </div>
 
-  <button class="btn btn-next-section" onclick="switchTab('sim')">
-    <span class="next-label">Next Section</span>
-    <span class="next-dest">2. Simulator &rarr;</span>
-  </button>
+  <div class="next-wrap">
+    <button class="btn btn-next" onclick="switchTab('sim')">Next &rarr;</button>
+  </div>
 </section>
 
 <!-- TAB 2: SIMULATOR & SAVED MODELS -->
@@ -805,7 +803,6 @@
     <div class="output-box" id="simOutput">Build or load a model first, then click Generate Text...</div>
   </div>
 
-  <!-- SAVED MODELS & JSON EXPORT AT THE END -->
   <div class="card">
     <div class="card-header">
       <span class="card-title">Save & Export Model</span>
@@ -825,10 +822,9 @@
     <div class="saved-list" id="savedModelsList"></div>
   </div>
 
-  <button class="btn btn-next-section" onclick="switchTab('paper')">
-    <span class="next-label">Next Section</span>
-    <span class="next-dest">3. Paper Matrix &rarr;</span>
-  </button>
+  <div class="next-wrap">
+    <button class="btn btn-next" onclick="switchTab('paper')">Next &rarr;</button>
+  </div>
 </section>
 
 <!-- TAB 3: MODERN PREVIEW TABLE & EXPORT TO PDF -->
@@ -836,8 +832,8 @@
   <div class="card">
     <div class="card-header">
       <div>
-        <span class="card-title">Word Transition Matrix</span>
-        <p style="font-size:0.8rem;color:var(--text-dim);">Modern preview of your context states and transitions</p>
+        <span class="card-title" id="matrixCardTitle">Word Transition Matrix</span>
+        <p style="font-size:0.8rem;color:var(--text-dim);" id="matrixCardSub">Each context word has its own dedicated column</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn btn-secondary" style="width:auto;padding:8px 14px;font-size:0.84rem;" onclick="openPdfPreview(false)">Preview A4 Paper</button>
@@ -847,10 +843,11 @@
 
     <div class="table-wrap">
       <table class="modern-table">
-        <thead>
+        <thead id="modernTableHead">
           <tr>
             <th>ID</th>
-            <th>CONTEXT (Last Words)</th>
+            <th class="ctx-col">WORD 1</th>
+            <th class="ctx-col">WORD 2</th>
             <th>ROLL 1–3 (Top)</th>
             <th>ROLL 4–5 (Mid)</th>
             <th>ROLL 6 (Low)</th>
@@ -858,17 +855,16 @@
         </thead>
         <tbody id="modernTableBody">
           <tr>
-            <td colspan="5" style="text-align:center;color:var(--text-dim);padding:20px;">Build a model in Tab 1 to populate this table.</td>
+            <td colspan="6" style="text-align:center;color:var(--text-dim);padding:20px;">Build a model in Tab 1 to populate this table.</td>
           </tr>
         </tbody>
       </table>
     </div>
   </div>
 
-  <button class="btn btn-next-section" onclick="switchTab('guide')">
-    <span class="next-label">Next Section</span>
-    <span class="next-dest">4. How to Use &rarr;</span>
-  </button>
+  <div class="next-wrap">
+    <button class="btn btn-next" onclick="switchTab('guide')">Next &rarr;</button>
+  </div>
 </section>
 
 <!-- TAB 4: HOW TO USE -->
@@ -888,10 +884,9 @@
     <div class="guide-stage" id="guideStage"></div>
   </div>
 
-  <button class="btn btn-next-section" onclick="switchTab('train')">
-    <span class="next-label">Back to Start</span>
-    <span class="next-dest">1. Corpus &rarr;</span>
-  </button>
+  <div class="next-wrap">
+    <button class="btn btn-next" onclick="switchTab('train')">Next &rarr;</button>
+  </div>
 </section>
 
 <!-- MODAL 1: EDIT SOURCE TEXT -->
@@ -942,25 +937,17 @@
         </div>
       </div>
 
-      <div class="a4-rules">
+      <div class="a4-rules" id="a4RulesText">
         <strong>HOW TO RUN ON PAPER:</strong>
-        <strong>1.</strong> Pick any row from <strong>CONTEXT</strong> and write those words down.
-        <strong>2.</strong> Roll a 6-sided die (or check stopwatch hundredths):
+        <strong>1.</strong> Pick any row and write down its context words (<strong>WORD 1 .. WORD N</strong>).
+        <strong>2.</strong> Roll a 6-sided die:
         <strong>[1–3]</strong> = Top | <strong>[4–5]</strong> = Mid | <strong>[6]</strong> = Low.
-        <strong>3.</strong> Append the chosen word, look at the last N words of your sentence, find that matching row in <strong>CONTEXT</strong>, and repeat!
+        <strong>3.</strong> Append the chosen word, shift your window to the last N words of your sentence, find the matching row, and repeat!
       </div>
 
       <div class="a4-section-title">Context Transition Matrix</div>
       <table class="a4-table">
-        <thead>
-          <tr>
-            <th style="width:36px;">ID</th>
-            <th>CONTEXT (Last Words)</th>
-            <th>ROLL 1–3 (Top)</th>
-            <th>ROLL 4–5 (Mid)</th>
-            <th>ROLL 6 (Low)</th>
-          </tr>
-        </thead>
+        <thead id="pdfTableHead"></thead>
         <tbody id="pdfTableBody"></tbody>
       </table>
     </div>
@@ -990,7 +977,6 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // Multi-File Upload & Drag/Drop
   const dropZone = document.getElementById('dropZone');
   const fileInput = document.getElementById('fileInput');
 
@@ -1092,7 +1078,6 @@
     });
   }
 
-  // Tap-to-Edit Modal Logic
   function openEditModal(index) {
     editingIndex = index;
     const src = corpusSources[index];
@@ -1127,13 +1112,11 @@
     return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   }
 
-  // Tokenizer
   function tokenize(text) {
     const clean = text.toLowerCase().replace(/([.!?])/g, ' $1 ');
     return clean.match(/[a-z0-9'áäčďéíĺľňóôŕšťúýž.!?]+/g) || [];
   }
 
-  // Build Model
   function trainModel() {
     const pendingPaste = document.getElementById('pasteBox').value.trim();
     if (pendingPaste) {
@@ -1172,7 +1155,7 @@
     }
 
     for (let i = 0; i < words.length - ctxSize; i++) {
-      const key = words.slice(i, i + ctxSize).join(' ');
+      const key = words.slice(i, i + ctxSize).join('\u001F');
       const nextWord = words[i + ctxSize];
 
       if (!model.transitions.has(key)) {
@@ -1203,7 +1186,6 @@
     badge.classList.add('ready');
   }
 
-  // Simple Simulator: Always replaces output cleanly based on chosen length
   function runGeneration() {
     if (!model.trained || model.transitions.size === 0) {
       alert('Build or load a model first.');
@@ -1229,12 +1211,12 @@
     } else {
       const allKeys = Array.from(model.transitions.keys());
       const randomKey = allKeys[Math.floor(Math.random() * allKeys.length)];
-      currentCtx = randomKey.split(' ');
+      currentCtx = randomKey.split('\u001F');
       output = [...currentCtx];
     }
 
     while (output.length < targetLength) {
-      const key = currentCtx.join(' ');
+      const key = currentCtx.join('\u001F');
       const nextMap = model.transitions.get(key);
 
       if (!nextMap || nextMap.size === 0) {
@@ -1275,13 +1257,11 @@
       currentCtx = output.slice(-ctxSize);
     }
 
-    // Trim strictly to targetLength if starter jump exceeded it
     output = output.slice(0, targetLength);
 
     let formatted = output.join(' ').replace(/\s+([.!?])/g, '$1');
     formatted = formatted.replace(/(^\s*\w|[.!?]\s+\w)/g, c => c.toUpperCase());
 
-    // Always fully replace output box content
     document.getElementById('simOutput').innerText = formatted;
   }
 
@@ -1290,12 +1270,29 @@
     alert('Output copied to clipboard!');
   }
 
-  // Render Modern Dark Preview Table & A4 PDF Print Table
   function renderAllTables() {
+    const N = model.contextSize;
+    document.getElementById('matrixCardTitle').innerText = `Word Transition Matrix (${N} Context Column${N > 1 ? 's' : ''})`;
+    document.getElementById('matrixCardSub').innerText = `Showing ${N} separate input word column${N > 1 ? 's' : ''} + 3 dice roll outputs`;
+
     document.getElementById('a4MetaInfo').innerHTML = `
-      Context: N=${model.contextSize} (${model.contextSize} word${model.contextSize > 1 ? 's' : ''})<br>
+      Context Columns: ${N}<br>
       States: ${model.transitions.size} | Corpus: ${model.totalWords} words
     `;
+
+    let modernHeadHtml = '<tr><th>ID</th>';
+    let pdfHeadHtml = '<tr><th style="width:34px;">ID</th>';
+
+    for (let c = 1; c <= N; c++) {
+      modernHeadHtml += `<th class="ctx-col">WORD ${c}</th>`;
+      pdfHeadHtml += `<th>WORD ${c}</th>`;
+    }
+
+    modernHeadHtml += '<th>ROLL 1–3 (Top)</th><th>ROLL 4–5 (Mid)</th><th>ROLL 6 (Low)</th></tr>';
+    pdfHeadHtml += '<th>ROLL 1–3</th><th>ROLL 4–5</th><th>ROLL 6</th></tr>';
+
+    document.getElementById('modernTableHead').innerHTML = modernHeadHtml;
+    document.getElementById('pdfTableHead').innerHTML = pdfHeadHtml;
 
     const modernBody = document.getElementById('modernTableBody');
     const pdfBody = document.getElementById('pdfTableBody');
@@ -1303,9 +1300,9 @@
     pdfBody.innerHTML = '';
 
     const sorted = Array.from(model.transitions.entries())
-      .map(([ctx, nextMap]) => {
+      .map(([ctxKey, nextMap]) => {
         const total = Array.from(nextMap.values()).reduce((a, b) => a + b, 0);
-        return { ctx, nextMap, total };
+        return { ctxWords: ctxKey.split('\u001F'), nextMap, total };
       })
       .sort((a, b) => b.total - a.total)
       .slice(0, model.vocabLimit);
@@ -1319,9 +1316,15 @@
       const o2 = (nextSorted[1] || nextSorted[0] || '.').toUpperCase();
       const o3 = (nextSorted[2] || nextSorted[1] || nextSorted[0] || '.').toUpperCase();
 
+      let ctxCells = '';
+      for (let c = 0; c < N; c++) {
+        const w = (item.ctxWords[c] || '-').toUpperCase();
+        ctxCells += `<td><strong>${escapeHtml(w)}</strong></td>`;
+      }
+
       const rowHtml = `
         <td>${index + 1}</td>
-        <td><strong>${escapeHtml(item.ctx.toUpperCase())}</strong></td>
+        ${ctxCells}
         <td>${escapeHtml(o1)}</td>
         <td>${escapeHtml(o2)}</td>
         <td>${escapeHtml(o3)}</td>
@@ -1337,7 +1340,6 @@
     });
   }
 
-  // PDF Preview Modal & Print Trigger
   function openPdfPreview(autoPrint = false) {
     if (!model.trained) {
       alert('Build a model in Tab 1 first.');
@@ -1353,8 +1355,7 @@
     document.getElementById('pdfModal').classList.remove('open');
   }
 
-  // Model Storage & JSON Export/Import
-  const STORAGE_KEY = 'paperchains_saved_models_v1';
+  const STORAGE_KEY = 'paperchains_saved_models_v2';
 
   function serializeModel(customName) {
     const transObj = {};
@@ -1382,7 +1383,8 @@
     model.transitions.clear();
 
     Object.entries(data.transitions).forEach(([key, nextObj]) => {
-      model.transitions.set(key, new Map(Object.entries(nextObj)));
+      const normalizedKey = key.includes('\u001F') ? key : key.split(' ').join('\u001F');
+      model.transitions.set(normalizedKey, new Map(Object.entries(nextObj)));
     });
 
     model.trained = true;
@@ -1478,7 +1480,6 @@
     event.target.value = '';
   }
 
-  // Interactive How-To-Use Guide
   function setGuideStep(step) {
     document.querySelectorAll('.step-pill').forEach((p, i) => p.classList.toggle('active', i === step));
     const stage = document.getElementById('guideStage');
@@ -1491,7 +1492,7 @@
           <li><strong>Upload files:</strong> Select one or multiple <code>.txt</code> files at once.</li>
           <li><strong>Add pasted text:</strong> Paste any paragraph and tap <em>+ Add Text</em>.</li>
           <li><strong>Tap to edit:</strong> Tap any added text row in the list to inspect or edit its title and content.</li>
-          <li><strong>Set Context Window:</strong> Enter any number of words (e.g., <code>2</code> for Trigram, or higher for longer context sequences).</li>
+          <li><strong>Context Window:</strong> Set any number <code>N</code>—the transition matrix will generate <code>N</code> separate input columns (<code>WORD 1</code> to <code>WORD N</code>).</li>
         </ul>
       `;
     } else if (step === 1) {
@@ -1499,15 +1500,15 @@
         <h3>2. Simulate & Save Your Model</h3>
         <p>Test your chain in the <strong>Simulator</strong> tab:</p>
         <ul class="guide-list">
-          <li><strong>Generate Text:</strong> Replaces the output box with a fresh generation of your exact chosen word length.</li>
+          <li><strong>Generate Text:</strong> Replaces the output box with a fresh generation matching your exact word length.</li>
           <li><strong>Temperature:</strong> Set to <code>0.0</code> for strict top-word choices, or <code>0.6–0.8</code> to mimic rolling a 6-sided die.</li>
-          <li><strong>Save & Export:</strong> Store named models in your browser or export them as <code>.json</code> files.</li>
+          <li><strong>Save & Export:</strong> Store named models in your browser or export them as <code>.json</code> files at the bottom of the Simulator tab.</li>
         </ul>
       `;
     } else if (step === 2) {
       stage.innerHTML = `
         <h3>3. Inspect & Export A4 PDF</h3>
-        <p>Open <strong>3. Paper Matrix</strong> to review your transition table:</p>
+        <p>Open <strong>3. Paper Matrix</strong> to review your multi-column transition table:</p>
         <ul class="guide-list">
           <li>Tap <strong>Preview A4 Paper</strong> to inspect the printable white A4 layout on screen.</li>
           <li>Tap <strong>Export to PDF</strong> to open the print dialog and save as PDF or print on paper.</li>
@@ -1519,11 +1520,11 @@
         <p>Take your printed A4 sheet, a pencil, and a 6-sided die:</p>
         <div class="demo-box">
           <strong>Example Loop (N=2):</strong><br><br>
-          1. Pick a starting row: <strong>[THE OLD]</strong><br>
+          1. Pick a starting row: <strong>WORD 1: THE | WORD 2: OLD</strong><br>
           2. Roll die: 1–3 &rarr; <strong>KING</strong> | 4–5 &rarr; <strong>KNIGHT</strong> | 6 &rarr; <strong>CASTLE</strong><br>
           <button class="dice-btn" onclick="rollGuideDie()">Roll Virtual Die</button>
           <div id="guideDiceResult" style="margin-top:8px;color:var(--success);"></div><br>
-          3. Move to the new last N words (e.g. <strong>[OLD KING]</strong>), find that row in the table, and repeat!
+          3. Shift your window to the new last N words (<strong>WORD 1: OLD | WORD 2: KING</strong>), find that row in the table, and repeat!
         </div>
       `;
     }
@@ -1534,7 +1535,7 @@
     let word = "KING";
     if (roll === 4 || roll === 5) word = "KNIGHT";
     if (roll === 6) word = "CASTLE";
-    document.getElementById('guideDiceResult').innerText = `Rolled ${roll} -> Next word: "${word}" (New context: [OLD ${word}])`;
+    document.getElementById('guideDiceResult').innerText = `Rolled ${roll} -> Next word: "${word}" (New context: WORD 1: OLD | WORD 2: ${word})`;
   }
 
   window.addEventListener('DOMContentLoaded', () => {
