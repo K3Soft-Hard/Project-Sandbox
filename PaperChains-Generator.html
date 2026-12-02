@@ -782,7 +782,7 @@
 
     <div class="field">
       <label>Starting Words / Prompt (Optional)</label>
-      <input type="text" id="promptInput" placeholder="e.g. The old king...">
+      <input type="text" id="promptInput" placeholder="e.g. Atóm alebo Chemická reakcia...">
     </div>
 
     <div class="grid-2">
@@ -815,7 +815,7 @@
     </div>
 
     <div class="paste-controls">
-      <input type="text" id="modelNameInput" placeholder="Model name (e.g. Kingdom Trigram)">
+      <input type="text" id="modelNameInput" placeholder="Model name (e.g. Chemistry Trigram)">
       <button class="btn btn-secondary" style="margin-top:0;max-width:170px;" onclick="saveNamedModel()">Save Model</button>
     </div>
 
@@ -1186,6 +1186,63 @@
     badge.classList.add('ready');
   }
 
+  // Helper: Resolve initial context from user prompt (handles shorter, exact, or partial matches)
+  function resolvePromptContext(promptWords, ctxSize) {
+    const allStateArrays = Array.from(model.transitions.keys()).map(k => k.split('\u001F'));
+
+    if (promptWords.length === 0) {
+      if (model.starters.length > 0) {
+        const s = model.starters[Math.floor(Math.random() * model.starters.length)];
+        return { output: [...s], currentCtx: [...s] };
+      }
+      const rnd = allStateArrays[Math.floor(Math.random() * allStateArrays.length)];
+      return { output: [...rnd], currentCtx: [...rnd] };
+    }
+
+    // 1. Exact match for the last ctxSize words of the prompt
+    if (promptWords.length >= ctxSize) {
+      const tail = promptWords.slice(-ctxSize);
+      if (model.transitions.has(tail.join('\u001F'))) {
+        return { output: [...promptWords], currentCtx: tail };
+      }
+    }
+
+    // 2. Prefix match: Find states in the model that START with the user's prompt words
+    const tailSlice = promptWords.slice(-Math.min(promptWords.length, ctxSize));
+    const prefixMatches = allStateArrays.filter(state =>
+      tailSlice.every((w, idx) => state[idx] === w)
+    );
+
+    if (prefixMatches.length > 0) {
+      const chosenState = prefixMatches[Math.floor(Math.random() * prefixMatches.length)];
+      const extraWords = chosenState.slice(tailSlice.length);
+      return {
+        output: [...promptWords, ...extraWords],
+        currentCtx: [...chosenState]
+      };
+    }
+
+    // 3. Suffix fallback: Match at least the very last word the user typed
+    const lastWord = promptWords[promptWords.length - 1];
+    const lastWordMatches = allStateArrays.filter(state => state[0] === lastWord);
+    if (lastWordMatches.length > 0) {
+      const chosenState = lastWordMatches[Math.floor(Math.random() * lastWordMatches.length)];
+      const extraWords = chosenState.slice(1);
+      return {
+        output: [...promptWords, ...extraWords],
+        currentCtx: [...chosenState]
+      };
+    }
+
+    // 4. Fallback if the word is completely unseen in the corpus: keep user prompt and bridge from a starter
+    if (model.starters.length > 0) {
+      const s = model.starters[Math.floor(Math.random() * model.starters.length)];
+      return { output: [...promptWords, ...s], currentCtx: [...s] };
+    }
+
+    return { output: [...promptWords], currentCtx: promptWords.slice(-ctxSize) };
+  }
+
   function runGeneration() {
     if (!model.trained || model.transitions.size === 0) {
       alert('Build or load a model first.');
@@ -1198,24 +1255,14 @@
     const ctxSize = model.contextSize;
 
     const promptWords = tokenize(promptRaw);
-    let output = [];
-    let currentCtx = [];
+    const resolved = resolvePromptContext(promptWords, ctxSize);
+    let output = resolved.output;
+    let currentCtx = resolved.currentCtx;
 
-    if (promptWords.length >= ctxSize) {
-      output = [...promptWords];
-      currentCtx = promptWords.slice(-ctxSize);
-    } else if (model.starters.length > 0) {
-      const start = model.starters[Math.floor(Math.random() * model.starters.length)];
-      output = [...start];
-      currentCtx = [...start];
-    } else {
-      const allKeys = Array.from(model.transitions.keys());
-      const randomKey = allKeys[Math.floor(Math.random() * allKeys.length)];
-      currentCtx = randomKey.split('\u001F');
-      output = [...currentCtx];
-    }
+    // Ensure targetLength is at least long enough to generate continuations after the prompt
+    const finalTarget = Math.max(targetLength, promptWords.length + 1);
 
-    while (output.length < targetLength) {
+    while (output.length < finalTarget) {
       const key = currentCtx.join('\u001F');
       const nextMap = model.transitions.get(key);
 
@@ -1257,7 +1304,7 @@
       currentCtx = output.slice(-ctxSize);
     }
 
-    output = output.slice(0, targetLength);
+    output = output.slice(0, finalTarget);
 
     let formatted = output.join(' ').replace(/\s+([.!?])/g, '$1');
     formatted = formatted.replace(/(^\s*\w|[.!?]\s+\w)/g, c => c.toUpperCase());
@@ -1500,7 +1547,7 @@
         <h3>2. Simulate & Save Your Model</h3>
         <p>Test your chain in the <strong>Simulator</strong> tab:</p>
         <ul class="guide-list">
-          <li><strong>Generate Text:</strong> Replaces the output box with a fresh generation matching your exact word length.</li>
+          <li><strong>Prompt Continuation:</strong> Type 1 or more starting words—the engine matches them directly against your trained states and continues from there.</li>
           <li><strong>Temperature:</strong> Set to <code>0.0</code> for strict top-word choices, or <code>0.6–0.8</code> to mimic rolling a 6-sided die.</li>
           <li><strong>Save & Export:</strong> Store named models in your browser or export them as <code>.json</code> files at the bottom of the Simulator tab.</li>
         </ul>
