@@ -143,6 +143,37 @@
     cursor: pointer;
   }
 
+  .preset-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    align-items: center;
+  }
+
+  .preset-label {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    margin-right: 4px;
+  }
+
+  .preset-btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .preset-btn:hover {
+    border-color: var(--accent);
+    background: var(--surface-3);
+  }
+
   .drop-zone {
     border: 1.5px dashed var(--border);
     border-radius: 12px;
@@ -286,8 +317,15 @@
     margin-top: 12px;
   }
 
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+
   @media (max-width: 640px) {
-    .grid-2 {
+    .grid-2, .grid-3 {
       grid-template-columns: 1fr;
     }
     .tabs {
@@ -351,10 +389,6 @@
   .btn-next:hover {
     border-color: var(--accent);
     background: var(--surface-3);
-  }
-
-  .btn-next:active {
-    opacity: 0.8;
   }
 
   .output-box {
@@ -651,15 +685,26 @@
     font-size: 0.82rem;
   }
 
-  .dice-btn {
-    background: var(--accent);
-    color: #fff;
-    border: none;
-    padding: 8px 14px;
-    border-radius: 8px;
-    font-weight: 600;
-    cursor: pointer;
+  .tip-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
     margin-top: 8px;
+  }
+
+  .tip-table th, .tip-table td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+  }
+
+  .tip-table th {
+    background: var(--surface-3);
+    color: var(--text);
+  }
+
+  .tip-table td {
+    color: var(--text-dim);
   }
 
   .slider-row {
@@ -705,7 +750,7 @@
 <header>
   <div class="brand">
     <h1>PaperChains</h1>
-    <p>Printable Markov Chain Engine & Offline Text Generator</p>
+    <p>Multi-Order Backoff Markov Chain Engine & A4 Generator</p>
   </div>
   <div class="badge" id="statusBadge">No Model</div>
 </header>
@@ -714,7 +759,7 @@
   <button class="tab-btn active" onclick="switchTab('train')">1. Corpus</button>
   <button class="tab-btn" onclick="switchTab('sim')">2. Simulator</button>
   <button class="tab-btn" onclick="switchTab('paper')">3. Paper Matrix</button>
-  <button class="tab-btn" onclick="switchTab('guide')">4. How to Use</button>
+  <button class="tab-btn" onclick="switchTab('guide')">4. Tips & Guide</button>
 </nav>
 
 <!-- TAB 1: CORPUS BUILDER -->
@@ -731,13 +776,13 @@
 
     <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
       <strong>Upload .txt files or drag & drop here</strong>
-      <span>Supports selecting multiple files at once</span>
+      <span>Combine multiple files (minimum 300–1000+ words recommended for smooth chains)</span>
       <input type="file" id="fileInput" accept=".txt,text/plain" multiple style="display:none">
     </div>
 
     <div class="field">
       <label>Or paste text below to add it to your dataset</label>
-      <textarea id="pasteBox" placeholder="Paste story, article, or notes here..."></textarea>
+      <textarea id="pasteBox" placeholder="Paste story, notes, or articles here..."></textarea>
       <div class="paste-controls">
         <input type="text" id="pasteTitleInput" placeholder="Title (optional)" style="max-width: 210px;">
         <button class="btn btn-secondary" style="margin-top:0;" onclick="addPastedText()">+ Add Text</button>
@@ -746,14 +791,29 @@
 
     <div class="doc-list" id="docList"></div>
 
-    <div class="grid-2">
+    <!-- Recommended Parameter Presets -->
+    <div class="preset-bar" style="margin-top:14px;">
+      <span class="preset-label">Recommended Values:</span>
+      <button class="preset-btn" onclick="applyPreset(2, 48, 0.55)">Balanced (N=2, Temp 0.55)</button>
+      <button class="preset-btn" onclick="applyPreset(3, 60, 0.35)">Strict Grammar (N=3, Temp 0.35)</button>
+      <button class="preset-btn" onclick="applyPreset(1, 36, 0.75)">Simple Paper (N=1, Temp 0.75)</button>
+    </div>
+
+    <div class="grid-3">
       <div class="field">
-        <label>Context Window (Creates N Input Columns)</label>
+        <label>Context Window (N Columns)</label>
         <input type="number" id="contextSize" value="2" min="1" max="500">
       </div>
       <div class="field">
         <label>Max Rows in Table</label>
-        <input type="number" id="vocabLimit" value="36" min="5" max="200">
+        <input type="number" id="vocabLimit" value="48" min="5" max="250">
+      </div>
+      <div class="field">
+        <label>Smart Backoff & Stemming</label>
+        <select id="smartMode">
+          <option value="on" selected>Enabled (Recommended)</option>
+          <option value="off">Strict Exact Match Only</option>
+        </select>
       </div>
     </div>
 
@@ -782,19 +842,19 @@
 
     <div class="field">
       <label>Starting Words / Prompt (Optional)</label>
-      <input type="text" id="promptInput" placeholder="e.g. Atóm alebo Chemická reakcia...">
+      <input type="text" id="promptInput" placeholder="Enter starting words from your text...">
     </div>
 
     <div class="grid-2">
       <div class="field">
-        <label>Temperature (Randomness): <strong id="tempVal">0.6</strong></label>
+        <label>Temperature (Randomness): <strong id="tempVal">0.55</strong></label>
         <div class="slider-row">
-          <input type="range" id="tempSlider" min="0" max="1.5" step="0.1" value="0.6" oninput="document.getElementById('tempVal').innerText = this.value">
+          <input type="range" id="tempSlider" min="0" max="1.5" step="0.05" value="0.55" oninput="document.getElementById('tempVal').innerText = this.value">
         </div>
       </div>
       <div class="field">
         <label>Output Length (Words)</label>
-        <input type="number" id="genLength" value="25" min="1" max="500">
+        <input type="number" id="genLength" value="35" min="1" max="500">
       </div>
     </div>
 
@@ -815,7 +875,7 @@
     </div>
 
     <div class="paste-controls">
-      <input type="text" id="modelNameInput" placeholder="Model name (e.g. Chemistry Trigram)">
+      <input type="text" id="modelNameInput" placeholder="Model name">
       <button class="btn btn-secondary" style="margin-top:0;max-width:170px;" onclick="saveNamedModel()">Save Model</button>
     </div>
 
@@ -867,17 +927,17 @@
   </div>
 </section>
 
-<!-- TAB 4: HOW TO USE -->
+<!-- TAB 4: TIPS & HOW TO USE -->
 <section id="panel-guide" class="panel">
   <div class="card">
     <div class="card-header">
-      <span class="card-title">How to Use PaperChains</span>
+      <span class="card-title">How to Improve Results & Recommended Values</span>
     </div>
 
     <div class="stepper-nav">
-      <div class="step-pill active" onclick="setGuideStep(0)">1. Add & Edit</div>
-      <div class="step-pill" onclick="setGuideStep(1)">2. Simulate</div>
-      <div class="step-pill" onclick="setGuideStep(2)">3. Export PDF</div>
+      <div class="step-pill active" onclick="setGuideStep(0)">1. Recommended Values</div>
+      <div class="step-pill" onclick="setGuideStep(1)">2. Why Chains Fail</div>
+      <div class="step-pill" onclick="setGuideStep(2)">3. Writing Good Data</div>
       <div class="step-pill" onclick="setGuideStep(3)">4. Play Offline</div>
     </div>
 
@@ -962,12 +1022,26 @@
   const model = {
     name: 'Untitled Chain',
     contextSize: 2,
-    vocabLimit: 36,
-    transitions: new Map(),
+    vocabLimit: 48,
+    smartMode: true,
+    orders: new Map(),
+    sentenceIndex: [],
     starters: [],
     trained: false,
     totalWords: 0
   };
+
+  const STOP_WORDS = new Set([
+    'a', 'i', 'aj', 'ale', 'ako', 'sa', 'si', 'je', 'sú', 'bol', 'bola', 'boli', 'v', 'vo', 'na', 'do', 'z', 'zo',
+    'o', 'od', 'po', 'pre', 'pri', 'za', 's', 'so', 'k', 'ku', 'to', 'ten', 'tá', 'tie', 'ktorý', 'ktorá', 'ktoré',
+    'the', 'and', 'is', 'are', 'was', 'were', 'in', 'on', 'at', 'to', 'from', 'of', 'for', 'with', 'that', 'this', 'an'
+  ]);
+
+  function getStem(word) {
+    if (!word || ['.', '!', '?'].includes(word)) return word;
+    const ascii = word.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return ascii.length > 5 ? ascii.slice(0, 5) : ascii;
+  }
 
   function switchTab(tabId) {
     const map = { train: 0, sim: 1, paper: 2, guide: 3 };
@@ -975,6 +1049,16 @@
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     document.getElementById('panel-' + tabId).classList.add('active');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function applyPreset(n, rows, temp) {
+    document.getElementById('contextSize').value = n;
+    document.getElementById('vocabLimit').value = rows;
+    document.getElementById('tempSlider').value = temp;
+    document.getElementById('tempVal').innerText = temp;
+    if (corpusSources.length > 0) {
+      trainModel();
+    }
   }
 
   const dropZone = document.getElementById('dropZone');
@@ -1037,7 +1121,7 @@
   function addDemoSource() {
     const demo = `The old king sat on a high stone throne and looked across the green valley. A young knight rode quickly down the dusty road carrying an urgent message for the crown. The cold river flowed beside the quiet village while dark clouds gathered over the mountains. In the library, ancient books held secrets of forgotten stars and distant lands. The wise king knew every path in his kingdom and ruled with patience and strength.`;
     corpusSources.push({
-      name: 'Demo Kingdom Story',
+      name: 'Demo Story',
       content: demo,
       wordCount: tokenize(demo).length
     });
@@ -1129,40 +1213,61 @@
     }
 
     const t0 = performance.now();
-    const ctxSize = Math.max(1, parseInt(document.getElementById('contextSize').value, 10) || 2);
-    const vocabLimit = Math.max(5, parseInt(document.getElementById('vocabLimit').value, 10) || 36);
+    const maxOrder = Math.max(1, parseInt(document.getElementById('contextSize').value, 10) || 2);
+    const vocabLimit = Math.max(5, parseInt(document.getElementById('vocabLimit').value, 10) || 48);
+    const smartMode = document.getElementById('smartMode').value === 'on';
 
     const combinedText = corpusSources.map(s => s.content).join('\n');
     const words = tokenize(combinedText);
 
-    if (words.length <= ctxSize) {
-      alert(`Text has ${words.length} words, which is too short for a context window of ${ctxSize} words.`);
+    if (words.length <= maxOrder) {
+      alert(`Text has ${words.length} words, which is too short for a context window of ${maxOrder} words.`);
       return;
     }
 
-    model.contextSize = ctxSize;
+    model.contextSize = maxOrder;
     model.vocabLimit = vocabLimit;
-    model.transitions.clear();
+    model.smartMode = smartMode;
+    model.orders.clear();
+    model.sentenceIndex = [];
     model.starters = [];
     model.totalWords = words.length;
 
-    for (let i = 0; i <= words.length - ctxSize; i++) {
+    let currentSentStems = new Set();
+    for (const w of words) {
+      if (['.', '!', '?'].includes(w)) {
+        if (currentSentStems.size > 0) {
+          model.sentenceIndex.push(currentSentStems);
+          currentSentStems = new Set();
+        }
+      } else if (!STOP_WORDS.has(w) && w.length > 2) {
+        currentSentStems.add(getStem(w));
+      }
+    }
+    if (currentSentStems.size > 0) model.sentenceIndex.push(currentSentStems);
+
+    for (let i = 0; i <= words.length - maxOrder; i++) {
       if (i === 0 || ['.', '!', '?'].includes(words[i - 1])) {
         if (!['.', '!', '?'].includes(words[i])) {
-          model.starters.push(words.slice(i, i + ctxSize));
+          model.starters.push(words.slice(i, i + maxOrder));
         }
       }
     }
 
-    for (let i = 0; i < words.length - ctxSize; i++) {
-      const key = words.slice(i, i + ctxSize).join('\u001F');
-      const nextWord = words[i + ctxSize];
+    const buildCap = Math.min(maxOrder, 12);
+    for (let order = 1; order <= buildCap; order++) {
+      const orderMap = new Map();
+      for (let i = 0; i < words.length - order; i++) {
+        const key = words.slice(i, i + order).join('\u001F');
+        const nextWord = words[i + order];
 
-      if (!model.transitions.has(key)) {
-        model.transitions.set(key, new Map());
+        if (!orderMap.has(key)) {
+          orderMap.set(key, new Map());
+        }
+        const nextMap = orderMap.get(key);
+        nextMap.set(nextWord, (nextMap.get(nextWord) || 0) + 1);
       }
-      const nextMap = model.transitions.get(key);
-      nextMap.set(nextWord, (nextMap.get(nextWord) || 0) + 1);
+      model.orders.set(order, orderMap);
     }
 
     model.trained = true;
@@ -1174,11 +1279,17 @@
     runGeneration();
   }
 
+  function getPrimaryTransitions() {
+    const targetOrder = Math.min(model.contextSize, 12);
+    return model.orders.get(targetOrder) || model.orders.get(1) || new Map();
+  }
+
   function updateStatsUI(elapsedMs = '0.0') {
+    const primary = getPrimaryTransitions();
     document.getElementById('statsRow').style.display = 'flex';
     document.getElementById('statSources').innerText = corpusSources.length || 'Saved';
     document.getElementById('statWords').innerText = model.totalWords;
-    document.getElementById('statStates').innerText = model.transitions.size;
+    document.getElementById('statStates').innerText = primary.size;
     document.getElementById('statTime').innerText = `${elapsedMs} ms`;
 
     const badge = document.getElementById('statusBadge');
@@ -1186,9 +1297,48 @@
     badge.classList.add('ready');
   }
 
-  // Helper: Resolve initial context from user prompt (handles shorter, exact, or partial matches)
+  function lookupCandidates(contextWords) {
+    const maxAvail = Math.min(contextWords.length, model.contextSize, 12);
+
+    if (!model.smartMode) {
+      const exactMap = model.orders.get(maxAvail);
+      if (!exactMap) return null;
+      const key = contextWords.slice(-maxAvail).join('\u001F');
+      return exactMap.get(key) || null;
+    }
+
+    for (let ord = maxAvail; ord >= 1; ord--) {
+      const orderMap = model.orders.get(ord);
+      if (!orderMap) continue;
+      const key = contextWords.slice(-ord).join('\u001F');
+      if (orderMap.has(key)) {
+        return orderMap.get(key);
+      }
+    }
+
+    const lastWord = contextWords[contextWords.length - 1];
+    if (lastWord && lastWord.length >= 4) {
+      const targetStem = getStem(lastWord);
+      const order1 = model.orders.get(1);
+      if (order1) {
+        const merged = new Map();
+        for (const [k, nextMap] of order1.entries()) {
+          if (getStem(k) === targetStem) {
+            for (const [nw, cnt] of nextMap.entries()) {
+              merged.set(nw, (merged.get(nw) || 0) + cnt);
+            }
+          }
+        }
+        if (merged.size > 0) return merged;
+      }
+    }
+
+    return null;
+  }
+
   function resolvePromptContext(promptWords, ctxSize) {
-    const allStateArrays = Array.from(model.transitions.keys()).map(k => k.split('\u001F'));
+    const primary = getPrimaryTransitions();
+    const allStateArrays = Array.from(primary.keys()).map(k => k.split('\u001F'));
 
     if (promptWords.length === 0) {
       if (model.starters.length > 0) {
@@ -1199,59 +1349,42 @@
       return { output: [...rnd], currentCtx: [...rnd] };
     }
 
-    // 1. Exact match for the last ctxSize words of the prompt
-    if (promptWords.length >= ctxSize) {
-      const tail = promptWords.slice(-ctxSize);
-      if (model.transitions.has(tail.join('\u001F'))) {
-        return { output: [...promptWords], currentCtx: tail };
-      }
+    const directCandidates = lookupCandidates(promptWords);
+    if (directCandidates && directCandidates.size > 0) {
+      return {
+        output: [...promptWords],
+        currentCtx: promptWords.slice(-ctxSize)
+      };
     }
 
-    // 2. Prefix match: Find states in the model that START with the user's prompt words
     const tailSlice = promptWords.slice(-Math.min(promptWords.length, ctxSize));
     const prefixMatches = allStateArrays.filter(state =>
-      tailSlice.every((w, idx) => state[idx] === w)
+      tailSlice.every((w, idx) => getStem(state[idx]) === getStem(w))
     );
 
     if (prefixMatches.length > 0) {
       const chosenState = prefixMatches[Math.floor(Math.random() * prefixMatches.length)];
-      const extraWords = chosenState.slice(tailSlice.length);
       return {
-        output: [...promptWords, ...extraWords],
+        output: [...promptWords],
         currentCtx: [...chosenState]
       };
     }
 
-    // 3. Suffix fallback: Match at least the very last word the user typed
-    const lastWord = promptWords[promptWords.length - 1];
-    const lastWordMatches = allStateArrays.filter(state => state[0] === lastWord);
-    if (lastWordMatches.length > 0) {
-      const chosenState = lastWordMatches[Math.floor(Math.random() * lastWordMatches.length)];
-      const extraWords = chosenState.slice(1);
-      return {
-        output: [...promptWords, ...extraWords],
-        currentCtx: [...chosenState]
-      };
-    }
-
-    // 4. Fallback if the word is completely unseen in the corpus: keep user prompt and bridge from a starter
-    if (model.starters.length > 0) {
-      const s = model.starters[Math.floor(Math.random() * model.starters.length)];
-      return { output: [...promptWords, ...s], currentCtx: [...s] };
-    }
-
-    return { output: [...promptWords], currentCtx: promptWords.slice(-ctxSize) };
+    return {
+      output: [...promptWords],
+      currentCtx: promptWords.slice(-ctxSize)
+    };
   }
 
   function runGeneration() {
-    if (!model.trained || model.transitions.size === 0) {
+    if (!model.trained || model.orders.size === 0) {
       alert('Build or load a model first.');
       return;
     }
 
     const promptRaw = document.getElementById('promptInput').value.trim();
     const temp = parseFloat(document.getElementById('tempSlider').value);
-    const targetLength = Math.max(1, parseInt(document.getElementById('genLength').value, 10) || 25);
+    const targetLength = Math.max(1, parseInt(document.getElementById('genLength').value, 10) || 35);
     const ctxSize = model.contextSize;
 
     const promptWords = tokenize(promptRaw);
@@ -1259,18 +1392,46 @@
     let output = resolved.output;
     let currentCtx = resolved.currentCtx;
 
-    // Ensure targetLength is at least long enough to generate continuations after the prompt
+    const topicStems = new Set(
+      promptWords.filter(w => !STOP_WORDS.has(w) && w.length > 2).map(getStem)
+    );
+
+    const relatedStems = new Set(topicStems);
+    if (model.smartMode && topicStems.size > 0) {
+      for (const sentSet of model.sentenceIndex) {
+        let overlap = false;
+        for (const t of topicStems) {
+          if (sentSet.has(t)) { overlap = true; break; }
+        }
+        if (overlap) {
+          for (const s of sentSet) relatedStems.add(s);
+        }
+      }
+    }
+
     const finalTarget = Math.max(targetLength, promptWords.length + 1);
+    let wordsSincePeriod = 0;
 
     while (output.length < finalTarget) {
-      const key = currentCtx.join('\u001F');
-      const nextMap = model.transitions.get(key);
+      const nextMap = lookupCandidates(currentCtx);
 
       if (!nextMap || nextMap.size === 0) {
         if (model.starters.length > 0) {
-          const restart = model.starters[Math.floor(Math.random() * model.starters.length)];
-          output.push(...restart);
-          currentCtx = [...restart];
+          let chosenStarter = null;
+          if (topicStems.size > 0) {
+            const topicStarters = model.starters.filter(st =>
+              st.some(w => topicStems.has(getStem(w)))
+            );
+            if (topicStarters.length > 0) {
+              chosenStarter = topicStarters[Math.floor(Math.random() * topicStarters.length)];
+            }
+          }
+          if (!chosenStarter) {
+            chosenStarter = model.starters[Math.floor(Math.random() * model.starters.length)];
+          }
+          output.push(...chosenStarter);
+          currentCtx = [...chosenStarter];
+          wordsSincePeriod = chosenStarter.length;
           continue;
         } else {
           break;
@@ -1278,17 +1439,34 @@
       }
 
       const candidates = Array.from(nextMap.keys());
-      const weights = Array.from(nextMap.values());
-      let chosen = candidates[0];
+      const rawWeights = Array.from(nextMap.values());
+      const recentWindow = output.slice(-6);
 
+      const adjustedWeights = candidates.map((cand, idx) => {
+        let w = rawWeights[idx];
+        if (model.smartMode) {
+          if (relatedStems.size > 0 && relatedStems.has(getStem(cand))) {
+            w *= 2.4;
+          }
+          if (!['.', '!', '?'].includes(cand) && recentWindow.includes(cand)) {
+            w *= 0.25;
+          }
+          if (wordsSincePeriod >= 12 && ['.', '!', '?'].includes(cand)) {
+            w *= 2.5;
+          }
+        }
+        return w;
+      });
+
+      let chosen = candidates[0];
       if (temp === 0) {
         let bestIdx = 0;
-        for (let j = 1; j < weights.length; j++) {
-          if (weights[j] > weights[bestIdx]) bestIdx = j;
+        for (let j = 1; j < adjustedWeights.length; j++) {
+          if (adjustedWeights[j] > adjustedWeights[bestIdx]) bestIdx = j;
         }
         chosen = candidates[bestIdx];
       } else {
-        const scaled = weights.map(w => Math.pow(w, 1.0 / Math.max(0.1, temp)));
+        const scaled = adjustedWeights.map(w => Math.pow(Math.max(0.0001, w), 1.0 / Math.max(0.1, temp)));
         const sum = scaled.reduce((a, b) => a + b, 0);
         let r = Math.random() * sum;
         for (let j = 0; j < candidates.length; j++) {
@@ -1301,6 +1479,11 @@
       }
 
       output.push(chosen);
+      if (['.', '!', '?'].includes(chosen)) {
+        wordsSincePeriod = 0;
+      } else {
+        wordsSincePeriod++;
+      }
       currentCtx = output.slice(-ctxSize);
     }
 
@@ -1319,12 +1502,14 @@
 
   function renderAllTables() {
     const N = model.contextSize;
+    const primary = getPrimaryTransitions();
+
     document.getElementById('matrixCardTitle').innerText = `Word Transition Matrix (${N} Context Column${N > 1 ? 's' : ''})`;
-    document.getElementById('matrixCardSub').innerText = `Showing ${N} separate input word column${N > 1 ? 's' : ''} + 3 dice roll outputs`;
+    document.getElementById('matrixCardSub').innerText = `Showing ${N} input column${N > 1 ? 's' : ''} + 3 dice roll outputs`;
 
     document.getElementById('a4MetaInfo').innerHTML = `
       Context Columns: ${N}<br>
-      States: ${model.transitions.size} | Corpus: ${model.totalWords} words
+      States: ${primary.size} | Corpus: ${model.totalWords} words
     `;
 
     let modernHeadHtml = '<tr><th>ID</th>';
@@ -1346,7 +1531,7 @@
     modernBody.innerHTML = '';
     pdfBody.innerHTML = '';
 
-    const sorted = Array.from(model.transitions.entries())
+    const sorted = Array.from(primary.entries())
       .map(([ctxKey, nextMap]) => {
         const total = Array.from(nextMap.values()).reduce((a, b) => a + b, 0);
         return { ctxWords: ctxKey.split('\u001F'), nextMap, total };
@@ -1402,41 +1587,63 @@
     document.getElementById('pdfModal').classList.remove('open');
   }
 
-  const STORAGE_KEY = 'paperchains_saved_models_v2';
+  const STORAGE_KEY = 'paperchains_saved_models_v3';
 
   function serializeModel(customName) {
-    const transObj = {};
-    model.transitions.forEach((nextMap, key) => {
-      transObj[key] = Object.fromEntries(nextMap);
+    const ordersObj = {};
+    model.orders.forEach((orderMap, ord) => {
+      const mObj = {};
+      orderMap.forEach((nextMap, key) => {
+        mObj[key] = Object.fromEntries(nextMap);
+      });
+      ordersObj[ord] = mObj;
     });
+
     return {
       id: Date.now().toString(),
       name: customName || model.name,
       date: new Date().toLocaleDateString(),
       contextSize: model.contextSize,
       vocabLimit: model.vocabLimit,
+      smartMode: model.smartMode,
       totalWords: model.totalWords,
       starters: model.starters,
-      transitions: transObj
+      sentenceIndex: model.sentenceIndex.map(s => Array.from(s)),
+      orders: ordersObj
     };
   }
 
   function loadModelObject(data) {
     model.name = data.name || 'Loaded Model';
     model.contextSize = data.contextSize || 2;
-    model.vocabLimit = data.vocabLimit || 36;
+    model.vocabLimit = data.vocabLimit || 48;
+    model.smartMode = data.smartMode !== undefined ? data.smartMode : true;
     model.totalWords = data.totalWords || 0;
     model.starters = data.starters || [];
-    model.transitions.clear();
+    model.sentenceIndex = (data.sentenceIndex || []).map(arr => new Set(arr));
+    model.orders.clear();
 
-    Object.entries(data.transitions).forEach(([key, nextObj]) => {
-      const normalizedKey = key.includes('\u001F') ? key : key.split(' ').join('\u001F');
-      model.transitions.set(normalizedKey, new Map(Object.entries(nextObj)));
-    });
+    if (data.orders) {
+      Object.entries(data.orders).forEach(([ordStr, mObj]) => {
+        const orderMap = new Map();
+        Object.entries(mObj).forEach(([key, nextObj]) => {
+          orderMap.set(key, new Map(Object.entries(nextObj)));
+        });
+        model.orders.set(parseInt(ordStr, 10), orderMap);
+      });
+    } else if (data.transitions) {
+      const orderMap = new Map();
+      Object.entries(data.transitions).forEach(([key, nextObj]) => {
+        const normalizedKey = key.includes('\u001F') ? key : key.split(' ').join('\u001F');
+        orderMap.set(normalizedKey, new Map(Object.entries(nextObj)));
+      });
+      model.orders.set(model.contextSize, orderMap);
+    }
 
     model.trained = true;
     document.getElementById('contextSize').value = model.contextSize;
     document.getElementById('vocabLimit').value = model.vocabLimit;
+    document.getElementById('smartMode').value = model.smartMode ? 'on' : 'off';
     updateStatsUI('Loaded');
     renderAllTables();
   }
@@ -1533,56 +1740,70 @@
 
     if (step === 0) {
       stage.innerHTML = `
-        <h3>1. Add & Edit Training Texts</h3>
-        <p>Combine multiple files and pasted snippets in the first tab:</p>
-        <ul class="guide-list">
-          <li><strong>Upload files:</strong> Select one or multiple <code>.txt</code> files at once.</li>
-          <li><strong>Add pasted text:</strong> Paste any paragraph and tap <em>+ Add Text</em>.</li>
-          <li><strong>Tap to edit:</strong> Tap any added text row in the list to inspect or edit its title and content.</li>
-          <li><strong>Context Window:</strong> Set any number <code>N</code>—the transition matrix will generate <code>N</code> separate input columns (<code>WORD 1</code> to <code>WORD N</code>).</li>
-        </ul>
+        <h3>Recommended Settings for Coherent Text</h3>
+        <p>Markov chains depend heavily on matching the right context window to your dataset size:</p>
+        <table class="tip-table">
+          <thead>
+            <tr>
+              <th>Goal</th>
+              <th>Context (N)</th>
+              <th>Temp</th>
+              <th>Corpus Size</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Balanced Facts & Grammar</strong></td>
+              <td><code>2</code> (Trigram)</td>
+              <td><code>0.5 – 0.6</code></td>
+              <td>400 – 1,500 words</td>
+            </tr>
+            <tr>
+              <td><strong>Strict / Accurate Sentences</strong></td>
+              <td><code>3</code> (4-Gram)</td>
+              <td><code>0.2 – 0.4</code></td>
+              <td>1,000+ words</td>
+            </tr>
+            <tr>
+              <td><strong>Easy Paper Dice Game</strong></td>
+              <td><code>1</code> or <code>2</code></td>
+              <td><code>0.6 – 0.8</code></td>
+              <td>200 – 600 words</td>
+            </tr>
+          </tbody>
+        </table>
       `;
     } else if (step === 1) {
       stage.innerHTML = `
-        <h3>2. Simulate & Save Your Model</h3>
-        <p>Test your chain in the <strong>Simulator</strong> tab:</p>
+        <h3>Why Pure Markov Chains Produce Nonsense</h3>
+        <p>Without smoothing, a raw N-gram model suffers from three weaknesses—which this engine now mitigates:</p>
         <ul class="guide-list">
-          <li><strong>Prompt Continuation:</strong> Type 1 or more starting words—the engine matches them directly against your trained states and continues from there.</li>
-          <li><strong>Temperature:</strong> Set to <code>0.0</code> for strict top-word choices, or <code>0.6–0.8</code> to mimic rolling a 6-sided die.</li>
-          <li><strong>Save & Export:</strong> Store named models in your browser or export them as <code>.json</code> files at the bottom of the Simulator tab.</li>
+          <li><strong>Zero-Probability Dead Ends:</strong> If <code>N=3</code> and an exact 3-word phrase wasn't seen, pure Markov crashes. <em>Fix:</em> <strong>Backoff</strong> smoothly steps down from <code>N</code> to <code>N-1</code> down to <code>1</code> word.</li>
+          <li><strong>Inflected Word Forms (Slovak):</strong> Words like <em>vodík, vodíka, vodíkom</em> look completely unrelated to a raw table. <em>Fix:</em> <strong>Stem matching</strong> connects shared word roots automatically.</li>
+          <li><strong>Topic Drift:</strong> After 3 words, a basic chain forgets your prompt. <em>Fix:</em> <strong>Topic Bias</strong> boosts words that appeared in the same sentences as your prompt keywords.</li>
         </ul>
       `;
     } else if (step === 2) {
       stage.innerHTML = `
-        <h3>3. Inspect & Export A4 PDF</h3>
-        <p>Open <strong>3. Paper Matrix</strong> to review your multi-column transition table:</p>
+        <h3>How to Structure Good Training Text</h3>
+        <p>To get clean, logical output instead of random jumps:</p>
         <ul class="guide-list">
-          <li>Tap <strong>Preview A4 Paper</strong> to inspect the printable white A4 layout on screen.</li>
-          <li>Tap <strong>Export to PDF</strong> to open the print dialog and save as PDF or print on paper.</li>
+          <li><strong>Use Repeating Anchor Phrases:</strong> Write consistent sentence patterns (e.g., <em>"Vodík je plyn..."</em>, <em>"Hélium je plyn..."</em>, <em>"Kyslík je plyn..."</em>) so the chain builds rich crossroads with 3 distinct options in the table.</li>
+          <li><strong>Minimum Word Count:</strong> A 50-word paragraph has almost zero overlap. Aim for at least <strong>300–800 words</strong>.</li>
+          <li><strong>Keep Context N ≤ 3 for Small Texts:</strong> Setting <code>N=10</code> on a 500-word text just memorizes sentences verbatim without any creative branching.</li>
         </ul>
       `;
     } else if (step === 3) {
       stage.innerHTML = `
-        <h3>4. Play Offline on Paper</h3>
-        <p>Take your printed A4 sheet, a pencil, and a 6-sided die:</p>
+        <h3>Playing Offline on Printed A4 Paper</h3>
+        <p>Once you export your PDF from <strong>3. Paper Matrix</strong>:</p>
         <div class="demo-box">
-          <strong>Example Loop (N=2):</strong><br><br>
-          1. Pick a starting row: <strong>WORD 1: THE | WORD 2: OLD</strong><br>
-          2. Roll die: 1–3 &rarr; <strong>KING</strong> | 4–5 &rarr; <strong>KNIGHT</strong> | 6 &rarr; <strong>CASTLE</strong><br>
-          <button class="dice-btn" onclick="rollGuideDie()">Roll Virtual Die</button>
-          <div id="guideDiceResult" style="margin-top:8px;color:var(--success);"></div><br>
-          3. Shift your window to the new last N words (<strong>WORD 1: OLD | WORD 2: KING</strong>), find that row in the table, and repeat!
+          1. Pick any row and write down its context words (<strong>WORD 1 .. WORD N</strong>).<br>
+          2. Roll a 6-sided die: <strong>[1–3]</strong> = Top | <strong>[4–5]</strong> = Mid | <strong>[6]</strong> = Low.<br>
+          3. Write the chosen word, shift your eyes to the last N words of your sentence, find that matching row, and repeat!
         </div>
       `;
     }
-  }
-
-  function rollGuideDie() {
-    const roll = Math.floor(Math.random() * 6) + 1;
-    let word = "KING";
-    if (roll === 4 || roll === 5) word = "KNIGHT";
-    if (roll === 6) word = "CASTLE";
-    document.getElementById('guideDiceResult').innerText = `Rolled ${roll} -> Next word: "${word}" (New context: WORD 1: OLD | WORD 2: ${word})`;
   }
 
   window.addEventListener('DOMContentLoaded', () => {
