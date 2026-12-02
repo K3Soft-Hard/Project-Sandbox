@@ -1,19 +1,20 @@
 <!DOCTYPE html>
-<html lang="sk">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Word-Level Paper AI — N-gram Studio</title>
+<title>Paper AI Studio — Analog & Digital N-Gram Engine</title>
 <style>
   :root {
     --bg: #000000;
-    --surface: #0d0d10;
-    --surface-2: #16161b;
-    --border: #26262e;
-    --text: #f0f0f5;
+    --surface: #0c0c0f;
+    --surface-2: #15151a;
+    --surface-3: #1e1e26;
+    --border: #272730;
+    --text: #f2f2f7;
     --text-dim: #8e8e9e;
     --accent: #3b82f6;
-    --accent-hover: #2563eb;
+    --accent-soft: rgba(59, 130, 246, 0.14);
     --success: #10b981;
     --danger: #ef4444;
     --radius: 14px;
@@ -42,48 +43,60 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-bottom: 16px;
+    padding-bottom: 14px;
     margin-bottom: 16px;
     border-bottom: 1px solid var(--border);
+    gap: 10px;
   }
 
-  h1 {
+  .brand h1 {
     font-size: 1.25rem;
     font-weight: 700;
     letter-spacing: -0.02em;
   }
 
+  .brand p {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+  }
+
   .badge {
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    padding: 4px 10px;
+    padding: 5px 11px;
     border-radius: 20px;
     background: var(--surface-2);
     border: 1px solid var(--border);
     color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  .badge.ready {
+    color: var(--success);
+    border-color: rgba(16, 185, 129, 0.4);
   }
 
   .tabs {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
     background: var(--surface);
     padding: 6px;
     border-radius: var(--radius);
     border: 1px solid var(--border);
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
 
   .tab-btn {
     background: transparent;
     border: none;
     color: var(--text-dim);
-    padding: 10px 8px;
+    padding: 10px 6px;
     border-radius: 10px;
     font-weight: 600;
-    font-size: 0.88rem;
+    font-size: 0.84rem;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: background 0.15s, color 0.15s;
   }
 
   .tab-btn.active {
@@ -107,41 +120,82 @@
     margin-bottom: 16px;
   }
 
-  .card-title {
-    font-size: 0.95rem;
-    font-weight: 600;
-    margin-bottom: 12px;
-    color: var(--text);
+  .card-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    margin-bottom: 12px;
+    gap: 10px;
+  }
+
+  .card-title {
+    font-size: 0.96rem;
+    font-weight: 600;
+  }
+
+  .link-btn {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
   }
 
   .drop-zone {
     border: 1.5px dashed var(--border);
     border-radius: 12px;
-    padding: 20px;
+    padding: 20px 14px;
     text-align: center;
     background: var(--surface-2);
     cursor: pointer;
     margin-bottom: 12px;
-    transition: border-color 0.2s;
+    transition: border-color 0.2s, background 0.2s;
   }
 
   .drop-zone.dragover {
     border-color: var(--accent);
-    background: rgba(59, 130, 246, 0.08);
-  }
-
-  .drop-zone p {
-    font-size: 0.9rem;
-    color: var(--text-dim);
+    background: var(--accent-soft);
   }
 
   .drop-zone strong {
-    color: var(--text);
     display: block;
+    font-size: 0.92rem;
     margin-bottom: 4px;
+  }
+
+  .drop-zone span {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+  }
+
+  .file-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .file-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--text);
+  }
+
+  .file-chip button {
+    background: none;
+    border: none;
+    color: var(--danger);
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 0.85rem;
   }
 
   textarea, input[type="text"], input[type="number"], select {
@@ -152,7 +206,7 @@
     border-radius: 10px;
     padding: 12px;
     font-family: var(--font-sans);
-    font-size: 0.95rem;
+    font-size: 0.94rem;
     outline: none;
   }
 
@@ -161,7 +215,7 @@
   }
 
   textarea {
-    min-height: 140px;
+    min-height: 130px;
     resize: vertical;
   }
 
@@ -172,9 +226,19 @@
     margin-top: 12px;
   }
 
-  @media (max-width: 600px) {
-    .grid-2 {
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 640px) {
+    .grid-2, .grid-3 {
       grid-template-columns: 1fr;
+    }
+    .tabs {
+      grid-template-columns: repeat(2, 1fr);
     }
   }
 
@@ -191,9 +255,8 @@
     border-radius: 10px;
     border: none;
     font-weight: 600;
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     cursor: pointer;
-    margin-top: 12px;
     transition: opacity 0.15s;
   }
 
@@ -204,6 +267,7 @@
   .btn-primary {
     background: var(--accent);
     color: #fff;
+    margin-top: 12px;
   }
 
   .btn-secondary {
@@ -212,20 +276,14 @@
     border: 1px solid var(--border);
   }
 
-  .btn-success {
-    background: rgba(16, 185, 129, 0.15);
-    color: var(--success);
-    border: 1px solid rgba(16, 185, 129, 0.3);
-  }
-
   .output-box {
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 16px;
-    min-height: 90px;
+    min-height: 100px;
     font-size: 1.05rem;
-    line-height: 1.6;
+    line-height: 1.65;
     margin-top: 12px;
     white-space: pre-wrap;
   }
@@ -239,7 +297,7 @@
 
   .stat-pill {
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     background: var(--surface-2);
     border: 1px solid var(--border);
     padding: 5px 10px;
@@ -252,6 +310,73 @@
     font-weight: 600;
   }
 
+  /* Interactive Guide Styles */
+  .stepper-nav {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    overflow-x: auto;
+  }
+
+  .step-pill {
+    flex: 1;
+    min-width: 90px;
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .step-pill.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--text);
+  }
+
+  .guide-stage {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .guide-stage h3 {
+    font-size: 1rem;
+    margin-bottom: 8px;
+  }
+
+  .guide-stage p {
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+  }
+
+  .demo-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+  }
+
+  .dice-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+
+  /* Paper Table */
   .table-wrap {
     overflow-x: auto;
     border: 1px solid var(--border);
@@ -283,29 +408,6 @@
     border-bottom: none;
   }
 
-  .guide-box {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px;
-    font-size: 0.88rem;
-    color: var(--text-dim);
-    margin-top: 12px;
-  }
-
-  .guide-box strong {
-    color: var(--text);
-  }
-
-  .guide-box ol {
-    padding-left: 18px;
-    margin-top: 8px;
-  }
-
-  .guide-box li {
-    margin-bottom: 6px;
-  }
-
   .slider-row {
     display: flex;
     align-items: center;
@@ -317,7 +419,7 @@
     accent-color: var(--accent);
   }
 
-  /* Tlačový režim priamo pre papierovú A4 */
+  /* Print mode for clean A4 Sheet */
   @media print {
     body {
       background: #fff !important;
@@ -325,7 +427,7 @@
       padding: 0;
       max-width: 100%;
     }
-    header, .tabs, #panel-train, #panel-sim, .no-print {
+    header, .tabs, #panel-train, #panel-sim, #panel-guide, .no-print {
       display: none !important;
     }
     #panel-paper {
@@ -343,10 +445,12 @@
       font-size: 9pt;
       padding: 4px 6px;
     }
-    .guide-box {
-      background: #fff !important;
+    .print-guide {
       border: 1px solid #000 !important;
       color: #000 !important;
+      padding: 8px;
+      margin-bottom: 10px;
+      font-size: 9pt;
     }
   }
 </style>
@@ -354,116 +458,126 @@
 <body>
 
 <header>
-  <h1>Word-Level Paper AI</h1>
-  <div class="badge" id="statusBadge">Neaktívny model</div>
+  <div class="brand">
+    <h1>Paper AI Studio</h1>
+    <p>Offline N-Gram Language Engine & A4 Printable Matrix</p>
+  </div>
+  <div class="badge" id="statusBadge">No Model</div>
 </header>
 
 <nav class="tabs">
-  <button class="tab-btn active" onclick="switchTab('train')">1. Dáta & Tréning</button>
-  <button class="tab-btn" onclick="switchTab('sim')">2. Simulátor</button>
-  <button class="tab-btn" onclick="switchTab('paper')">3. Papierová A4</button>
+  <button class="tab-btn active" onclick="switchTab('train')">1. Corpus & Train</button>
+  <button class="tab-btn" onclick="switchTab('sim')">2. Simulator</button>
+  <button class="tab-btn" onclick="switchTab('paper')">3. A4 Sheet</button>
+  <button class="tab-btn" onclick="switchTab('guide')">4. How It Works</button>
 </nav>
 
-<!-- TAB 1: TRÉNING A VSTUP DÁT -->
+<!-- TAB 1: MULTI-FILE CORPUS, SAVE/LOAD & TRAINING -->
 <section id="panel-train" class="panel active">
   <div class="card">
-    <div class="card-title">
-      <span>Vstupný korpus (.txt alebo vložený text)</span>
-      <button style="background:none;border:none;color:var(--accent);font-size:0.82rem;cursor:pointer;" onclick="loadSampleText()">Vložiť ukážku</button>
+    <div class="card-header">
+      <span class="card-title">Training Corpus (Multi-File or Paste)</span>
+      <div>
+        <button class="link-btn" onclick="loadSampleCorpus()">Load Demo Text</button>
+        <span style="color:var(--border);margin:0 6px;">|</span>
+        <button class="link-btn" style="color:var(--danger);" onclick="clearCorpus()">Clear</button>
+      </div>
     </div>
 
     <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
-      <strong>Ťukni pre výber .txt súboru alebo ho sem presuň</strong>
-      <p id="fileNameLabel">Podporuje UTF-8 slovenské aj anglické texty</p>
-      <input type="file" id="fileInput" accept=".txt,text/plain" style="display:none">
+      <strong>Tap to select .txt files or drag & drop here</strong>
+      <span>Supports adding multiple files at once to combine datasets</span>
+      <input type="file" id="fileInput" accept=".txt,text/plain" multiple style="display:none">
     </div>
 
-    <textarea id="corpusInput" placeholder="Sem prilep text (Ctrl+V / vložiť z schránky), na ktorom sa model naučí slová a nadväzovanie..."></textarea>
+    <div class="file-list" id="fileList"></div>
+
+    <textarea id="corpusInput" placeholder="Paste text here or upload one or more .txt files above..."></textarea>
 
     <div class="grid-2">
       <div class="field">
-        <label>Dĺžka kontextu (N-gram pamäť)</label>
+        <label>Context Window (N-Gram Memory)</label>
         <select id="contextSize">
-          <option value="1">1 slovo späť (Bigram — viac náhody)</option>
-          <option value="2" selected>2 slová späť (Trigram — najlepší balans)</option>
-          <option value="3">3 slová späť (4-gram — presné citácie)</option>
+          <option value="1">1 Word Back (Bigram — Creative / Random)</option>
+          <option value="2" selected>2 Words Back (Trigram — Balanced)</option>
+          <option value="3">3 Words Back (4-Gram — Strict Grammar)</option>
         </select>
       </div>
       <div class="field">
-        <label>Počet riadkov pre papierovú A4 tabuľku</label>
-        <input type="number" id="vocabLimit" value="48" min="10" max="120">
+        <label>A4 Paper Table Rows</label>
+        <input type="number" id="vocabLimit" value="48" min="10" max="150">
       </div>
     </div>
 
-    <button class="btn btn-primary" onclick="trainModel()">Natrénovať model z textu</button>
+    <button class="btn btn-primary" onclick="trainModel()">Build & Train Model</button>
 
     <div class="stats-row" id="statsRow" style="display:none;">
-      <div class="stat-pill">Slov v texte: <span id="statWords">0</span></div>
-      <div class="stat-pill">Unikátnych stavov: <span id="statStates">0</span></div>
-      <div class="stat-pill">Čas výpočtu: <span id="statTime">0 ms</span></div>
+      <div class="stat-pill">Total Words: <span id="statWords">0</span></div>
+      <div class="stat-pill">Unique States: <span id="statStates">0</span></div>
+      <div class="stat-pill">Build Time: <span id="statTime">0 ms</span></div>
+    </div>
+  </div>
+
+  <!-- SAVE & LOAD MODEL -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Save & Load Trained Model</span>
+    </div>
+    <div class="grid-3">
+      <button class="btn btn-secondary" onclick="saveToBrowser()">Save to Browser</button>
+      <button class="btn btn-secondary" onclick="exportModelJSON()">Export .JSON</button>
+      <button class="btn btn-secondary" onclick="document.getElementById('jsonInput').click()">Import .JSON</button>
+      <input type="file" id="jsonInput" accept=".json,application/json" style="display:none" onchange="importModelJSON(event)">
     </div>
   </div>
 </section>
 
-<!-- TAB 2: SIMULÁTOR A PRIEBEŽNÉ UČENIE -->
+<!-- TAB 2: TEXT GENERATOR SIMULATOR -->
 <section id="panel-sim" class="panel">
   <div class="card">
-    <div class="card-title">Generátor textu (Inference)</div>
-    
+    <div class="card-header">
+      <span class="card-title">Text Generator</span>
+      <button class="link-btn" onclick="copyOutput()">Copy Text</button>
+    </div>
+
     <div class="field">
-      <label>Začiatočné slová / prompt (nepovinné)</label>
-      <input type="text" id="promptInput" placeholder="Napr. Starý kráľ alebo nechaj prázdne...">
+      <label>Starting Prompt (Optional — leave blank for random start)</label>
+      <input type="text" id="promptInput" placeholder="e.g. The old king...">
     </div>
 
     <div class="grid-2">
       <div class="field">
-        <label>Teplota (Kreativita): <strong id="tempVal">0.6</strong></label>
+        <label>Temperature (Randomness): <strong id="tempVal">0.6</strong></label>
         <div class="slider-row">
           <input type="range" id="tempSlider" min="0" max="1.5" step="0.1" value="0.6" oninput="document.getElementById('tempVal').innerText = this.value">
         </div>
       </div>
       <div class="field">
-        <label>Dĺžka výstupu (počet slov)</label>
-        <input type="number" id="genLength" value="18" min="3" max="100">
+        <label>Output Length (Words)</label>
+        <input type="number" id="genLength" value="25" min="5" max="150">
       </div>
     </div>
 
-    <button class="btn btn-primary" onclick="runGeneration()">Vygenerovať vetu</button>
+    <button class="btn btn-primary" onclick="runGeneration()">Generate Text</button>
 
-    <div class="output-box" id="simOutput">Tu sa zobrazí vygenerovaný text...</div>
-
-    <button class="btn btn-success" id="reinforceBtn" style="display:none;" onclick="reinforceOutput()">+ Páčil sa mi výstup (Doučiť do modelu)</button>
-  </div>
-
-  <div class="card">
-    <div class="card-title">Priebežné doučovanie (Online Fine-Tuning)</div>
-    <div class="field">
-      <label>Dopíš vlastnú vetu, ktorú si má model okamžite zapamätať s vyššou váhou:</label>
-      <input type="text" id="fineTuneInput" placeholder="Napr. Čierny kocúr potichu kráčal po streche.">
-    </div>
-    <button class="btn btn-secondary" onclick="fineTuneSentence()">Doučiť vetu do pamäti</button>
+    <div class="output-box" id="simOutput">Train a model first, then click Generate Text...</div>
   </div>
 </section>
 
-<!-- TAB 3: PAPIEROVÁ VERZIA A4 -->
+<!-- TAB 3: PRINTABLE A4 SHEET -->
 <section id="panel-paper" class="panel">
   <div class="card">
-    <div class="card-title">
-      <span>Prechodová tabuľka na papier (Strana A)</span>
-      <button class="btn-secondary no-print" style="padding:6px 12px;border-radius:8px;font-size:0.8rem;cursor:pointer;" onclick="window.print()">Vytlačiť A4</button>
+    <div class="card-header">
+      <span class="card-title">Printable A4 Transition Sheet</span>
+      <button class="btn-secondary no-print" style="padding:6px 12px;border-radius:8px;font-size:0.82rem;cursor:pointer;" onclick="window.print()">Print A4</button>
     </div>
 
-    <div class="guide-box">
-      <strong>Návod na použitie na papieri (Strana B):</strong>
-      <ol>
-        <li>Vyber si začiatočné slová z ľavého stĺpca <strong>KONTEXT</strong>.</li>
-        <li>Hoď obyčajnou šesťstennou kockou (alebo sleduj poslednú číslicu stotín na stopkách):
-          <br>• <strong>1 – 3:</strong> zapíš slovo zo stĺpca <em>Hod 1–3</em>
-          <br>• <strong>4 – 5:</strong> zapíš slovo zo stĺpca <em>Hod 4–5</em>
-          <br>• <strong>6:</strong> zapíš slovo zo stĺpca <em>Hod 6</em>
-        </li>
-        <li>Posuň prst na nový riadok, ktorý zodpovedá posledným slovám tvojej vety, a opakuj až po bodku (<code>.</code>).</li>
-      </ol>
+    <div class="print-guide" style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:0.85rem;color:var(--text-dim);margin-bottom:12px;">
+      <strong style="color:var(--text);">How to run this AI on paper without a computer:</strong><br>
+      1. Pick a starting phrase from the <strong>CONTEXT</strong> column and write it down.<br>
+      2. Roll a standard 6-sided die (or check the last digit of a stopwatch):
+         <strong>[1–3]</strong> = Most Likely | <strong>[4–5]</strong> = Medium | <strong>[6]</strong> = Rare.<br>
+      3. Append the chosen word, look at the last words of your sentence, find that matching row in <strong>CONTEXT</strong>, and repeat until you hit a period (<code>.</code>).
     </div>
 
     <div class="table-wrap">
@@ -471,15 +585,15 @@
         <thead>
           <tr>
             <th>ID</th>
-            <th>KONTEXT (Posledné slová)</th>
-            <th>HOD 1–3 (Časté)</th>
-            <th>HOD 4–5 (Stred)</th>
-            <th>HOD 6 (Menej)</th>
+            <th>CONTEXT (Last Words)</th>
+            <th>ROLL 1–3 (Top)</th>
+            <th>ROLL 4–5 (Mid)</th>
+            <th>ROLL 6 (Low)</th>
           </tr>
         </thead>
         <tbody id="paperTableBody">
           <tr>
-            <td colspan="5" style="text-align:center;color:var(--text-dim);padding:20px;">Najprv natrénuj model v prvej záložke.</td>
+            <td colspan="5" style="text-align:center;color:var(--text-dim);padding:20px;">No model trained yet. Go to tab 1 to build your matrix.</td>
           </tr>
         </tbody>
       </table>
@@ -487,87 +601,143 @@
   </div>
 </section>
 
+<!-- TAB 4: INTERACTIVE GUIDE -->
+<section id="panel-guide" class="panel">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Interactive Guide: How Paper AI Works</span>
+    </div>
+
+    <div class="stepper-nav">
+      <div class="step-pill active" onclick="setGuideStep(0)">1. N-Gram Memory</div>
+      <div class="step-pill" onclick="setGuideStep(1)">2. Dice Sampling</div>
+      <div class="step-pill" onclick="setGuideStep(2)">3. Paper Loop</div>
+    </div>
+
+    <div class="guide-stage" id="guideStage">
+      <!-- Dynamic guide content injected via JS -->
+    </div>
+  </div>
+</section>
+
 <script>
-  // Stav modelu v pamäti prehliadača
   const model = {
     contextSize: 2,
     vocabLimit: 48,
     transitions: new Map(),
-    wordCounts: new Map(),
     starters: [],
-    trained: false
+    trained: false,
+    totalWords: 0
   };
 
-  let lastGeneratedText = "";
+  let uploadedFiles = [];
 
-  // Prepínanie záložiek
+  // Navigation
   function switchTab(tabId) {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    const map = { train: 0, sim: 1, paper: 2, guide: 3 };
+    document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === map[tabId]));
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    
-    const idx = tabId === 'train' ? 0 : tabId === 'sim' ? 1 : 2;
-    document.querySelectorAll('.tab-btn')[idx].classList.add('active');
     document.getElementById('panel-' + tabId).classList.add('active');
   }
 
-  // Drag & Drop a File Input obsluha
+  // Multi-file Drag & Drop and File Input
   const dropZone = document.getElementById('dropZone');
   const fileInput = document.getElementById('fileInput');
 
-  dropZone.addEventListener('dragover', (e) => {
+  dropZone.addEventListener('dragover', e => {
     e.preventDefault();
     dropZone.classList.add('dragover');
   });
 
-  dropZone.addEventListener('dragleave', () => {
-    dropZone.classList.remove('dragover');
-  });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
 
-  dropZone.addEventListener('drop', (e) => {
+  dropZone.addEventListener('drop', e => {
     e.preventDefault();
     dropZone.classList.remove('dragover');
-    if (e.dataTransfer.files.length) {
-      readTextFile(e.dataTransfer.files[0]);
-    }
+    if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
   });
 
-  fileInput.addEventListener('change', (e) => {
-    if (e.target.files.length) {
-      readTextFile(e.target.files[0]);
-    }
+  fileInput.addEventListener('change', e => {
+    if (e.target.files.length) handleFiles(e.target.files);
+    fileInput.value = '';
   });
 
-  function readTextFile(file) {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      document.getElementById('corpusInput').value = e.target.result;
-      document.getElementById('fileNameLabel').innerText = `Načítaný súbor: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
-      document.getElementById('fileNameLabel').style.color = 'var(--success)';
-    };
-    reader.readAsText(file, 'UTF-8');
+  function handleFiles(fileList) {
+    Array.from(fileList).forEach(file => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        uploadedFiles.push({ name: file.name, content: e.target.result });
+        renderFileList();
+        syncCorpusTextarea();
+      };
+      reader.readAsText(file, 'UTF-8');
+    });
   }
 
-  function loadSampleText() {
-    const sample = `Starý kráľ sedel na vysokom kamennom hrade a hľadel na hlboký zelený les. Mladý rytier rýchlo kráčal po prašnej ceste a niesol kráľovi dôležitú správu. Studená rieka tiekla popri malej dedine a čistá voda hučala celú tmavú noc. Čierny kocúr potichu skákal po drevenej streche a pozorne sledoval malú sivú myš. Starý múdry kráľ poznal každú cestu v celom kráľovstve a vždy spravodlivo vládol svojmu ľudu. Mladý rytier vstúpil do veľkej sály a poklonil sa pred kráľom.`;
-    document.getElementById('corpusInput').value = sample;
-    document.getElementById('fileNameLabel').innerText = "Načítaný ukážkový slovenský text";
+  function removeFile(index) {
+    uploadedFiles.splice(index, 1);
+    renderFileList();
+    syncCorpusTextarea();
   }
 
-  // Tokenizácia slov a interpunkcie
+  function renderFileList() {
+    const container = document.getElementById('fileList');
+    container.innerHTML = '';
+    uploadedFiles.forEach((f, idx) => {
+      const chip = document.createElement('div');
+      chip.className = 'file-chip';
+      chip.innerHTML = `<span>${f.name}</span><button onclick="removeFile(${idx})">&times;</button>`;
+      container.appendChild(chip);
+    });
+  }
+
+  function syncCorpusTextarea() {
+    const combined = uploadedFiles.map(f => f.content).join('\n\n');
+    document.getElementById('corpusInput').value = combined;
+  }
+
+  function clearCorpus() {
+    uploadedFiles = [];
+    renderFileList();
+    document.getElementById('corpusInput').value = '';
+  }
+
+  function loadSampleCorpus() {
+    const sample = `The old king sat on a high stone throne and looked across the green valley. A young knight rode quickly down the dusty road carrying an urgent message for the crown. The cold river flowed beside the quiet village while dark clouds gathered over the mountains. In the library, ancient books held secrets of forgotten stars and distant lands. The wise king knew every path in his kingdom and ruled with patience and strength.`;
+    uploadedFiles.push({ name: 'demo_kingdom.txt', content: sample });
+    renderFileList();
+    syncCorpusTextarea();
+  }
+
+  // Tokenizer
   function tokenize(text) {
-    const lower = text.toLowerCase().replace(/([.!?])/g, ' $1 ');
-    const matches = lower.match(/[a-záäčďéíĺľňóôŕšťúýž0-9.!?]+/g);
-    return matches || [];
+    const clean = text.toLowerCase().replace(/([.!?])/g, ' $1 ');
+    return clean.match(/[a-z0-9'áäčďéíĺľňóôŕšťúýž.!?]+/g) || [];
   }
 
-  // Trénovanie alebo doučovanie
-  function ingestWords(words, weight = 1) {
-    const ctxSize = model.contextSize;
-    if (words.length <= ctxSize) return;
-
-    for (const w of words) {
-      model.wordCounts.set(w, (model.wordCounts.get(w) || 0) + weight);
+  // Build N-Gram Model
+  function trainModel() {
+    const raw = document.getElementById('corpusInput').value.trim();
+    if (!raw) {
+      alert('Please upload at least one .txt file or paste some text first.');
+      return;
     }
+
+    const t0 = performance.now();
+    const ctxSize = parseInt(document.getElementById('contextSize').value, 10) || 2;
+    const vocabLimit = parseInt(document.getElementById('vocabLimit').value, 10) || 48;
+
+    const words = tokenize(raw);
+    if (words.length <= ctxSize) {
+      alert('Text is too short for the selected context size.');
+      return;
+    }
+
+    model.contextSize = ctxSize;
+    model.vocabLimit = vocabLimit;
+    model.transitions.clear();
+    model.starters = [];
+    model.totalWords = words.length;
 
     for (let i = 0; i <= words.length - ctxSize; i++) {
       if (i === 0 || ['.', '!', '?'].includes(words[i - 1])) {
@@ -578,90 +748,129 @@
     }
 
     for (let i = 0; i < words.length - ctxSize; i++) {
-      const ctxKey = words.slice(i, i + ctxSize).join(' ');
+      const key = words.slice(i, i + ctxSize).join(' ');
       const nextWord = words[i + ctxSize];
 
-      if (!model.transitions.has(ctxKey)) {
-        model.transitions.set(ctxKey, new Map());
+      if (!model.transitions.has(key)) {
+        model.transitions.set(key, new Map());
       }
-      const nextMap = model.transitions.get(ctxKey);
-      nextMap.set(nextWord, (nextMap.get(nextWord) || 0) + weight);
-    }
-  }
-
-  function trainModel() {
-    const rawText = document.getElementById('corpusInput').value.trim();
-    if (!rawText) {
-      alert("Najprv vlož text alebo vyber .txt súbor!");
-      return;
+      const nextMap = model.transitions.get(key);
+      nextMap.set(nextWord, (nextMap.get(nextWord) || 0) + 1);
     }
 
-    const t0 = performance.now();
-    model.contextSize = parseInt(document.getElementById('contextSize').value, 10) || 2;
-    model.vocabLimit = parseInt(document.getElementById('vocabLimit').value, 10) || 48;
-    model.transitions.clear();
-    model.wordCounts.clear();
-    model.starters = [];
-
-    const words = tokenize(rawText);
-    ingestWords(words, 1);
     model.trained = true;
-
     const elapsed = (performance.now() - t0).toFixed(1);
 
-    document.getElementById('statsRow').style.display = 'flex';
-    document.getElementById('statWords').innerText = words.length;
-    document.getElementById('statStates').innerText = model.transitions.size;
-    document.getElementById('statTime').innerText = `${elapsed} ms`;
-
-    const badge = document.getElementById('statusBadge');
-    badge.innerText = `Aktívny (N=${model.contextSize})`;
-    badge.style.color = 'var(--success)';
-    badge.style.borderColor = 'rgba(16, 185, 129, 0.4)';
-
+    updateUIState(elapsed);
     renderPaperTable();
     switchTab('sim');
     runGeneration();
   }
 
-  function fineTuneSentence() {
-    if (!model.trained) {
-      alert("Najprv natrénuj základný model!");
-      return;
-    }
-    const text = document.getElementById('fineTuneInput').value.trim();
-    if (!text) return;
-
-    const words = tokenize(text);
-    ingestWords(words, 3); // Vyššia váha pre novú informáciu
-    document.getElementById('fineTuneInput').value = "";
+  function updateUIState(elapsedMs = '0.0') {
+    document.getElementById('statsRow').style.display = 'flex';
+    document.getElementById('statWords').innerText = model.totalWords;
     document.getElementById('statStates').innerText = model.transitions.size;
-    renderPaperTable();
-    alert(`Doučené! Model si pridal ${words.length} tokenov do pamäti.`);
+    document.getElementById('statTime').innerText = `${elapsedMs} ms`;
+
+    const badge = document.getElementById('statusBadge');
+    badge.innerText = `Ready (N=${model.contextSize})`;
+    badge.classList.add('ready');
   }
 
-  function reinforceOutput() {
-    if (!lastGeneratedText || !model.trained) return;
-    const words = tokenize(lastGeneratedText);
-    ingestWords(words, 2);
-    renderPaperTable();
-    const btn = document.getElementById('reinforceBtn');
-    btn.innerText = "✓ Uložené do váh modelu";
-    setTimeout(() => { btn.style.display = 'none'; btn.innerText = "+ Páčil sa mi výstup (Doučiť do modelu)"; }, 1500);
+  // Save & Load System
+  function serializeModel() {
+    const transObj = {};
+    model.transitions.forEach((nextMap, key) => {
+      transObj[key] = Object.fromEntries(nextMap);
+    });
+    return JSON.stringify({
+      contextSize: model.contextSize,
+      vocabLimit: model.vocabLimit,
+      totalWords: model.totalWords,
+      starters: model.starters,
+      transitions: transObj
+    });
   }
 
+  function deserializeModel(jsonStr) {
+    const data = JSON.parse(jsonStr);
+    model.contextSize = data.contextSize || 2;
+    model.vocabLimit = data.vocabLimit || 48;
+    model.totalWords = data.totalWords || 0;
+    model.starters = data.starters || [];
+    model.transitions.clear();
+
+    Object.entries(data.transitions).forEach(([key, nextObj]) => {
+      const m = new Map(Object.entries(nextObj));
+      model.transitions.set(key, m);
+    });
+
+    model.trained = true;
+    document.getElementById('contextSize').value = model.contextSize;
+    document.getElementById('vocabLimit').value = model.vocabLimit;
+    updateUIState('Loaded');
+    renderPaperTable();
+  }
+
+  function saveToBrowser() {
+    if (!model.trained) return alert('Train a model first!');
+    localStorage.setItem('paper_ai_saved_model', serializeModel());
+    alert('Model saved to browser storage!');
+  }
+
+  function exportModelJSON() {
+    if (!model.trained) return alert('Train a model first!');
+    const blob = new Blob([serializeModel()], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `paper-ai-n${model.contextSize}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importModelJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        deserializeModel(e.target.result);
+        alert('Model successfully loaded!');
+        switchTab('sim');
+      } catch (err) {
+        alert('Invalid model JSON file.');
+      }
+    };
+    reader.readAsText(file, 'UTF-8');
+    event.target.value = '';
+  }
+
+  // Auto-load from browser storage on startup if available
+  window.addEventListener('DOMContentLoaded', () => {
+    const saved = localStorage.getItem('paper_ai_saved_model');
+    if (saved) {
+      try {
+        deserializeModel(saved);
+      } catch (e) {}
+    }
+    setGuideStep(0);
+  });
+
+  // Generation / Inference
   function runGeneration() {
     if (!model.trained || model.transitions.size === 0) {
-      alert("Model ešte nie je natrénovaný.");
+      alert('Please train or load a model first.');
       return;
     }
 
     const promptRaw = document.getElementById('promptInput').value.trim();
     const temp = parseFloat(document.getElementById('tempSlider').value);
-    const maxWords = parseInt(document.getElementById('genLength').value, 10) || 18;
+    const maxWords = parseInt(document.getElementById('genLength').value, 10) || 25;
     const ctxSize = model.contextSize;
 
-    let promptWords = tokenize(promptRaw);
+    const promptWords = tokenize(promptRaw);
     let output = [];
     let currentCtx = [];
 
@@ -669,9 +878,9 @@
       output = [...promptWords];
       currentCtx = promptWords.slice(-ctxSize);
     } else if (model.starters.length > 0) {
-      const startTuple = model.starters[Math.floor(Math.random() * model.starters.length)];
-      output = [...startTuple];
-      currentCtx = [...startTuple];
+      const start = model.starters[Math.floor(Math.random() * model.starters.length)];
+      output = [...start];
+      currentCtx = [...start];
     } else {
       const firstKey = model.transitions.keys().next().value;
       currentCtx = firstKey.split(' ');
@@ -679,8 +888,8 @@
     }
 
     for (let i = 0; i < maxWords; i++) {
-      const ctxKey = currentCtx.join(' ');
-      const nextMap = model.transitions.get(ctxKey);
+      const key = currentCtx.join(' ');
+      const nextMap = model.transitions.get(key);
 
       if (!nextMap) {
         if (model.starters.length > 0) {
@@ -694,21 +903,21 @@
       }
 
       const candidates = Array.from(nextMap.keys());
-      const rawWeights = Array.from(nextMap.values());
+      const weights = Array.from(nextMap.values());
       let chosen = candidates[0];
 
       if (temp === 0) {
-        let maxIdx = 0;
-        for (let j = 1; j < rawWeights.length; j++) {
-          if (rawWeights[j] > rawWeights[maxIdx]) maxIdx = j;
+        let bestIdx = 0;
+        for (let j = 1; j < weights.length; j++) {
+          if (weights[j] > weights[bestIdx]) bestIdx = j;
         }
-        chosen = candidates[maxIdx];
+        chosen = candidates[bestIdx];
       } else {
-        const scaledWeights = rawWeights.map(w => Math.pow(w, 1.0 / Math.max(0.1, temp)));
-        const sumW = scaledWeights.reduce((a, b) => a + b, 0);
-        let r = Math.random() * sumW;
+        const scaled = weights.map(w => Math.pow(w, 1.0 / Math.max(0.1, temp)));
+        const sum = scaled.reduce((a, b) => a + b, 0);
+        let r = Math.random() * sum;
         for (let j = 0; j < candidates.length; j++) {
-          r -= scaledWeights[j];
+          r -= scaled[j];
           if (r <= 0) {
             chosen = candidates[j];
             break;
@@ -720,21 +929,23 @@
       currentCtx = output.slice(-ctxSize);
     }
 
-    // Formátovanie interpunkcie a veľkých písmen na začiatku viet
-    let textResult = output.join(' ').replace(/\s+([.!?])/g, '$1');
-    textResult = textResult.replace(/(^\s*\w|[.!?]\s+\w)/g, c => c.toUpperCase());
-
-    lastGeneratedText = textResult;
-    document.getElementById('simOutput').innerText = textResult;
-    document.getElementById('reinforceBtn').style.display = 'block';
+    let formatted = output.join(' ').replace(/\s+([.!?])/g, '$1');
+    formatted = formatted.replace(/(^\s*\w|[.!?]\s+\w)/g, c => c.toUpperCase());
+    document.getElementById('simOutput').innerText = formatted;
   }
 
+  function copyOutput() {
+    const txt = document.getElementById('simOutput').innerText;
+    navigator.clipboard.writeText(txt);
+    alert('Copied to clipboard!');
+  }
+
+  // Render A4 Printable Matrix
   function renderPaperTable() {
     const tbody = document.getElementById('paperTableBody');
-    tbody.innerHTML = "";
+    tbody.innerHTML = '';
 
-    // Zoradíme kontexty podľa celkovej frekvencie výskytu
-    const sortedContexts = Array.from(model.transitions.entries())
+    const sorted = Array.from(model.transitions.entries())
       .map(([ctx, nextMap]) => {
         const total = Array.from(nextMap.values()).reduce((a, b) => a + b, 0);
         return { ctx, nextMap, total };
@@ -742,25 +953,78 @@
       .sort((a, b) => b.total - a.total)
       .slice(0, model.vocabLimit);
 
-    sortedContexts.forEach((item, index) => {
-      const sortedNext = Array.from(item.nextMap.entries())
+    sorted.forEach((item, index) => {
+      const nextSorted = Array.from(item.nextMap.entries())
         .sort((a, b) => b[1] - a[1])
-        .map(entry => entry[0]);
+        .map(e => e[0]);
 
-      const opt1 = (sortedNext[0] || '.').toUpperCase();
-      const opt2 = (sortedNext[1] || sortedNext[0] || '.').toUpperCase();
-      const opt3 = (sortedNext[2] || sortedNext[1] || '.').toUpperCase();
+      const o1 = (nextSorted[0] || '.').toUpperCase();
+      const o2 = (nextSorted[1] || nextSorted[0] || '.').toUpperCase();
+      const o3 = (nextSorted[2] || nextSorted[1] || '.').toUpperCase();
 
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td>${index + 1}</td>
         <td><strong>${item.ctx.toUpperCase()}</strong></td>
-        <td>${opt1}</td>
-        <td>${opt2}</td>
-        <td>${opt3}</td>
+        <td>${o1}</td>
+        <td>${o2}</td>
+        <td>${o3}</td>
       `;
       tbody.appendChild(tr);
     });
+  }
+
+  // Interactive Guide Logic
+  let demoSentence = ["THE", "OLD"];
+  function setGuideStep(step) {
+    document.querySelectorAll('.step-pill').forEach((p, i) => p.classList.toggle('active', i === step));
+    const stage = document.getElementById('guideStage');
+
+    if (step === 0) {
+      stage.innerHTML = `
+        <h3>Step 1: Sliding Context Window (N-Gram)</h3>
+        <p>Instead of guessing blindly from one letter, the engine looks at the last <strong>N words</strong> together. This preserves real grammar and avoids gibberish words.</p>
+        <div class="demo-box">
+          Sentence so far: "The old king sat..."<br><br>
+          • If <strong>N = 1</strong>, AI only sees: <span style="color:var(--accent)">[SAT]</span><br>
+          • If <strong>N = 2</strong>, AI looks at: <span style="color:var(--success)">[KING SAT]</span><br>
+          • If <strong>N = 3</strong>, AI looks at: <span style="color:var(--text)">[OLD KING SAT]</span>
+        </div>
+      `;
+    } else if (step === 1) {
+      stage.innerHTML = `
+        <h3>Step 2: Stochastic Dice Sampling (Temperature)</h3>
+        <p>Every context state points to up to 3 real next words ranked by how often they appeared in your text. Try rolling the virtual die below:</p>
+        <div class="demo-box">
+          Current Context: <strong>[THE OLD]</strong><br>
+          • Roll 1–3 (60%): <strong>KING</strong><br>
+          • Roll 4–5 (30%): <strong>KNIGHT</strong><br>
+          • Roll 6   (10%): <strong>CASTLE</strong><br>
+          <button class="dice-btn" onclick="rollGuideDie()">Roll 6-Sided Die</button>
+          <div id="guideDiceResult" style="margin-top:10px;color:var(--success);"></div>
+        </div>
+      `;
+    } else if (step === 2) {
+      stage.innerHTML = `
+        <h3>Step 3: Running the Model on Paper</h3>
+        <p>Once you print the <strong>A4 Sheet</strong>, you don't need a phone or battery. Follow the sliding window loop:</p>
+        <div class="demo-box">
+          1. Start with 2 words: <strong>THE OLD</strong><br>
+          2. Roll die -> pick next word: <strong>KING</strong><br>
+          3. Shift your eyes to the new last 2 words: <strong>OLD KING</strong><br>
+          4. Find <strong>OLD KING</strong> on the sheet, roll again -> <strong>SAT</strong><br>
+          5. Repeat until you hit a period (<strong>.</strong>)!
+        </div>
+      `;
+    }
+  }
+
+  function rollGuideDie() {
+    const roll = Math.floor(Math.random() * 6) + 1;
+    let word = "KING";
+    if (roll === 4 || roll === 5) word = "KNIGHT";
+    if (roll === 6) word = "CASTLE";
+    document.getElementById('guideDiceResult').innerText = `You rolled ${roll} -> Next word: "${word}" (Result: "THE OLD ${word}")`;
   }
 </script>
 
