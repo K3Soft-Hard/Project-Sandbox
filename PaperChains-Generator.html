@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Paper AI Studio — Analog & Digital N-Gram Engine</title>
+<title>PaperChains — Printable Markov Language Engine</title>
 <style>
   :root {
     --bg: #000000;
-    --surface: #0c0c0f;
-    --surface-2: #15151a;
-    --surface-3: #1e1e26;
-    --border: #272730;
+    --surface: #0b0b0e;
+    --surface-2: #141419;
+    --surface-3: #1c1c24;
+    --border: #262630;
     --text: #f2f2f7;
     --text-dim: #8e8e9e;
     --accent: #3b82f6;
@@ -35,7 +35,7 @@
     font-family: var(--font-sans);
     line-height: 1.5;
     padding: 16px;
-    max-width: 960px;
+    max-width: 980px;
     margin: 0 auto;
   }
 
@@ -50,7 +50,7 @@
   }
 
   .brand h1 {
-    font-size: 1.25rem;
+    font-size: 1.3rem;
     font-weight: 700;
     letter-spacing: -0.02em;
   }
@@ -126,6 +126,7 @@
     align-items: center;
     margin-bottom: 12px;
     gap: 10px;
+    flex-wrap: wrap;
   }
 
   .card-title {
@@ -145,7 +146,7 @@
   .drop-zone {
     border: 1.5px dashed var(--border);
     border-radius: 12px;
-    padding: 20px 14px;
+    padding: 18px 14px;
     text-align: center;
     background: var(--surface-2);
     cursor: pointer;
@@ -169,35 +170,6 @@
     color: var(--text-dim);
   }
 
-  .file-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 12px;
-  }
-
-  .file-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    padding: 4px 10px;
-    border-radius: 8px;
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    color: var(--text);
-  }
-
-  .file-chip button {
-    background: none;
-    border: none;
-    color: var(--danger);
-    font-weight: bold;
-    cursor: pointer;
-    font-size: 0.85rem;
-  }
-
   textarea, input[type="text"], input[type="number"], select {
     width: 100%;
     background: var(--surface-2);
@@ -215,8 +187,79 @@
   }
 
   textarea {
-    min-height: 130px;
+    min-height: 110px;
     resize: vertical;
+  }
+
+  .paste-controls {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .source-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 12px 0;
+  }
+
+  .source-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+  }
+
+  .source-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .source-tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--surface-3);
+    color: var(--accent);
+    border: 1px solid var(--border);
+  }
+
+  .source-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: var(--font-mono);
+  }
+
+  .source-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .source-words {
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .remove-btn {
+    background: none;
+    border: none;
+    color: var(--danger);
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 0 4px;
   }
 
   .grid-2 {
@@ -251,7 +294,7 @@
 
   .btn {
     width: 100%;
-    padding: 13px 16px;
+    padding: 12px 16px;
     border-radius: 10px;
     border: none;
     font-weight: 600;
@@ -310,23 +353,78 @@
     font-weight: 600;
   }
 
-  /* Interactive Guide Styles */
-  .stepper-nav {
+  /* Saved Models List */
+  .saved-list {
     display: flex;
+    flex-direction: column;
     gap: 8px;
+    margin-top: 12px;
+  }
+
+  .saved-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    border-radius: 10px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .saved-info strong {
+    display: block;
+    font-size: 0.88rem;
+  }
+
+  .saved-info span {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text-dim);
+  }
+
+  .saved-btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  .mini-btn {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-3);
+    color: var(--text);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .mini-btn.danger {
+    color: var(--danger);
+  }
+
+  /* Interactive How-To-Use Guide */
+  .stepper-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
     margin-bottom: 14px;
-    overflow-x: auto;
+  }
+
+  @media (max-width: 600px) {
+    .stepper-nav {
+      grid-template-columns: repeat(2, 1fr);
+    }
   }
 
   .step-pill {
-    flex: 1;
-    min-width: 90px;
-    padding: 10px;
+    padding: 10px 8px;
     border-radius: 10px;
     background: var(--surface-2);
     border: 1px solid var(--border);
     color: var(--text-dim);
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 600;
     text-align: center;
     cursor: pointer;
@@ -356,13 +454,24 @@
     margin-bottom: 12px;
   }
 
+  .guide-list {
+    padding-left: 18px;
+    font-size: 0.88rem;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .guide-list li {
+    margin-bottom: 6px;
+  }
+
   .demo-box {
     background: var(--bg);
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 12px;
     font-family: var(--font-mono);
-    font-size: 0.84rem;
+    font-size: 0.82rem;
   }
 
   .dice-btn {
@@ -376,36 +485,99 @@
     margin-top: 8px;
   }
 
-  /* Paper Table */
-  .table-wrap {
-    overflow-x: auto;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    margin-top: 12px;
+  /* A4 PDF Preview Sheet Styling */
+  .pdf-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
   }
 
-  table {
+  .a4-viewport {
+    background: #141419;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    overflow-x: auto;
+  }
+
+  .a4-sheet {
+    background: #ffffff;
+    color: #000000;
+    width: 100%;
+    max-width: 794px; /* ~210mm at 96dpi */
+    min-height: 1123px; /* ~297mm at 96dpi */
+    margin: 0 auto;
+    padding: 28px 32px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  }
+
+  .a4-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2px solid #000;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+
+  .a4-header h2 {
+    font-size: 18pt;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+
+  .a4-meta {
+    font-family: var(--font-mono);
+    font-size: 8.5pt;
+    text-align: right;
+  }
+
+  .a4-rules {
+    border: 1px solid #000;
+    padding: 8px 12px;
+    font-size: 8.5pt;
+    line-height: 1.4;
+    margin-bottom: 14px;
+    background: #f9f9fb;
+  }
+
+  .a4-section-title {
+    font-size: 10pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 12px 0 6px 0;
+  }
+
+  .a4-table {
     width: 100%;
     border-collapse: collapse;
     font-family: var(--font-mono);
-    font-size: 0.82rem;
+    font-size: 8pt;
+    margin-bottom: 14px;
+  }
+
+  .a4-table th, .a4-table td {
+    border: 1px solid #000;
+    padding: 4px 7px;
     text-align: left;
   }
 
-  th, td {
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--border);
-    white-space: nowrap;
+  .a4-table th {
+    background: #ececf0;
+    font-weight: 700;
   }
 
-  th {
-    background: var(--surface-2);
-    color: var(--text-dim);
-    font-weight: 600;
-  }
-
-  tr:last-child td {
-    border-bottom: none;
+  .a4-universal-box {
+    border: 1.5px solid #000;
+    padding: 10px;
+    margin-top: 12px;
+    background: #f4f4f6;
   }
 
   .slider-row {
@@ -419,13 +591,13 @@
     accent-color: var(--accent);
   }
 
-  /* Print mode for clean A4 Sheet */
+  /* Native Print / Save as PDF Output */
   @media print {
     body {
       background: #fff !important;
-      color: #000 !important;
-      padding: 0;
-      max-width: 100%;
+      padding: 0 !important;
+      margin: 0 !important;
+      max-width: 100% !important;
     }
     header, .tabs, #panel-train, #panel-sim, #panel-guide, .no-print {
       display: none !important;
@@ -433,24 +605,19 @@
     #panel-paper {
       display: block !important;
     }
-    .card {
+    .card, .a4-viewport {
       background: #fff !important;
       border: none !important;
       padding: 0 !important;
+      margin: 0 !important;
+      overflow: visible !important;
     }
-    table, th, td {
-      border: 1px solid #000 !important;
-      color: #000 !important;
-      background: #fff !important;
-      font-size: 9pt;
-      padding: 4px 6px;
-    }
-    .print-guide {
-      border: 1px solid #000 !important;
-      color: #000 !important;
-      padding: 8px;
-      margin-bottom: 10px;
-      font-size: 9pt;
+    .a4-sheet {
+      box-shadow: none !important;
+      max-width: 100% !important;
+      width: 100% !important;
+      min-height: auto !important;
+      padding: 0 !important;
     }
   }
 </style>
@@ -459,95 +626,110 @@
 
 <header>
   <div class="brand">
-    <h1>Paper AI Studio</h1>
-    <p>Offline N-Gram Language Engine & A4 Printable Matrix</p>
+    <h1>PaperChains</h1>
+    <p>Printable Markov Chain Engine & Offline Text Generator</p>
   </div>
   <div class="badge" id="statusBadge">No Model</div>
 </header>
 
 <nav class="tabs">
-  <button class="tab-btn active" onclick="switchTab('train')">1. Corpus & Train</button>
+  <button class="tab-btn active" onclick="switchTab('train')">1. Corpus & Save</button>
   <button class="tab-btn" onclick="switchTab('sim')">2. Simulator</button>
-  <button class="tab-btn" onclick="switchTab('paper')">3. A4 Sheet</button>
-  <button class="tab-btn" onclick="switchTab('guide')">4. How It Works</button>
+  <button class="tab-btn" onclick="switchTab('paper')">3. A4 PDF Preview</button>
+  <button class="tab-btn" onclick="switchTab('guide')">4. How to Use</button>
 </nav>
 
-<!-- TAB 1: MULTI-FILE CORPUS, SAVE/LOAD & TRAINING -->
+<!-- TAB 1: MULTI-FILE & MULTI-PASTE CORPUS + SAVING -->
 <section id="panel-train" class="panel active">
   <div class="card">
     <div class="card-header">
-      <span class="card-title">Training Corpus (Multi-File or Paste)</span>
+      <span class="card-title">Build Training Dataset</span>
       <div>
-        <button class="link-btn" onclick="loadSampleCorpus()">Load Demo Text</button>
+        <button class="link-btn" onclick="addDemoSource()">+ Add Demo Text</button>
         <span style="color:var(--border);margin:0 6px;">|</span>
-        <button class="link-btn" style="color:var(--danger);" onclick="clearCorpus()">Clear</button>
+        <button class="link-btn" style="color:var(--danger);" onclick="clearAllSources()">Clear All</button>
       </div>
     </div>
 
     <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
-      <strong>Tap to select .txt files or drag & drop here</strong>
-      <span>Supports adding multiple files at once to combine datasets</span>
+      <strong>Tap to upload .txt files or drag & drop here</strong>
+      <span>You can select multiple files at once or add more anytime</span>
       <input type="file" id="fileInput" accept=".txt,text/plain" multiple style="display:none">
     </div>
 
-    <div class="file-list" id="fileList"></div>
+    <div class="field">
+      <label>Paste Text Snippet (Add as many separate snippets as you want)</label>
+      <textarea id="pasteBox" placeholder="Paste an article, story, or notes here, then click 'Add Pasted Text to Dataset'..."></textarea>
+      <div class="paste-controls">
+        <input type="text" id="pasteTitleInput" placeholder="Snippet label (optional, e.g. Chapter 1)" style="max-width: 240px;">
+        <button class="btn btn-secondary" style="margin-top:0;" onclick="addPastedText()">+ Add Pasted Text to Dataset</button>
+      </div>
+    </div>
 
-    <textarea id="corpusInput" placeholder="Paste text here or upload one or more .txt files above..."></textarea>
+    <div class="source-list" id="sourceList"></div>
 
     <div class="grid-2">
       <div class="field">
         <label>Context Window (N-Gram Memory)</label>
         <select id="contextSize">
-          <option value="1">1 Word Back (Bigram — Creative / Random)</option>
+          <option value="1">1 Word Back (Bigram — Creative / Loose)</option>
           <option value="2" selected>2 Words Back (Trigram — Balanced)</option>
           <option value="3">3 Words Back (4-Gram — Strict Grammar)</option>
         </select>
       </div>
       <div class="field">
-        <label>A4 Paper Table Rows</label>
-        <input type="number" id="vocabLimit" value="48" min="10" max="150">
+        <label>Max Context Rows on A4 Sheet</label>
+        <input type="number" id="vocabLimit" value="36" min="8" max="100">
       </div>
     </div>
 
-    <button class="btn btn-primary" onclick="trainModel()">Build & Train Model</button>
+    <button class="btn btn-primary" onclick="trainModel()">Build PaperChains Model</button>
 
     <div class="stats-row" id="statsRow" style="display:none;">
+      <div class="stat-pill">Sources: <span id="statSources">0</span></div>
       <div class="stat-pill">Total Words: <span id="statWords">0</span></div>
-      <div class="stat-pill">Unique States: <span id="statStates">0</span></div>
+      <div class="stat-pill">Chain States: <span id="statStates">0</span></div>
       <div class="stat-pill">Build Time: <span id="statTime">0 ms</span></div>
     </div>
   </div>
 
-  <!-- SAVE & LOAD MODEL -->
+  <!-- MODEL STORAGE & EXPORT -->
   <div class="card">
     <div class="card-header">
-      <span class="card-title">Save & Load Trained Model</span>
+      <span class="card-title">Saved Models</span>
+      <div>
+        <button class="link-btn" onclick="exportModelJSON()">Export .JSON</button>
+        <span style="color:var(--border);margin:0 6px;">|</span>
+        <button class="link-btn" onclick="document.getElementById('jsonInput').click()">Import .JSON</button>
+        <input type="file" id="jsonInput" accept=".json,application/json" style="display:none" onchange="importModelJSON(event)">
+      </div>
     </div>
-    <div class="grid-3">
-      <button class="btn btn-secondary" onclick="saveToBrowser()">Save to Browser</button>
-      <button class="btn btn-secondary" onclick="exportModelJSON()">Export .JSON</button>
-      <button class="btn btn-secondary" onclick="document.getElementById('jsonInput').click()">Import .JSON</button>
-      <input type="file" id="jsonInput" accept=".json,application/json" style="display:none" onchange="importModelJSON(event)">
+
+    <div class="paste-controls">
+      <input type="text" id="modelNameInput" placeholder="Model name (e.g. Sci-Fi Trigram)">
+      <button class="btn btn-secondary" style="margin-top:0;max-width:180px;" onclick="saveNamedModel()">Save Model</button>
     </div>
+
+    <div class="saved-list" id="savedModelsList"></div>
   </div>
 </section>
 
-<!-- TAB 2: TEXT GENERATOR SIMULATOR -->
+<!-- TAB 2: SIMULATOR -->
 <section id="panel-sim" class="panel">
   <div class="card">
     <div class="card-header">
-      <span class="card-title">Text Generator</span>
-      <button class="link-btn" onclick="copyOutput()">Copy Text</button>
+      <span class="card-title">Chain Simulator</span>
+      <button class="link-btn" onclick="copyOutput()">Copy Output</button>
     </div>
 
     <div class="field">
-      <label>Starting Prompt (Optional — leave blank for random start)</label>
+      <label>Starting Words / Prompt (Optional — leave empty for random start)</label>
       <input type="text" id="promptInput" placeholder="e.g. The old king...">
     </div>
 
     <div class="grid-2">
       <div class="field">
-        <label>Temperature (Randomness): <strong id="tempVal">0.6</strong></label>
+        <label>Temperature (Dice Randomness): <strong id="tempVal">0.6</strong></label>
         <div class="slider-row">
           <input type="range" id="tempSlider" min="0" max="1.5" step="0.1" value="0.6" oninput="document.getElementById('tempVal').innerText = this.value">
         </div>
@@ -560,79 +742,123 @@
 
     <button class="btn btn-primary" onclick="runGeneration()">Generate Text</button>
 
-    <div class="output-box" id="simOutput">Train a model first, then click Generate Text...</div>
+    <div class="output-box" id="simOutput">Build or load a model in Tab 1, then click Generate Text...</div>
   </div>
 </section>
 
-<!-- TAB 3: PRINTABLE A4 SHEET -->
+<!-- TAB 3: A4 PDF PREVIEW & PRINT -->
 <section id="panel-paper" class="panel">
   <div class="card">
-    <div class="card-header">
-      <span class="card-title">Printable A4 Transition Sheet</span>
-      <button class="btn-secondary no-print" style="padding:6px 12px;border-radius:8px;font-size:0.82rem;cursor:pointer;" onclick="window.print()">Print A4</button>
+    <div class="pdf-toolbar no-print">
+      <div>
+        <span class="card-title">A4 Sheet & PDF Preview</span>
+        <p style="font-size:0.8rem;color:var(--text-dim);">Includes Main Context Matrix + Universal Next Fallback Router</p>
+      </div>
+      <button class="btn btn-primary" style="width:auto;margin-top:0;padding:10px 18px;" onclick="window.print()">Save PDF / Print A4</button>
     </div>
 
-    <div class="print-guide" style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:0.85rem;color:var(--text-dim);margin-bottom:12px;">
-      <strong style="color:var(--text);">How to run this AI on paper without a computer:</strong><br>
-      1. Pick a starting phrase from the <strong>CONTEXT</strong> column and write it down.<br>
-      2. Roll a standard 6-sided die (or check the last digit of a stopwatch):
-         <strong>[1–3]</strong> = Most Likely | <strong>[4–5]</strong> = Medium | <strong>[6]</strong> = Rare.<br>
-      3. Append the chosen word, look at the last words of your sentence, find that matching row in <strong>CONTEXT</strong>, and repeat until you hit a period (<code>.</code>).
-    </div>
+    <div class="a4-viewport">
+      <div class="a4-sheet" id="a4Sheet">
+        <div class="a4-header">
+          <div>
+            <h2>PAPERCHAINS</h2>
+            <div style="font-size:9pt;">Analog Markov Chain Language Matrix</div>
+          </div>
+          <div class="a4-meta" id="a4MetaInfo">
+            Context: N=2<br>
+            States: 0 | Words: 0
+          </div>
+        </div>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>CONTEXT (Last Words)</th>
-            <th>ROLL 1–3 (Top)</th>
-            <th>ROLL 4–5 (Mid)</th>
-            <th>ROLL 6 (Low)</th>
-          </tr>
-        </thead>
-        <tbody id="paperTableBody">
-          <tr>
-            <td colspan="5" style="text-align:center;color:var(--text-dim);padding:20px;">No model trained yet. Go to tab 1 to build your matrix.</td>
-          </tr>
-        </tbody>
-      </table>
+        <div class="a4-rules">
+          <strong>HOW TO RUN ON PAPER:</strong>
+          <strong>1.</strong> Pick any row from <strong>CONTEXT</strong> and write those words down.
+          <strong>2.</strong> Roll a 6-sided die (or check stopwatch hundredths):
+          <strong>[1–3]</strong> = Top | <strong>[4–5]</strong> = Mid | <strong>[6]</strong> = Low.
+          <strong>3.</strong> Write the chosen word, look at the last N words of your sentence, and jump to that row.
+          <strong>4.</strong> If your current words are <em>not</em> listed in the main table, use the <strong>UNIVERSAL NEXT</strong> table at the bottom to keep going!
+        </div>
+
+        <div class="a4-section-title">1. Main Context Transition Matrix</div>
+        <table class="a4-table">
+          <thead>
+            <tr>
+              <th style="width:36px;">ID</th>
+              <th>CONTEXT (Last Words)</th>
+              <th>ROLL 1–3 (Top)</th>
+              <th>ROLL 4–5 (Mid)</th>
+              <th>ROLL 6 (Low)</th>
+            </tr>
+          </thead>
+          <tbody id="paperTableBody">
+            <tr>
+              <td colspan="5" style="text-align:center;padding:16px;">Build a model in Tab 1 to populate this A4 sheet.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="a4-universal-box">
+          <div class="a4-section-title" style="margin-top:0;">2. Universal Next (Global Fallback Router)</div>
+          <div style="font-size:8pt;margin-bottom:6px;">
+            Use whenever your last words do not appear in the table above, or after ending a sentence (<code>.</code> <code>!</code> <code>?</code>):
+          </div>
+          <table class="a4-table" style="margin-bottom:0;background:#fff;">
+            <thead>
+              <tr>
+                <th>DIE ROLL</th>
+                <th>UNIVERSAL NEXT WORD</th>
+                <th>ALTERNATIVE STARTER</th>
+                <th>CONNECTOR / PUNCTUATION</th>
+              </tr>
+            </thead>
+            <tbody id="universalTableBody">
+              <tr>
+                <td colspan="4" style="text-align:center;">Waiting for model data...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- TAB 4: INTERACTIVE GUIDE -->
+<!-- TAB 4: HOW TO USE GUIDE -->
 <section id="panel-guide" class="panel">
   <div class="card">
     <div class="card-header">
-      <span class="card-title">Interactive Guide: How Paper AI Works</span>
+      <span class="card-title">How to Use PaperChains</span>
     </div>
 
     <div class="stepper-nav">
-      <div class="step-pill active" onclick="setGuideStep(0)">1. N-Gram Memory</div>
-      <div class="step-pill" onclick="setGuideStep(1)">2. Dice Sampling</div>
-      <div class="step-pill" onclick="setGuideStep(2)">3. Paper Loop</div>
+      <div class="step-pill active" onclick="setGuideStep(0)">1. Add Data</div>
+      <div class="step-pill" onclick="setGuideStep(1)">2. Test & Save</div>
+      <div class="step-pill" onclick="setGuideStep(2)">3. Print PDF</div>
+      <div class="step-pill" onclick="setGuideStep(3)">4. Play Offline</div>
     </div>
 
-    <div class="guide-stage" id="guideStage">
-      <!-- Dynamic guide content injected via JS -->
-    </div>
+    <div class="guide-stage" id="guideStage"></div>
   </div>
 </section>
 
 <script>
+  // Active Dataset Sources (supports multiple files + multiple pasted snippets)
+  let corpusSources = [];
+  let pasteCounter = 1;
+
+  // Active Model State
   const model = {
+    name: 'Untitled Chain',
     contextSize: 2,
-    vocabLimit: 48,
+    vocabLimit: 36,
     transitions: new Map(),
+    universalNext: [],
     starters: [],
     trained: false,
     totalWords: 0
   };
 
-  let uploadedFiles = [];
-
-  // Navigation
+  // Tab Navigation
   function switchTab(tabId) {
     const map = { train: 0, sim: 1, paper: 2, guide: 3 };
     document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === map[tabId]));
@@ -640,7 +866,7 @@
     document.getElementById('panel-' + tabId).classList.add('active');
   }
 
-  // Multi-file Drag & Drop and File Input
+  // Drag & Drop + Multi-File Upload
   const dropZone = document.getElementById('dropZone');
   const fileInput = document.getElementById('fileInput');
 
@@ -662,51 +888,91 @@
     fileInput.value = '';
   });
 
-  function handleFiles(fileList) {
-    Array.from(fileList).forEach(file => {
+  function handleFiles(files) {
+    Array.from(files).forEach(file => {
       const reader = new FileReader();
       reader.onload = e => {
-        uploadedFiles.push({ name: file.name, content: e.target.result });
-        renderFileList();
-        syncCorpusTextarea();
+        const text = e.target.result.trim();
+        if (text) {
+          corpusSources.push({
+            type: 'FILE',
+            name: file.name,
+            content: text,
+            wordCount: tokenize(text).length
+          });
+          renderSourceList();
+        }
       };
       reader.readAsText(file, 'UTF-8');
     });
   }
 
-  function removeFile(index) {
-    uploadedFiles.splice(index, 1);
-    renderFileList();
-    syncCorpusTextarea();
+  function addPastedText() {
+    const box = document.getElementById('pasteBox');
+    const titleBox = document.getElementById('pasteTitleInput');
+    const text = box.value.trim();
+    if (!text) {
+      alert('Paste some text into the box first.');
+      return;
+    }
+
+    const label = titleBox.value.trim() || `Pasted Snippet #${pasteCounter++}`;
+    corpusSources.push({
+      type: 'PASTE',
+      name: label,
+      content: text,
+      wordCount: tokenize(text).length
+    });
+
+    box.value = '';
+    titleBox.value = '';
+    renderSourceList();
   }
 
-  function renderFileList() {
-    const container = document.getElementById('fileList');
-    container.innerHTML = '';
-    uploadedFiles.forEach((f, idx) => {
-      const chip = document.createElement('div');
-      chip.className = 'file-chip';
-      chip.innerHTML = `<span>${f.name}</span><button onclick="removeFile(${idx})">&times;</button>`;
-      container.appendChild(chip);
+  function addDemoSource() {
+    const demo = `The old king sat on a high stone throne and looked across the green valley. A young knight rode quickly down the dusty road carrying an urgent message for the crown. The cold river flowed beside the quiet village while dark clouds gathered over the mountains. In the library, ancient books held secrets of forgotten stars and distant lands. The wise king knew every path in his kingdom and ruled with patience and strength.`;
+    corpusSources.push({
+      type: 'DEMO',
+      name: 'demo_kingdom.txt',
+      content: demo,
+      wordCount: tokenize(demo).length
+    });
+    renderSourceList();
+  }
+
+  function removeSource(index) {
+    corpusSources.splice(index, 1);
+    renderSourceList();
+  }
+
+  function clearAllSources() {
+    corpusSources = [];
+    pasteCounter = 1;
+    renderSourceList();
+  }
+
+  function renderSourceList() {
+    const list = document.getElementById('sourceList');
+    list.innerHTML = '';
+    corpusSources.forEach((src, idx) => {
+      const div = document.createElement('div');
+      div.className = 'source-item';
+      div.innerHTML = `
+        <div class="source-meta">
+          <span class="source-tag">${src.type}</span>
+          <span class="source-name">${escapeHtml(src.name)}</span>
+        </div>
+        <div class="source-actions">
+          <span class="source-words">${src.wordCount} words</span>
+          <button class="remove-btn" title="Remove" onclick="removeSource(${idx})">&times;</button>
+        </div>
+      `;
+      list.appendChild(div);
     });
   }
 
-  function syncCorpusTextarea() {
-    const combined = uploadedFiles.map(f => f.content).join('\n\n');
-    document.getElementById('corpusInput').value = combined;
-  }
-
-  function clearCorpus() {
-    uploadedFiles = [];
-    renderFileList();
-    document.getElementById('corpusInput').value = '';
-  }
-
-  function loadSampleCorpus() {
-    const sample = `The old king sat on a high stone throne and looked across the green valley. A young knight rode quickly down the dusty road carrying an urgent message for the crown. The cold river flowed beside the quiet village while dark clouds gathered over the mountains. In the library, ancient books held secrets of forgotten stars and distant lands. The wise king knew every path in his kingdom and ruled with patience and strength.`;
-    uploadedFiles.push({ name: 'demo_kingdom.txt', content: sample });
-    renderFileList();
-    syncCorpusTextarea();
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   }
 
   // Tokenizer
@@ -715,21 +981,28 @@
     return clean.match(/[a-z0-9'áäčďéíĺľňóôŕšťúýž.!?]+/g) || [];
   }
 
-  // Build N-Gram Model
+  // Train PaperChains Model
   function trainModel() {
-    const raw = document.getElementById('corpusInput').value.trim();
-    if (!raw) {
-      alert('Please upload at least one .txt file or paste some text first.');
+    // If user typed text in pasteBox without clicking "+ Add Pasted Text", include it automatically
+    const pendingPaste = document.getElementById('pasteBox').value.trim();
+    if (pendingPaste) {
+      addPastedText();
+    }
+
+    if (corpusSources.length === 0) {
+      alert('Add at least one .txt file or pasted text snippet first.');
       return;
     }
 
     const t0 = performance.now();
     const ctxSize = parseInt(document.getElementById('contextSize').value, 10) || 2;
-    const vocabLimit = parseInt(document.getElementById('vocabLimit').value, 10) || 48;
+    const vocabLimit = parseInt(document.getElementById('vocabLimit').value, 10) || 36;
 
-    const words = tokenize(raw);
+    const combinedText = corpusSources.map(s => s.content).join('\n');
+    const words = tokenize(combinedText);
+
     if (words.length <= ctxSize) {
-      alert('Text is too short for the selected context size.');
+      alert('Combined text is too short for the chosen context window.');
       return;
     }
 
@@ -738,6 +1011,15 @@
     model.transitions.clear();
     model.starters = [];
     model.totalWords = words.length;
+
+    const globalFreq = new Map();
+
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i];
+      if (!['.', '!', '?'].includes(w)) {
+        globalFreq.set(w, (globalFreq.get(w) || 0) + 1);
+      }
+    }
 
     for (let i = 0; i <= words.length - ctxSize; i++) {
       if (i === 0 || ['.', '!', '?'].includes(words[i - 1])) {
@@ -758,17 +1040,28 @@
       nextMap.set(nextWord, (nextMap.get(nextWord) || 0) + 1);
     }
 
+    // Build Universal Next Fallback Pool (Top 18 most common words across entire dataset)
+    model.universalNext = Array.from(globalFreq.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 18)
+      .map(entry => entry[0]);
+
+    if (model.universalNext.length === 0) {
+      model.universalNext = ['the', 'and', 'to', 'of', 'in', 'a'];
+    }
+
     model.trained = true;
     const elapsed = (performance.now() - t0).toFixed(1);
 
-    updateUIState(elapsed);
-    renderPaperTable();
+    updateStatsUI(elapsed);
+    renderA4Sheet();
     switchTab('sim');
     runGeneration();
   }
 
-  function updateUIState(elapsedMs = '0.0') {
+  function updateStatsUI(elapsedMs = '0.0') {
     document.getElementById('statsRow').style.display = 'flex';
+    document.getElementById('statSources').innerText = corpusSources.length || 'Saved';
     document.getElementById('statWords').innerText = model.totalWords;
     document.getElementById('statStates').innerText = model.transitions.size;
     document.getElementById('statTime').innerText = `${elapsedMs} ms`;
@@ -778,90 +1071,10 @@
     badge.classList.add('ready');
   }
 
-  // Save & Load System
-  function serializeModel() {
-    const transObj = {};
-    model.transitions.forEach((nextMap, key) => {
-      transObj[key] = Object.fromEntries(nextMap);
-    });
-    return JSON.stringify({
-      contextSize: model.contextSize,
-      vocabLimit: model.vocabLimit,
-      totalWords: model.totalWords,
-      starters: model.starters,
-      transitions: transObj
-    });
-  }
-
-  function deserializeModel(jsonStr) {
-    const data = JSON.parse(jsonStr);
-    model.contextSize = data.contextSize || 2;
-    model.vocabLimit = data.vocabLimit || 48;
-    model.totalWords = data.totalWords || 0;
-    model.starters = data.starters || [];
-    model.transitions.clear();
-
-    Object.entries(data.transitions).forEach(([key, nextObj]) => {
-      const m = new Map(Object.entries(nextObj));
-      model.transitions.set(key, m);
-    });
-
-    model.trained = true;
-    document.getElementById('contextSize').value = model.contextSize;
-    document.getElementById('vocabLimit').value = model.vocabLimit;
-    updateUIState('Loaded');
-    renderPaperTable();
-  }
-
-  function saveToBrowser() {
-    if (!model.trained) return alert('Train a model first!');
-    localStorage.setItem('paper_ai_saved_model', serializeModel());
-    alert('Model saved to browser storage!');
-  }
-
-  function exportModelJSON() {
-    if (!model.trained) return alert('Train a model first!');
-    const blob = new Blob([serializeModel()], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `paper-ai-n${model.contextSize}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  function importModelJSON(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = e => {
-      try {
-        deserializeModel(e.target.result);
-        alert('Model successfully loaded!');
-        switchTab('sim');
-      } catch (err) {
-        alert('Invalid model JSON file.');
-      }
-    };
-    reader.readAsText(file, 'UTF-8');
-    event.target.value = '';
-  }
-
-  // Auto-load from browser storage on startup if available
-  window.addEventListener('DOMContentLoaded', () => {
-    const saved = localStorage.getItem('paper_ai_saved_model');
-    if (saved) {
-      try {
-        deserializeModel(saved);
-      } catch (e) {}
-    }
-    setGuideStep(0);
-  });
-
-  // Generation / Inference
+  // Simulator with Universal Next Fallback
   function runGeneration() {
     if (!model.trained || model.transitions.size === 0) {
-      alert('Please train or load a model first.');
+      alert('Build or load a model first.');
       return;
     }
 
@@ -877,6 +1090,14 @@
     if (promptWords.length >= ctxSize) {
       output = [...promptWords];
       currentCtx = promptWords.slice(-ctxSize);
+    } else if (promptWords.length > 0) {
+      // Pad short prompt using Universal Next so user prompt still works!
+      output = [...promptWords];
+      while (output.length < ctxSize) {
+        const uWord = model.universalNext[Math.floor(Math.random() * Math.min(6, model.universalNext.length))];
+        output.push(uWord);
+      }
+      currentCtx = output.slice(-ctxSize);
     } else if (model.starters.length > 0) {
       const start = model.starters[Math.floor(Math.random() * model.starters.length)];
       output = [...start];
@@ -890,39 +1111,34 @@
     for (let i = 0; i < maxWords; i++) {
       const key = currentCtx.join(' ');
       const nextMap = model.transitions.get(key);
+      let chosen = null;
 
-      if (!nextMap) {
-        if (model.starters.length > 0) {
-          const restart = model.starters[Math.floor(Math.random() * model.starters.length)];
-          output.push(...restart);
-          currentCtx = [...restart];
-          continue;
+      if (nextMap && nextMap.size > 0) {
+        const candidates = Array.from(nextMap.keys());
+        const weights = Array.from(nextMap.values());
+
+        if (temp === 0) {
+          let bestIdx = 0;
+          for (let j = 1; j < weights.length; j++) {
+            if (weights[j] > weights[bestIdx]) bestIdx = j;
+          }
+          chosen = candidates[bestIdx];
         } else {
-          break;
-        }
-      }
-
-      const candidates = Array.from(nextMap.keys());
-      const weights = Array.from(nextMap.values());
-      let chosen = candidates[0];
-
-      if (temp === 0) {
-        let bestIdx = 0;
-        for (let j = 1; j < weights.length; j++) {
-          if (weights[j] > weights[bestIdx]) bestIdx = j;
-        }
-        chosen = candidates[bestIdx];
-      } else {
-        const scaled = weights.map(w => Math.pow(w, 1.0 / Math.max(0.1, temp)));
-        const sum = scaled.reduce((a, b) => a + b, 0);
-        let r = Math.random() * sum;
-        for (let j = 0; j < candidates.length; j++) {
-          r -= scaled[j];
-          if (r <= 0) {
-            chosen = candidates[j];
-            break;
+          const scaled = weights.map(w => Math.pow(w, 1.0 / Math.max(0.1, temp)));
+          const sum = scaled.reduce((a, b) => a + b, 0);
+          let r = Math.random() * sum;
+          for (let j = 0; j < candidates.length; j++) {
+            r -= scaled[j];
+            if (r <= 0) {
+              chosen = candidates[j];
+              break;
+            }
           }
         }
+      } else {
+        // Universal Next Fallback when context state is unknown
+        const pool = model.universalNext.slice(0, 6);
+        chosen = pool[Math.floor(Math.random() * pool.length)];
       }
 
       output.push(chosen);
@@ -935,13 +1151,17 @@
   }
 
   function copyOutput() {
-    const txt = document.getElementById('simOutput').innerText;
-    navigator.clipboard.writeText(txt);
-    alert('Copied to clipboard!');
+    navigator.clipboard.writeText(document.getElementById('simOutput').innerText);
+    alert('Output copied to clipboard!');
   }
 
-  // Render A4 Printable Matrix
-  function renderPaperTable() {
+  // Render A4 Sheet & Universal Next Table
+  function renderA4Sheet() {
+    document.getElementById('a4MetaInfo').innerHTML = `
+      Context: N=${model.contextSize} (${model.contextSize} word${model.contextSize > 1 ? 's' : ''})<br>
+      States: ${model.transitions.size} | Corpus: ${model.totalWords} words
+    `;
+
     const tbody = document.getElementById('paperTableBody');
     tbody.innerHTML = '';
 
@@ -958,62 +1178,221 @@
         .sort((a, b) => b[1] - a[1])
         .map(e => e[0]);
 
-      const o1 = (nextSorted[0] || '.').toUpperCase();
-      const o2 = (nextSorted[1] || nextSorted[0] || '.').toUpperCase();
-      const o3 = (nextSorted[2] || nextSorted[1] || '.').toUpperCase();
+      const fallback1 = model.universalNext[0] || '.';
+      const fallback2 = model.universalNext[1] || '.';
+
+      const o1 = (nextSorted[0] || fallback1).toUpperCase();
+      const o2 = (nextSorted[1] || fallback1).toUpperCase();
+      const o3 = (nextSorted[2] || fallback2).toUpperCase();
 
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td>${index + 1}</td>
-        <td><strong>${item.ctx.toUpperCase()}</strong></td>
-        <td>${o1}</td>
-        <td>${o2}</td>
-        <td>${o3}</td>
+        <td><strong>${escapeHtml(item.ctx.toUpperCase())}</strong></td>
+        <td>${escapeHtml(o1)}</td>
+        <td>${escapeHtml(o2)}</td>
+        <td>${escapeHtml(o3)}</td>
       `;
       tbody.appendChild(tr);
     });
+
+    // Populate Universal Next Fallback Router (6 dice rows)
+    const uBody = document.getElementById('universalTableBody');
+    uBody.innerHTML = '';
+    const uPool = model.universalNext;
+    const connectors = ['.', 'AND', 'THE', 'IN', 'TO', 'A'];
+
+    for (let die = 1; die <= 6; die++) {
+      const primary = (uPool[die - 1] || 'THE').toUpperCase();
+      const secondary = (uPool[die + 5] || uPool[0] || 'AND').toUpperCase();
+      const conn = connectors[die - 1];
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>Roll ${die}</strong></td>
+        <td><strong>${escapeHtml(primary)}</strong></td>
+        <td>${escapeHtml(secondary)}</td>
+        <td>${escapeHtml(conn)}</td>
+      `;
+      uBody.appendChild(tr);
+    }
   }
 
-  // Interactive Guide Logic
-  let demoSentence = ["THE", "OLD"];
+  // Named Model Saving (localStorage + JSON Export/Import)
+  const STORAGE_KEY = 'paperchains_saved_models_v1';
+
+  function serializeModel(customName) {
+    const transObj = {};
+    model.transitions.forEach((nextMap, key) => {
+      transObj[key] = Object.fromEntries(nextMap);
+    });
+    return {
+      id: Date.now().toString(),
+      name: customName || model.name,
+      date: new Date().toLocaleDateString(),
+      contextSize: model.contextSize,
+      vocabLimit: model.vocabLimit,
+      totalWords: model.totalWords,
+      universalNext: model.universalNext,
+      starters: model.starters,
+      transitions: transObj
+    };
+  }
+
+  function loadModelObject(data) {
+    model.name = data.name || 'Loaded Model';
+    model.contextSize = data.contextSize || 2;
+    model.vocabLimit = data.vocabLimit || 36;
+    model.totalWords = data.totalWords || 0;
+    model.universalNext = data.universalNext || ['the', 'and', 'to', 'in', 'a', 'of'];
+    model.starters = data.starters || [];
+    model.transitions.clear();
+
+    Object.entries(data.transitions).forEach(([key, nextObj]) => {
+      model.transitions.set(key, new Map(Object.entries(nextObj)));
+    });
+
+    model.trained = true;
+    document.getElementById('contextSize').value = model.contextSize;
+    document.getElementById('vocabLimit').value = model.vocabLimit;
+    updateStatsUI('Loaded');
+    renderA4Sheet();
+  }
+
+  function saveNamedModel() {
+    if (!model.trained) {
+      alert('Build a model first before saving.');
+      return;
+    }
+    const nameInput = document.getElementById('modelNameInput');
+    const name = nameInput.value.trim() || `PaperChain N=${model.contextSize} (${model.totalWords}w)`;
+    const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    existing.unshift(serializeModel(name));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+    nameInput.value = '';
+    renderSavedModels();
+  }
+
+  function deleteSavedModel(id) {
+    const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    const filtered = existing.filter(m => m.id !== id);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
+    renderSavedModels();
+  }
+
+  function activateSavedModel(id) {
+    const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    const found = existing.find(m => m.id === id);
+    if (found) {
+      loadModelObject(found);
+      switchTab('sim');
+    }
+  }
+
+  function renderSavedModels() {
+    const container = document.getElementById('savedModelsList');
+    const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    if (existing.length === 0) {
+      container.innerHTML = '<div style="font-size:0.82rem;color:var(--text-dim);">No saved models in browser yet.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+    existing.forEach(m => {
+      const row = document.createElement('div');
+      row.className = 'saved-row';
+      row.innerHTML = `
+        <div class="saved-info">
+          <strong>${escapeHtml(m.name)}</strong>
+          <span>N=${m.contextSize} • ${m.totalWords} words • ${m.date}</span>
+        </div>
+        <div class="saved-btns">
+          <button class="mini-btn" onclick="activateSavedModel('${m.id}')">Load</button>
+          <button class="mini-btn danger" onclick="deleteSavedModel('${m.id}')">Delete</button>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  function exportModelJSON() {
+    if (!model.trained) return alert('Build a model first!');
+    const payload = JSON.stringify(serializeModel(document.getElementById('modelNameInput').value.trim() || 'paperchain-model'), null, 2);
+    const blob = new Blob([payload], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `paperchains-n${model.contextSize}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importModelJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const data = JSON.parse(e.target.result);
+        loadModelObject(data);
+        alert('Model JSON imported!');
+        switchTab('sim');
+      } catch (err) {
+        alert('Invalid JSON file.');
+      }
+    };
+    reader.readAsText(file, 'UTF-8');
+    event.target.value = '';
+  }
+
+  // Interactive How-To-Use Guide
   function setGuideStep(step) {
     document.querySelectorAll('.step-pill').forEach((p, i) => p.classList.toggle('active', i === step));
     const stage = document.getElementById('guideStage');
 
     if (step === 0) {
       stage.innerHTML = `
-        <h3>Step 1: Sliding Context Window (N-Gram)</h3>
-        <p>Instead of guessing blindly from one letter, the engine looks at the last <strong>N words</strong> together. This preserves real grammar and avoids gibberish words.</p>
-        <div class="demo-box">
-          Sentence so far: "The old king sat..."<br><br>
-          • If <strong>N = 1</strong>, AI only sees: <span style="color:var(--accent)">[SAT]</span><br>
-          • If <strong>N = 2</strong>, AI looks at: <span style="color:var(--success)">[KING SAT]</span><br>
-          • If <strong>N = 3</strong>, AI looks at: <span style="color:var(--text)">[OLD KING SAT]</span>
-        </div>
+        <h3>1. Combine Files & Pasted Text</h3>
+        <p>You don't need a single giant text file. You can mix and match multiple sources into one dataset:</p>
+        <ul class="guide-list">
+          <li><strong>Upload .txt files:</strong> Tap the drop zone to pick several stories, articles, or notes at once.</li>
+          <li><strong>Stack pasted text:</strong> Paste a paragraph, click <em>+ Add Pasted Text to Dataset</em>, then paste another paragraph and add it too.</li>
+          <li><strong>Pick Context Window:</strong> <code>N=2</code> (Trigram) remembers the last 2 words and gives the cleanest grammar.</li>
+        </ul>
       `;
     } else if (step === 1) {
       stage.innerHTML = `
-        <h3>Step 2: Stochastic Dice Sampling (Temperature)</h3>
-        <p>Every context state points to up to 3 real next words ranked by how often they appeared in your text. Try rolling the virtual die below:</p>
-        <div class="demo-box">
-          Current Context: <strong>[THE OLD]</strong><br>
-          • Roll 1–3 (60%): <strong>KING</strong><br>
-          • Roll 4–5 (30%): <strong>KNIGHT</strong><br>
-          • Roll 6   (10%): <strong>CASTLE</strong><br>
-          <button class="dice-btn" onclick="rollGuideDie()">Roll 6-Sided Die</button>
-          <div id="guideDiceResult" style="margin-top:10px;color:var(--success);"></div>
-        </div>
+        <h3>2. Test in Simulator & Save Your Model</h3>
+        <p>Before printing, test how your chain behaves in the <strong>Simulator</strong> tab:</p>
+        <ul class="guide-list">
+          <li><strong>Temperature 0.0:</strong> Always picks the #1 most frequent word (deterministic).</li>
+          <li><strong>Temperature 0.6 – 0.8:</strong> Mimics rolling a 6-sided die on paper.</li>
+          <li><strong>Save Models:</strong> Store named models in your browser or export them as <code>.json</code> files to share or reload later.</li>
+        </ul>
       `;
     } else if (step === 2) {
       stage.innerHTML = `
-        <h3>Step 3: Running the Model on Paper</h3>
-        <p>Once you print the <strong>A4 Sheet</strong>, you don't need a phone or battery. Follow the sliding window loop:</p>
+        <h3>3. Export & Print Your A4 Sheet</h3>
+        <p>Open the <strong>3. A4 PDF Preview</strong> tab to inspect your printable page:</p>
+        <ul class="guide-list">
+          <li>Click <strong>Save PDF / Print A4</strong> to generate a clean white A4 sheet (dark UI is automatically hidden).</li>
+          <li>The top table holds your <strong>Main Context Matrix</strong>.</li>
+          <li>The bottom box holds the <strong>Universal Next</strong> router so your chain never gets stuck on an unknown word.</li>
+        </ul>
+      `;
+    } else if (step === 3) {
+      stage.innerHTML = `
+        <h3>4. How to Run PaperChains Offline</h3>
+        <p>Grab your printed A4 sheet, a pencil, and a 6-sided die (or stopwatch):</p>
         <div class="demo-box">
-          1. Start with 2 words: <strong>THE OLD</strong><br>
-          2. Roll die -> pick next word: <strong>KING</strong><br>
-          3. Shift your eyes to the new last 2 words: <strong>OLD KING</strong><br>
-          4. Find <strong>OLD KING</strong> on the sheet, roll again -> <strong>SAT</strong><br>
-          5. Repeat until you hit a period (<strong>.</strong>)!
+          <strong>Example Walkthrough (N=2):</strong><br><br>
+          1. Pick a starting context row: <strong>[THE OLD]</strong><br>
+          2. Roll your die:<br>
+             • 1–3 &rarr; <strong>KING</strong> | 4–5 &rarr; <strong>KNIGHT</strong> | 6 &rarr; <strong>CASTLE</strong><br>
+          <button class="dice-btn" onclick="rollGuideDie()">Test Die Roll</button>
+          <div id="guideDiceResult" style="margin-top:8px;color:var(--success);"></div><br>
+          3. Slide your window to the new last 2 words (e.g. <strong>[OLD KING]</strong>), find that row, and roll again.<br>
+          4. If a word pair isn't in the main table, roll on <strong>UNIVERSAL NEXT</strong> to bridge to the next word!
         </div>
       `;
     }
@@ -1024,8 +1403,13 @@
     let word = "KING";
     if (roll === 4 || roll === 5) word = "KNIGHT";
     if (roll === 6) word = "CASTLE";
-    document.getElementById('guideDiceResult').innerText = `You rolled ${roll} -> Next word: "${word}" (Result: "THE OLD ${word}")`;
+    document.getElementById('guideDiceResult').innerText = `Rolled ${roll} -> Next word: "${word}" (New context: [OLD ${word}])`;
   }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    renderSavedModels();
+    setGuideStep(0);
+  });
 </script>
 
 </body>
