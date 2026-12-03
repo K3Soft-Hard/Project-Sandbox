@@ -7,11 +7,11 @@
 <style>
   :root {
     --bg: #000000;
-    --surface: #0c0c0f;
-    --surface-2: #15151a;
-    --surface-3: #1e1e26;
+    --surface: #0b0b0e;
+    --surface-2: #141419;
+    --surface-3: #1d1d25;
     --border: #262630;
-    --text: #f2f2f7;
+    --text: #f3f3f7;
     --text-dim: #8e8e9e;
     --accent: #3b82f6;
     --accent-soft: rgba(59, 130, 246, 0.14);
@@ -35,8 +35,155 @@
     font-family: var(--font-sans);
     line-height: 1.5;
     padding: 16px;
-    max-width: 960px;
+    max-width: 980px;
     margin: 0 auto;
+  }
+
+  /* Landing Screen (Learn vs Make) */
+  .landing-screen {
+    min-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px 12px;
+  }
+
+  .landing-screen h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 8px;
+  }
+
+  .landing-screen p {
+    color: var(--text-dim);
+    max-width: 520px;
+    font-size: 0.98rem;
+    margin-bottom: 28px;
+  }
+
+  .landing-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    width: 100%;
+    max-width: 460px;
+  }
+
+  @media (max-width: 480px) {
+    .landing-actions {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .hero-btn {
+    padding: 18px 20px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .hero-btn:hover {
+    border-color: var(--accent);
+    background: var(--surface-2);
+  }
+
+  .hero-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+
+  .hero-btn strong {
+    display: block;
+    font-size: 1.15rem;
+    margin-bottom: 4px;
+  }
+
+  .hero-btn span {
+    font-size: 0.82rem;
+    opacity: 0.85;
+  }
+
+  /* Learn View */
+  .learn-view {
+    display: none;
+    max-width: 720px;
+    margin: 20px auto;
+  }
+
+  .learn-progress {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .learn-bar {
+    height: 4px;
+    flex: 1;
+    background: var(--surface-3);
+    border-radius: 4px;
+  }
+
+  .learn-bar.done {
+    background: var(--accent);
+  }
+
+  .autocorrect-demo {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin: 14px 0;
+  }
+
+  .phone-input-sim {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+  }
+
+  .suggestion-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .sug-chip {
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+
+  .sug-chip:hover {
+    border-color: var(--accent);
+  }
+
+  .sug-chip small {
+    display: block;
+    color: var(--text-dim);
+    font-size: 0.7rem;
+    font-family: var(--font-mono);
+  }
+
+  /* Main Make Workspace */
+  #workspace {
+    display: none;
   }
 
   header {
@@ -49,15 +196,23 @@
     gap: 10px;
   }
 
-  .brand h1 {
-    font-size: 1.3rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
   }
 
-  .brand p {
-    font-size: 0.78rem;
-    color: var(--text-dim);
+  .brand h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    cursor: pointer;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
 
   .badge {
@@ -78,7 +233,7 @@
 
   .tabs {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 6px;
     background: var(--surface);
     padding: 6px;
@@ -94,7 +249,7 @@
     padding: 10px 6px;
     border-radius: 9px;
     font-weight: 600;
-    font-size: 0.84rem;
+    font-size: 0.86rem;
     cursor: pointer;
     transition: background 0.15s, color 0.15s;
   }
@@ -143,41 +298,10 @@
     cursor: pointer;
   }
 
-  .preset-bar {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 14px;
-    align-items: center;
-  }
-
-  .preset-label {
-    font-size: 0.78rem;
-    color: var(--text-dim);
-    margin-right: 4px;
-  }
-
-  .preset-btn {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 6px 11px;
-    border-radius: 8px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: border-color 0.15s, background 0.15s;
-  }
-
-  .preset-btn:hover {
-    border-color: var(--accent);
-    background: var(--surface-3);
-  }
-
   .drop-zone {
     border: 1.5px dashed var(--border);
     border-radius: 12px;
-    padding: 18px 14px;
+    padding: 16px 14px;
     text-align: center;
     background: var(--surface-2);
     cursor: pointer;
@@ -192,12 +316,12 @@
 
   .drop-zone strong {
     display: block;
-    font-size: 0.92rem;
-    margin-bottom: 3px;
+    font-size: 0.9rem;
+    margin-bottom: 2px;
   }
 
   .drop-zone span {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: var(--text-dim);
   }
 
@@ -207,9 +331,9 @@
     border: 1px solid var(--border);
     color: var(--text);
     border-radius: 10px;
-    padding: 12px;
+    padding: 11px 12px;
     font-family: var(--font-sans);
-    font-size: 0.94rem;
+    font-size: 0.92rem;
     outline: none;
   }
 
@@ -218,7 +342,7 @@
   }
 
   textarea {
-    min-height: 105px;
+    min-height: 100px;
     resize: vertical;
   }
 
@@ -244,10 +368,9 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 14px;
+    padding: 11px 14px;
     border-bottom: 1px solid var(--border);
     cursor: pointer;
-    transition: background 0.15s;
     gap: 12px;
   }
 
@@ -265,16 +388,15 @@
   }
 
   .doc-title {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 600;
-    color: var(--text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   .doc-preview {
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: var(--text-dim);
     white-space: nowrap;
     overflow: hidden;
@@ -285,12 +407,12 @@
   .doc-right {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     flex-shrink: 0;
   }
 
   .doc-count {
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     color: var(--text-dim);
   }
 
@@ -299,15 +421,35 @@
     border: none;
     color: var(--text-dim);
     font-size: 1.15rem;
-    line-height: 1;
-    padding: 4px 6px;
-    border-radius: 6px;
+    padding: 2px 6px;
     cursor: pointer;
   }
 
   .doc-del:hover {
     color: var(--danger);
-    background: rgba(239, 68, 68, 0.12);
+  }
+
+  /* Ideal Row Count Banner */
+  .ideal-hint {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+  }
+
+  .ideal-hint span {
+    color: var(--text-dim);
+  }
+
+  .ideal-hint strong {
+    color: var(--text);
   }
 
   .grid-2 {
@@ -328,25 +470,22 @@
     .grid-2, .grid-3 {
       grid-template-columns: 1fr;
     }
-    .tabs {
-      grid-template-columns: repeat(2, 1fr);
-    }
   }
 
   .field label {
     display: block;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: var(--text-dim);
-    margin-bottom: 6px;
+    margin-bottom: 5px;
   }
 
   .btn {
     width: 100%;
-    padding: 12px 16px;
+    padding: 11px 16px;
     border-radius: 10px;
     border: none;
     font-weight: 600;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     cursor: pointer;
     transition: opacity 0.15s;
   }
@@ -383,12 +522,10 @@
     font-size: 0.84rem;
     font-weight: 600;
     cursor: pointer;
-    transition: border-color 0.15s, background 0.15s;
   }
 
   .btn-next:hover {
     border-color: var(--accent);
-    background: var(--surface-3);
   }
 
   .output-box {
@@ -412,7 +549,7 @@
 
   .stat-pill {
     font-family: var(--font-mono);
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     background: var(--surface-2);
     border: 1px solid var(--border);
     padding: 5px 10px;
@@ -425,47 +562,12 @@
     font-weight: 600;
   }
 
-  .table-wrap {
-    overflow-x: auto;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    margin-top: 10px;
-    background: var(--surface-2);
-  }
-
-  .modern-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-    text-align: left;
-  }
-
-  .modern-table th, .modern-table td {
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--border);
-    white-space: nowrap;
-  }
-
-  .modern-table th {
-    background: var(--surface-3);
-    color: var(--text-dim);
-    font-weight: 600;
-  }
-
-  .modern-table th.ctx-col {
-    color: var(--accent);
-  }
-
-  .modern-table tr:last-child td {
-    border-bottom: none;
-  }
-
+  /* Saved Models List */
   .saved-list {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    margin-top: 12px;
+    margin-top: 10px;
   }
 
   .saved-row {
@@ -491,6 +593,13 @@
     color: var(--text-dim);
   }
 
+  .saved-info .saved-texts {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
   .saved-btns {
     display: flex;
     gap: 6px;
@@ -511,13 +620,179 @@
     color: var(--danger);
   }
 
+  /* View Switcher (Chain Tree vs Table) */
+  .view-switch {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 3px;
+  }
+
+  .view-opt {
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .view-opt.active {
+    background: var(--surface-3);
+    color: var(--text);
+  }
+
+  /* Chain Tree Node View */
+  .chain-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .chain-node {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    transition: border-color 0.15s;
+  }
+
+  .chain-node.highlight {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .node-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    gap: 8px;
+  }
+
+  .node-id {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    background: var(--surface-3);
+    padding: 2px 7px;
+    border-radius: 6px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .node-ctx {
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .branch-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .branch-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    padding: 4px 8px;
+    background: var(--bg);
+    border-radius: 7px;
+    border: 1px solid var(--border);
+  }
+
+  .branch-die {
+    color: var(--text-dim);
+    min-width: 44px;
+  }
+
+  .branch-word {
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .branch-jump {
+    background: none;
+    border: none;
+    color: var(--success);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  /* Table View */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-top: 10px;
+    background: var(--surface-2);
+  }
+
+  .modern-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    text-align: left;
+  }
+
+  .modern-table th, .modern-table td {
+    padding: 9px 11px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .modern-table th {
+    background: var(--surface-3);
+    color: var(--text-dim);
+  }
+
+  /* Checkboxes & PDF Settings */
+  .check-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    font-size: 0.84rem;
+  }
+
+  .check-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    color: var(--text);
+  }
+
+  .check-label input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+  }
+
+  /* Modals */
   .modal-backdrop {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.85);
+    background: rgba(0, 0, 0, 0.88);
     z-index: 100;
-    padding: 16px;
+    padding: 12px;
     overflow-y: auto;
     align-items: center;
     justify-content: center;
@@ -542,169 +817,98 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     width: 100%;
-    max-width: 860px;
-    padding: 16px;
+    max-width: 900px;
+    padding: 14px;
     margin: auto;
   }
 
+  /* A4 Paper - Edge-to-Edge Print Layout */
   .a4-paper-doc {
     background: #ffffff;
     color: #000000;
     width: 100%;
-    max-width: 794px;
-    margin: 12px auto 0 auto;
-    padding: 28px 32px;
+    margin: 10px auto 0 auto;
+    padding: 12px 14px;
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    border-radius: 4px;
-    overflow-x: auto;
+    border-radius: 3px;
   }
 
   .a4-header {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    border-bottom: 2px solid #000;
-    padding-bottom: 8px;
-    margin-bottom: 12px;
+    border-bottom: 1.5px solid #000;
+    padding-bottom: 5px;
+    margin-bottom: 8px;
   }
 
   .a4-header h2 {
-    font-size: 18pt;
+    font-size: 14pt;
     font-weight: 800;
     margin: 0;
   }
 
   .a4-meta {
     font-family: var(--font-mono);
-    font-size: 8.5pt;
+    font-size: 8pt;
     text-align: right;
   }
 
   .a4-rules {
     border: 1px solid #000;
-    padding: 8px 12px;
-    font-size: 8.5pt;
-    line-height: 1.4;
-    margin-bottom: 14px;
+    padding: 6px 9px;
+    font-size: 8pt;
+    line-height: 1.35;
+    margin-bottom: 10px;
     background: #f8f8fa;
   }
 
-  .a4-section-title {
-    font-size: 10pt;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    margin: 12px 0 6px 0;
+  /* Printable Chain Grid on A4 */
+  .a4-chain-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .a4-chain-box {
+    border: 1px solid #000;
+    padding: 5px 6px;
+    font-family: var(--font-mono);
+    font-size: 7.5pt;
+    break-inside: avoid;
+  }
+
+  .a4-chain-head {
+    font-weight: 800;
+    border-bottom: 1px solid #000;
+    padding-bottom: 2px;
+    margin-bottom: 3px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .a4-chain-line {
+    display: flex;
+    justify-content: space-between;
+    line-height: 1.3;
   }
 
   .a4-table {
     width: 100%;
     border-collapse: collapse;
     font-family: var(--font-mono);
-    font-size: 8pt;
-    margin-bottom: 14px;
+    font-size: 7.5pt;
   }
 
   .a4-table th, .a4-table td {
     border: 1px solid #000;
-    padding: 4px 7px;
+    padding: 3px 5px;
     text-align: left;
   }
 
   .a4-table th {
     background: #ececf0;
     font-weight: 700;
-  }
-
-  .stepper-nav {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-    margin-bottom: 14px;
-  }
-
-  @media (max-width: 600px) {
-    .stepper-nav {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  .step-pill {
-    padding: 10px 8px;
-    border-radius: 10px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    color: var(--text-dim);
-    font-size: 0.8rem;
-    font-weight: 600;
-    text-align: center;
-    cursor: pointer;
-  }
-
-  .step-pill.active {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-    color: var(--text);
-  }
-
-  .guide-stage {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 16px;
-  }
-
-  .guide-stage h3 {
-    font-size: 1rem;
-    margin-bottom: 8px;
-  }
-
-  .guide-stage p {
-    font-size: 0.9rem;
-    color: var(--text-dim);
-    margin-bottom: 12px;
-  }
-
-  .guide-list {
-    padding-left: 18px;
-    font-size: 0.88rem;
-    color: var(--text);
-    margin-bottom: 12px;
-  }
-
-  .guide-list li {
-    margin-bottom: 6px;
-  }
-
-  .demo-box {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px;
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-  }
-
-  .tip-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.82rem;
-    margin-top: 8px;
-  }
-
-  .tip-table th, .tip-table td {
-    border: 1px solid var(--border);
-    padding: 8px 10px;
-    text-align: left;
-  }
-
-  .tip-table th {
-    background: var(--surface-3);
-    color: var(--text);
-  }
-
-  .tip-table td {
-    color: var(--text-dim);
   }
 
   .slider-row {
@@ -716,6 +920,11 @@
   input[type="range"] {
     flex: 1;
     accent-color: var(--accent);
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 6mm;
   }
 
   @media print {
@@ -741,213 +950,265 @@
       margin: 0 !important;
       padding: 0 !important;
       max-width: 100% !important;
+      width: 100% !important;
     }
   }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="brand">
-    <h1>PaperChains</h1>
-    <p>Multi-Order Backoff Markov Chain Engine & A4 Generator</p>
-  </div>
-  <div class="badge" id="statusBadge">No Model</div>
-</header>
-
-<nav class="tabs">
-  <button class="tab-btn active" onclick="switchTab('train')">1. Corpus</button>
-  <button class="tab-btn" onclick="switchTab('sim')">2. Simulator</button>
-  <button class="tab-btn" onclick="switchTab('paper')">3. Paper Matrix</button>
-  <button class="tab-btn" onclick="switchTab('guide')">4. Tips & Guide</button>
-</nav>
-
-<!-- TAB 1: CORPUS BUILDER -->
-<section id="panel-train" class="panel active">
-  <div class="card">
-    <div class="card-header">
-      <span class="card-title">Training Texts</span>
-      <div>
-        <button class="link-btn" onclick="addDemoSource()">+ Demo Text</button>
-        <span style="color:var(--border);margin:0 6px;">|</span>
-        <button class="link-btn" style="color:var(--danger);" onclick="clearAllSources()">Clear All</button>
-      </div>
-    </div>
-
-    <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
-      <strong>Upload .txt files or drag & drop here</strong>
-      <span>Combine multiple files (minimum 300–1000+ words recommended for smooth chains)</span>
-      <input type="file" id="fileInput" accept=".txt,text/plain" multiple style="display:none">
-    </div>
-
-    <div class="field">
-      <label>Or paste text below to add it to your dataset</label>
-      <textarea id="pasteBox" placeholder="Paste story, notes, or articles here..."></textarea>
-      <div class="paste-controls">
-        <input type="text" id="pasteTitleInput" placeholder="Title (optional)" style="max-width: 210px;">
-        <button class="btn btn-secondary" style="margin-top:0;" onclick="addPastedText()">+ Add Text</button>
-      </div>
-    </div>
-
-    <div class="doc-list" id="docList"></div>
-
-    <!-- Recommended Parameter Presets -->
-    <div class="preset-bar" style="margin-top:14px;">
-      <span class="preset-label">Recommended Values:</span>
-      <button class="preset-btn" onclick="applyPreset(2, 48, 0.55)">Balanced (N=2, Temp 0.55)</button>
-      <button class="preset-btn" onclick="applyPreset(3, 60, 0.35)">Strict Grammar (N=3, Temp 0.35)</button>
-      <button class="preset-btn" onclick="applyPreset(1, 36, 0.75)">Simple Paper (N=1, Temp 0.75)</button>
-    </div>
-
-    <div class="grid-3">
-      <div class="field">
-        <label>Context Window (N Columns)</label>
-        <input type="number" id="contextSize" value="2" min="1" max="500">
-      </div>
-      <div class="field">
-        <label>Max Rows in Table</label>
-        <input type="number" id="vocabLimit" value="48" min="5" max="250">
-      </div>
-      <div class="field">
-        <label>Smart Backoff & Stemming</label>
-        <select id="smartMode">
-          <option value="on" selected>Enabled (Recommended)</option>
-          <option value="off">Strict Exact Match Only</option>
-        </select>
-      </div>
-    </div>
-
-    <button class="btn btn-primary" onclick="trainModel()">Build PaperChains Model</button>
-
-    <div class="stats-row" id="statsRow" style="display:none;">
-      <div class="stat-pill">Texts: <span id="statSources">0</span></div>
-      <div class="stat-pill">Words: <span id="statWords">0</span></div>
-      <div class="stat-pill">States: <span id="statStates">0</span></div>
-      <div class="stat-pill">Built in: <span id="statTime">0 ms</span></div>
-    </div>
-  </div>
-
-  <div class="next-wrap">
-    <button class="btn btn-next" onclick="switchTab('sim')">Next &rarr;</button>
+<!-- 1. LANDING SCREEN (LEARN VS MAKE) -->
+<section id="landingScreen" class="landing-screen">
+  <h1>PaperChains</h1>
+  <p>Build a probabilistic language model from any text, test it in real time, and export a linked node chain onto A4 paper to play offline with a die.</p>
+  <div class="landing-actions">
+    <button class="hero-btn" onclick="openLearn()">
+      <strong>Learn</strong>
+      <span>How word prediction (autocorrect) and Markov chains work</span>
+    </button>
+    <button class="hero-btn primary" onclick="openMake()">
+      <strong>Make</strong>
+      <span>Jump straight into building models and exporting PDFs</span>
+    </button>
   </div>
 </section>
 
-<!-- TAB 2: SIMULATOR & SAVED MODELS -->
-<section id="panel-sim" class="panel">
+<!-- 2. INTERACTIVE LESSON (LEARN) -->
+<section id="learnView" class="learn-view">
   <div class="card">
     <div class="card-header">
-      <span class="card-title">Text Generator</span>
-      <button class="link-btn" onclick="copyOutput()">Copy Text</button>
+      <span class="card-title" id="learnTitle">Lesson 1 of 3</span>
+      <button class="link-btn" onclick="openMake()">Skip to Make &rarr;</button>
     </div>
 
-    <div class="field">
-      <label>Starting Words / Prompt (Optional)</label>
-      <input type="text" id="promptInput" placeholder="Enter starting words from your text...">
+    <div class="learn-progress">
+      <div class="learn-bar done" id="lbar0"></div>
+      <div class="learn-bar" id="lbar1"></div>
+      <div class="learn-bar" id="lbar2"></div>
     </div>
 
-    <div class="grid-2">
-      <div class="field">
-        <label>Temperature (Randomness): <strong id="tempVal">0.55</strong></label>
-        <div class="slider-row">
-          <input type="range" id="tempSlider" min="0" max="1.5" step="0.05" value="0.55" oninput="document.getElementById('tempVal').innerText = this.value">
+    <div id="learnBody"></div>
+
+    <div class="grid-2" style="margin-top:16px;">
+      <button class="btn btn-secondary" id="learnPrevBtn" onclick="stepLearn(-1)">&larr; Back</button>
+      <button class="btn btn-primary" style="margin-top:0;" id="learnNextBtn" onclick="stepLearn(1)">Next &rarr;</button>
+    </div>
+  </div>
+</section>
+
+<!-- 3. MAIN WORKSPACE (MAKE) -->
+<div id="workspace">
+  <header>
+    <div class="brand">
+      <h1 onclick="backToLanding()" title="Back to start">PaperChains</h1>
+    </div>
+    <div class="header-right">
+      <button class="link-btn" onclick="openLearn()">Learn</button>
+      <div class="badge" id="statusBadge">No Model</div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('train')">1. Corpus</button>
+    <button class="tab-btn" onclick="switchTab('sim')">2. Simulator & Save</button>
+    <button class="tab-btn" onclick="switchTab('paper')">3. Chain & PDF</button>
+  </nav>
+
+  <!-- STEP 1: LOAD MODELS + CORPUS + IDEAL NODE COUNT -->
+  <section id="panel-train" class="panel active">
+    <!-- Load Saved Models & Import JSON First -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Load Saved Model or JSON</span>
+        <div>
+          <button class="link-btn" onclick="document.getElementById('jsonInput').click()">Import .JSON</button>
+          <input type="file" id="jsonInput" accept=".json,application/json" style="display:none" onchange="importModelJSON(event)">
         </div>
       </div>
+      <div class="saved-list" id="savedModelsList"></div>
+    </div>
+
+    <!-- Training Texts & Materials -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Training Texts & Materials</span>
+        <div>
+          <button class="link-btn" onclick="addDemoSource()">+ Demo Text</button>
+          <span style="color:var(--border);margin:0 6px;">|</span>
+          <button class="link-btn" style="color:var(--danger);" onclick="clearAllSources()">Clear All</button>
+        </div>
+      </div>
+
+      <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+        <strong>Upload .txt files or drag & drop here</strong>
+        <span>Select one or multiple files at once</span>
+        <input type="file" id="fileInput" accept=".txt,text/plain" multiple style="display:none">
+      </div>
+
       <div class="field">
-        <label>Output Length (Words)</label>
-        <input type="number" id="genLength" value="35" min="1" max="500">
+        <label>Or paste text below to add it to your dataset</label>
+        <textarea id="pasteBox" placeholder="Paste an article, notes, or story here..."></textarea>
+        <div class="paste-controls">
+          <input type="text" id="pasteTitleInput" placeholder="Title (optional)" style="max-width: 210px;">
+          <button class="btn btn-secondary" style="margin-top:0;" onclick="addPastedText()">+ Add Text</button>
+        </div>
+      </div>
+
+      <div class="doc-list" id="docList"></div>
+
+      <!-- Live Ideal Node Count Indicator -->
+      <div class="ideal-hint" id="idealHintBox">
+        <span id="idealHintText">Add text to calculate the ideal number of nodes for your dataset and context window.</span>
+        <button class="link-btn" id="applyIdealBtn" style="display:none;" onclick="applyIdealCount()">Apply Ideal Count</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Context Window (Words in Context N)</label>
+          <input type="number" id="contextSize" value="2" min="1" max="500" oninput="recalculateIdealHint()">
+        </div>
+        <div class="field">
+          <label>Max Nodes / Rows on Paper</label>
+          <input type="number" id="vocabLimit" value="60" min="5" max="1000">
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="trainModel()">Build PaperChains Model</button>
+
+      <div class="stats-row" id="statsRow" style="display:none;">
+        <div class="stat-pill">Texts: <span id="statSources">0</span></div>
+        <div class="stat-pill">Words: <span id="statWords">0</span></div>
+        <div class="stat-pill">Total States: <span id="statStates">0</span></div>
+        <div class="stat-pill">Paper Limit: <span id="statPrinted">0</span></div>
       </div>
     </div>
 
-    <button class="btn btn-primary" onclick="runGeneration()">Generate Text</button>
+    <div class="next-wrap">
+      <button class="btn btn-next" onclick="switchTab('sim')">Next &rarr;</button>
+    </div>
+  </section>
 
-    <div class="output-box" id="simOutput">Build or load a model first, then click Generate Text...</div>
-  </div>
+  <!-- STEP 2: SIMULATOR (FULL VS PAPER CUTOFF) + SAVE MODEL -->
+  <section id="panel-sim" class="panel">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Model Simulator</span>
+        <button class="link-btn" onclick="copyOutput()">Copy Text</button>
+      </div>
 
-  <div class="card">
-    <div class="card-header">
-      <span class="card-title">Save & Export Model</span>
-      <div>
-        <button class="link-btn" onclick="exportModelJSON()">Save to .JSON</button>
-        <span style="color:var(--border);margin:0 6px;">|</span>
-        <button class="link-btn" onclick="document.getElementById('jsonInput').click()">Load .JSON</button>
-        <input type="file" id="jsonInput" accept=".json,application/json" style="display:none" onchange="importModelJSON(event)">
+      <div class="grid-2" style="margin-top:0;margin-bottom:12px;">
+        <div class="field">
+          <label>Simulation Mode</label>
+          <select id="simCoverageMode">
+            <option value="full" selected>Full Model (All states in memory)</option>
+            <option value="paper">Paper Preview (Only printed ID range)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Starting Words / Prompt (Optional)</label>
+          <input type="text" id="promptInput" placeholder="Enter starting words to continue from...">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Temperature (Die Randomness): <strong id="tempVal">0.55</strong></label>
+          <div class="slider-row">
+            <input type="range" id="tempSlider" min="0" max="1.5" step="0.05" value="0.55" oninput="document.getElementById('tempVal').innerText = this.value">
+          </div>
+        </div>
+        <div class="field">
+          <label>Output Length (Words)</label>
+          <input type="number" id="genLength" value="35" min="1" max="500">
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="runGeneration()">Generate Text</button>
+
+      <div class="output-box" id="simOutput">Build or load a model in Step 1, then click Generate Text...</div>
+    </div>
+
+    <!-- Save Tested Model -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Save Tested Model</span>
+        <button class="link-btn" onclick="exportModelJSON()">Export to .JSON</button>
+      </div>
+      <div class="paste-controls">
+        <input type="text" id="modelNameInput" placeholder="Model name (e.g. Chemistry N=2)">
+        <button class="btn btn-secondary" style="margin-top:0;max-width:170px;" onclick="saveNamedModel()">Save Model</button>
       </div>
     </div>
 
-    <div class="paste-controls">
-      <input type="text" id="modelNameInput" placeholder="Model name">
-      <button class="btn btn-secondary" style="margin-top:0;max-width:170px;" onclick="saveNamedModel()">Save Model</button>
+    <div class="next-wrap">
+      <button class="btn btn-next" onclick="switchTab('paper')">Next &rarr;</button>
     </div>
+  </section>
 
-    <div class="saved-list" id="savedModelsList"></div>
-  </div>
+  <!-- STEP 3: LINKED CHAIN VIEW / TABLE & EDGE-TO-EDGE PDF EXPORT -->
+  <section id="panel-paper" class="panel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <span class="card-title">Markov Chain Map</span>
+          <p style="font-size:0.78rem;color:var(--text-dim);">Each node branches by die roll and links directly (<code>&rarr; #ID</code>) to the next state</p>
+        </div>
 
-  <div class="next-wrap">
-    <button class="btn btn-next" onclick="switchTab('paper')">Next &rarr;</button>
-  </div>
-</section>
-
-<!-- TAB 3: MODERN PREVIEW TABLE & EXPORT TO PDF -->
-<section id="panel-paper" class="panel">
-  <div class="card">
-    <div class="card-header">
-      <div>
-        <span class="card-title" id="matrixCardTitle">Word Transition Matrix</span>
-        <p style="font-size:0.8rem;color:var(--text-dim);" id="matrixCardSub">Each context word has its own dedicated column</p>
+        <div class="view-switch">
+          <button class="view-opt active" id="optChain" onclick="setMatrixView('chain')">Chain (Tree)</button>
+          <button class="view-opt" id="optTable" onclick="setMatrixView('table')">Table</button>
+        </div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-secondary" style="width:auto;padding:8px 14px;font-size:0.84rem;" onclick="openPdfPreview(false)">Preview A4 Paper</button>
-        <button class="btn btn-primary" style="width:auto;margin-top:0;padding:8px 16px;font-size:0.84rem;background:var(--success);" onclick="openPdfPreview(true)">Export to PDF</button>
+
+      <!-- Print Range From ID - To ID and Filter -->
+      <div class="grid-3">
+        <div class="field">
+          <label>Print / View From ID</label>
+          <input type="number" id="rangeFrom" value="1" min="1" onchange="renderAllViews()">
+        </div>
+        <div class="field">
+          <label>To ID (for batch printing)</label>
+          <input type="number" id="rangeTo" value="60" min="1" onchange="renderAllViews()">
+        </div>
+        <div class="field">
+          <label>Search Word in Nodes</label>
+          <input type="text" id="nodeFilterInput" placeholder="Filter nodes..." oninput="renderAllViews()">
+        </div>
+      </div>
+
+      <div class="check-row">
+        <label class="check-label">
+          <input type="checkbox" id="hideHeaderChk" onchange="renderAllViews()">
+          Hide top title & stats in PDF
+        </label>
+        <label class="check-label">
+          <input type="checkbox" id="hideRulesChk" onchange="renderAllViews()">
+          Hide instructions / legend in PDF
+        </label>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+        <button class="btn btn-secondary" style="width:auto;padding:9px 14px;font-size:0.84rem;" onclick="openPdfPreview(false)">Preview A4 Paper</button>
+        <button class="btn btn-primary" style="width:auto;margin-top:0;padding:9px 16px;font-size:0.84rem;background:var(--success);" onclick="openPdfPreview(true)">Export to PDF</button>
+      </div>
+
+      <!-- View 1: Linked Chain Tree -->
+      <div id="chainContainer" class="chain-grid"></div>
+
+      <!-- View 2: Classic Table -->
+      <div id="tableContainer" class="table-wrap" style="display:none;">
+        <table class="modern-table">
+          <thead id="modernTableHead"></thead>
+          <tbody id="modernTableBody"></tbody>
+        </table>
       </div>
     </div>
 
-    <div class="table-wrap">
-      <table class="modern-table">
-        <thead id="modernTableHead">
-          <tr>
-            <th>ID</th>
-            <th class="ctx-col">WORD 1</th>
-            <th class="ctx-col">WORD 2</th>
-            <th>ROLL 1–3 (Top)</th>
-            <th>ROLL 4–5 (Mid)</th>
-            <th>ROLL 6 (Low)</th>
-          </tr>
-        </thead>
-        <tbody id="modernTableBody">
-          <tr>
-            <td colspan="6" style="text-align:center;color:var(--text-dim);padding:20px;">Build a model in Tab 1 to populate this table.</td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="next-wrap">
+      <button class="btn btn-next" onclick="switchTab('train')">Next &rarr;</button>
     </div>
-  </div>
-
-  <div class="next-wrap">
-    <button class="btn btn-next" onclick="switchTab('guide')">Next &rarr;</button>
-  </div>
-</section>
-
-<!-- TAB 4: TIPS & HOW TO USE -->
-<section id="panel-guide" class="panel">
-  <div class="card">
-    <div class="card-header">
-      <span class="card-title">How to Improve Results & Recommended Values</span>
-    </div>
-
-    <div class="stepper-nav">
-      <div class="step-pill active" onclick="setGuideStep(0)">1. Recommended Values</div>
-      <div class="step-pill" onclick="setGuideStep(1)">2. Why Chains Fail</div>
-      <div class="step-pill" onclick="setGuideStep(2)">3. Writing Good Data</div>
-      <div class="step-pill" onclick="setGuideStep(3)">4. Play Offline</div>
-    </div>
-
-    <div class="guide-stage" id="guideStage"></div>
-  </div>
-
-  <div class="next-wrap">
-    <button class="btn btn-next" onclick="switchTab('train')">Next &rarr;</button>
-  </div>
-</section>
+  </section>
+</div>
 
 <!-- MODAL 1: EDIT SOURCE TEXT -->
 <div class="modal-backdrop" id="editModal">
@@ -957,7 +1218,7 @@
       <button class="link-btn" style="color:var(--text-dim);" onclick="closeEditModal()">Close</button>
     </div>
     <div class="field" style="margin-bottom:10px;">
-      <label>Source Title</label>
+      <label>Title</label>
       <input type="text" id="editDocTitle">
     </div>
     <div class="field">
@@ -971,13 +1232,13 @@
   </div>
 </div>
 
-<!-- MODAL 2: A4 PAPER & PDF EXPORT VIEW -->
+<!-- MODAL 2: A4 PDF PREVIEW & EDGE-TO-EDGE PRINT -->
 <div class="modal-backdrop" id="pdfModal">
   <div class="pdf-modal-card">
     <div class="card-header no-print">
       <div>
-        <span class="card-title">A4 Paper Sheet Preview</span>
-        <p style="font-size:0.8rem;color:var(--text-dim);">Formatted for standard A4 paper (210 × 297 mm)</p>
+        <span class="card-title">A4 Print & PDF Preview</span>
+        <p style="font-size:0.78rem;color:var(--text-dim);">ID Range: <span id="pdfRangeLabel">1 – 60</span></p>
       </div>
       <div style="display:flex;gap:8px;">
         <button class="btn btn-primary" style="width:auto;margin-top:0;padding:8px 16px;" onclick="window.print()">Print / Save PDF</button>
@@ -986,30 +1247,22 @@
     </div>
 
     <div class="a4-paper-doc" id="a4PaperDoc">
-      <div class="a4-header">
+      <div class="a4-header" id="a4HeaderBlock">
         <div>
           <h2>PAPERCHAINS</h2>
-          <div style="font-size:9pt;">Analog Markov Chain Language Matrix</div>
+          <div style="font-size:8.5pt;">Analog Markov Chain Language Map</div>
         </div>
-        <div class="a4-meta" id="a4MetaInfo">
-          Context: N=2<br>
-          States: 0 | Words: 0
-        </div>
+        <div class="a4-meta" id="a4MetaInfo"></div>
       </div>
 
-      <div class="a4-rules" id="a4RulesText">
-        <strong>HOW TO RUN ON PAPER:</strong>
-        <strong>1.</strong> Pick any row and write down its context words (<strong>WORD 1 .. WORD N</strong>).
-        <strong>2.</strong> Roll a 6-sided die:
-        <strong>[1–3]</strong> = Top | <strong>[4–5]</strong> = Mid | <strong>[6]</strong> = Low.
-        <strong>3.</strong> Append the chosen word, shift your window to the last N words of your sentence, find the matching row, and repeat!
+      <div class="a4-rules" id="a4RulesBlock">
+        <strong>HOW TO PLAY ON PAPER:</strong>
+        1. Pick any node <strong>#ID</strong> and write down its context words.
+        2. Roll a 6-sided die: <strong>[1–3]</strong> = Branch 1 | <strong>[4–5]</strong> = Branch 2 | <strong>[6]</strong> = Branch 3.
+        3. Write the chosen word and jump directly to the target node <strong>&rarr; #ID</strong> shown on the right (or shift your window to the last N words).
       </div>
 
-      <div class="a4-section-title">Context Transition Matrix</div>
-      <table class="a4-table">
-        <thead id="pdfTableHead"></thead>
-        <tbody id="pdfTableBody"></tbody>
-      </table>
+      <div id="pdfContentArea"></div>
     </div>
   </div>
 </div>
@@ -1018,15 +1271,20 @@
   let corpusSources = [];
   let pasteCounter = 1;
   let editingIndex = -1;
+  let learnStepIdx = 0;
+  let matrixViewMode = 'chain';
+  let recommendedRowsCache = 60;
 
   const model = {
     name: 'Untitled Chain',
     contextSize: 2,
-    vocabLimit: 48,
-    smartMode: true,
+    vocabLimit: 60,
     orders: new Map(),
+    rankedStates: [],
+    stateToId: new Map(),
     sentenceIndex: [],
     starters: [],
+    sourcesMeta: [],
     trained: false,
     totalWords: 0
   };
@@ -1043,24 +1301,108 @@
     return ascii.length > 5 ? ascii.slice(0, 5) : ascii;
   }
 
+  /* Navigation between Landing, Learn, and Make */
+  function openLearn() {
+    learnStepIdx = 0;
+    document.getElementById('landingScreen').style.display = 'none';
+    document.getElementById('workspace').style.display = 'none';
+    document.getElementById('learnView').style.display = 'block';
+    renderLearnStep();
+  }
+
+  function openMake() {
+    document.getElementById('landingScreen').style.display = 'none';
+    document.getElementById('learnView').style.display = 'none';
+    document.getElementById('workspace').style.display = 'block';
+    renderSavedModels();
+  }
+
+  function backToLanding() {
+    document.getElementById('workspace').style.display = 'none';
+    document.getElementById('learnView').style.display = 'none';
+    document.getElementById('landingScreen').style.display = 'flex';
+  }
+
+  function stepLearn(delta) {
+    learnStepIdx += delta;
+    if (learnStepIdx < 0) {
+      backToLanding();
+      return;
+    }
+    if (learnStepIdx > 2) {
+      openMake();
+      return;
+    }
+    renderLearnStep();
+  }
+
+  function renderLearnStep() {
+    document.getElementById('learnTitle').innerText = `Lesson ${learnStepIdx + 1} of 3`;
+    [0, 1, 2].forEach(i => {
+      document.getElementById('lbar' + i).classList.toggle('done', i <= learnStepIdx);
+    });
+
+    const body = document.getElementById('learnBody');
+    const nextBtn = document.getElementById('learnNextBtn');
+
+    if (learnStepIdx === 0) {
+      nextBtn.innerText = 'Next →';
+      body.innerHTML = `
+        <h3 style="margin-bottom:8px;">1. It Works Like Phone Keyboard Autocorrect</h3>
+        <p style="color:var(--text-dim);font-size:0.92rem;margin-bottom:10px;">
+          When you type two words on your phone, the suggestion bar above your keyboard shows the <strong>3 most likely next words</strong>. Your keyboard does not understand grammar rules—it simply counts which words follow each other most often.
+        </p>
+        <div class="autocorrect-demo">
+          <div class="phone-input-sim" id="demoPhoneText">Today we will go to _</div>
+          <div style="font-size:0.75rem;color:var(--text-dim);margin-bottom:6px;">Tap a predicted word:</div>
+          <div class="suggestion-bar">
+            <button class="sug-chip" onclick="pickDemoWord('school')">school<small>50% (Roll 1–3)</small></button>
+            <button class="sug-chip" onclick="pickDemoWord('town')">town<small>33% (Roll 4–5)</small></button>
+            <button class="sug-chip" onclick="pickDemoWord('sleep')">sleep<small>17% (Roll 6)</small></button>
+          </div>
+        </div>
+        <p style="color:var(--text-dim);font-size:0.88rem;">
+          <strong>PaperChains</strong> scans your text, computes these exact probabilities, and turns them into a printable map so you can generate sentences offline using a 6-sided die.
+        </p>
+      `;
+    } else if (learnStepIdx === 1) {
+      nextBtn.innerText = 'Next →';
+      body.innerHTML = `
+        <h3 style="margin-bottom:8px;">2. How Markov Chains Were Invented (1906)</h3>
+        <p style="color:var(--text-dim);font-size:0.92rem;margin-bottom:10px;">
+          In <strong>1906</strong>, mathematician <strong>Andrey Markov</strong> manually analyzed the first 20,000 letters of the novel <em>Eugene Onegin</em>. He proved that even when the next step depends only on the <strong>current state</strong> (the last few words) rather than the entire past, structured patterns emerge.
+        </p>
+        <p style="color:var(--text-dim);font-size:0.92rem;">
+          This rule is called the <strong>Markov Property</strong>: to choose the next word, you only need to look at the last <strong>N words</strong> (your context window). All earlier words can be ignored.
+        </p>
+      `;
+    } else if (learnStepIdx === 2) {
+      nextBtn.innerText = 'Start Building (Make) →';
+      body.innerHTML = `
+        <h3 style="margin-bottom:8px;">3. Why a Linked Chain Beats a Flat Table</h3>
+        <p style="color:var(--text-dim);font-size:0.92rem;margin-bottom:10px;">
+          In a standard flat table, every time you roll a die, you have to scan dozens of rows to find where your new word pair lives.
+        </p>
+        <p style="color:var(--text-dim);font-size:0.92rem;">
+          PaperChains displays each state as a <strong>Chain Node (#ID)</strong> with direct pointers (<code>&rarr; #ID</code>) next to every branch, telling you the exact node number to jump to next. For large texts, you can print IDs <strong>1–60</strong> first and print <strong>61–120</strong> later.
+        </p>
+      `;
+    }
+  }
+
+  function pickDemoWord(w) {
+    document.getElementById('demoPhoneText').innerText = `Today we will go to ${w}.`;
+  }
+
   function switchTab(tabId) {
-    const map = { train: 0, sim: 1, paper: 2, guide: 3 };
+    const map = { train: 0, sim: 1, paper: 2 };
     document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === map[tabId]));
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     document.getElementById('panel-' + tabId).classList.add('active');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function applyPreset(n, rows, temp) {
-    document.getElementById('contextSize').value = n;
-    document.getElementById('vocabLimit').value = rows;
-    document.getElementById('tempSlider').value = temp;
-    document.getElementById('tempVal').innerText = temp;
-    if (corpusSources.length > 0) {
-      trainModel();
-    }
-  }
-
+  /* File Upload & Text Input */
   const dropZone = document.getElementById('dropZone');
   const fileInput = document.getElementById('fileInput');
 
@@ -1091,6 +1433,7 @@
             wordCount: tokenize(text).length
           });
           renderDocList();
+          recalculateIdealHint();
         }
       };
       reader.readAsText(file, 'UTF-8');
@@ -1102,7 +1445,7 @@
     const titleBox = document.getElementById('pasteTitleInput');
     const text = box.value.trim();
     if (!text) {
-      alert('Paste some text into the field first.');
+      alert('Paste some text into the box first.');
       return;
     }
 
@@ -1116,6 +1459,7 @@
     box.value = '';
     titleBox.value = '';
     renderDocList();
+    recalculateIdealHint();
   }
 
   function addDemoSource() {
@@ -1126,18 +1470,21 @@
       wordCount: tokenize(demo).length
     });
     renderDocList();
+    recalculateIdealHint();
   }
 
   function removeSource(event, index) {
     event.stopPropagation();
     corpusSources.splice(index, 1);
     renderDocList();
+    recalculateIdealHint();
   }
 
   function clearAllSources() {
     corpusSources = [];
     pasteCounter = 1;
     renderDocList();
+    recalculateIdealHint();
   }
 
   function renderDocList() {
@@ -1177,18 +1524,16 @@
 
   function saveEditedDoc() {
     if (editingIndex < 0) return;
-    const newTitle = document.getElementById('editDocTitle').value.trim() || 'Untitled Text';
+    const newTitle = document.getElementById('editDocTitle').value.trim() || 'Untitled';
     const newContent = document.getElementById('editDocContent').value.trim();
-    if (!newContent) {
-      alert('Text content cannot be empty.');
-      return;
-    }
+    if (!newContent) return;
     corpusSources[editingIndex] = {
       name: newTitle,
       content: newContent,
       wordCount: tokenize(newContent).length
     };
     renderDocList();
+    recalculateIdealHint();
     closeEditModal();
   }
 
@@ -1196,11 +1541,66 @@
     return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   }
 
+  function formatTokenDisplay(tok) {
+    if (tok === '.') return '[.]';
+    if (tok === '!') return '[!]';
+    if (tok === '?') return '[?]';
+    return tok.toUpperCase();
+  }
+
   function tokenize(text) {
     const clean = text.toLowerCase().replace(/([.!?])/g, ' $1 ');
     return clean.match(/[a-z0-9'áäčďéíĺľňóôŕšťúýž.!?]+/g) || [];
   }
 
+  /* Live Ideal Row/Node Count Calculator */
+  function recalculateIdealHint() {
+    const hintText = document.getElementById('idealHintText');
+    const applyBtn = document.getElementById('applyIdealBtn');
+    const pendingPaste = document.getElementById('pasteBox').value.trim();
+
+    const allTexts = corpusSources.map(s => s.content);
+    if (pendingPaste) allTexts.push(pendingPaste);
+
+    if (allTexts.length === 0) {
+      hintText.innerHTML = 'Add text to calculate the ideal number of nodes for your dataset and context window.';
+      applyBtn.style.display = 'none';
+      return;
+    }
+
+    const words = tokenize(allTexts.join('\n'));
+    const N = Math.max(1, parseInt(document.getElementById('contextSize').value, 10) || 2);
+
+    if (words.length <= N) {
+      hintText.innerHTML = `Text has only <strong>${words.length} words</strong>, which is shorter than context N=${N}.`;
+      applyBtn.style.display = 'none';
+      return;
+    }
+
+    const freq = new Map();
+    for (let i = 0; i < words.length - N; i++) {
+      const k = words.slice(i, i + N).join('\u001F');
+      freq.set(k, (freq.get(k) || 0) + 1);
+    }
+
+    const totalUnique = freq.size;
+    let branchingStates = 0;
+    freq.forEach(count => {
+      if (count >= 2) branchingStates++;
+    });
+
+    const ideal = Math.min(totalUnique, Math.max(24, branchingStates + Math.round(totalUnique * 0.25)));
+    recommendedRowsCache = ideal;
+
+    hintText.innerHTML = `For <strong>${words.length} words</strong> (N=${N}), there are <strong>${totalUnique} total states</strong> (${branchingStates} branching). Ideal paper count: <strong>${ideal} nodes</strong>.`;
+    applyBtn.style.display = 'inline-block';
+  }
+
+  function applyIdealCount() {
+    document.getElementById('vocabLimit').value = recommendedRowsCache;
+  }
+
+  /* Train Model */
   function trainModel() {
     const pendingPaste = document.getElementById('pasteBox').value.trim();
     if (pendingPaste) {
@@ -1208,30 +1608,28 @@
     }
 
     if (corpusSources.length === 0) {
-      alert('Add at least one .txt file or pasted text first.');
+      alert('Add at least one text snippet or .txt file first.');
       return;
     }
 
-    const t0 = performance.now();
     const maxOrder = Math.max(1, parseInt(document.getElementById('contextSize').value, 10) || 2);
-    const vocabLimit = Math.max(5, parseInt(document.getElementById('vocabLimit').value, 10) || 48);
-    const smartMode = document.getElementById('smartMode').value === 'on';
+    const vocabLimit = Math.max(5, parseInt(document.getElementById('vocabLimit').value, 10) || 60);
 
     const combinedText = corpusSources.map(s => s.content).join('\n');
     const words = tokenize(combinedText);
 
     if (words.length <= maxOrder) {
-      alert(`Text has ${words.length} words, which is too short for a context window of ${maxOrder} words.`);
+      alert(`Text has ${words.length} words, which is too short for context N=${maxOrder}.`);
       return;
     }
 
     model.contextSize = maxOrder;
     model.vocabLimit = vocabLimit;
-    model.smartMode = smartMode;
     model.orders.clear();
     model.sentenceIndex = [];
     model.starters = [];
     model.totalWords = words.length;
+    model.sourcesMeta = corpusSources.map(s => `${s.name} (${s.wordCount}w)`);
 
     let currentSentStems = new Set();
     for (const w of words) {
@@ -1270,11 +1668,14 @@
       model.orders.set(order, orderMap);
     }
 
+    buildRankedStates();
     model.trained = true;
-    const elapsed = (performance.now() - t0).toFixed(1);
 
-    updateStatsUI(elapsed);
-    renderAllTables();
+    document.getElementById('rangeFrom').value = 1;
+    document.getElementById('rangeTo').value = Math.min(vocabLimit, model.rankedStates.length);
+
+    updateStatsUI();
+    renderAllViews();
     switchTab('sim');
     runGeneration();
   }
@@ -1284,27 +1685,58 @@
     return model.orders.get(targetOrder) || model.orders.get(1) || new Map();
   }
 
-  function updateStatsUI(elapsedMs = '0.0') {
+  function buildRankedStates() {
     const primary = getPrimaryTransitions();
+    model.stateToId.clear();
+
+    const sorted = Array.from(primary.entries())
+      .map(([ctxKey, nextMap]) => {
+        const total = Array.from(nextMap.values()).reduce((a, b) => a + b, 0);
+        return { ctxKey, ctxWords: ctxKey.split('\u001F'), nextMap, total };
+      })
+      .sort((a, b) => b.total - a.total);
+
+    sorted.forEach((item, idx) => {
+      item.id = idx + 1;
+      model.stateToId.set(item.ctxKey, item.id);
+    });
+
+    model.rankedStates = sorted;
+  }
+
+  function updateStatsUI() {
     document.getElementById('statsRow').style.display = 'flex';
-    document.getElementById('statSources').innerText = corpusSources.length || 'Saved';
+    document.getElementById('statSources').innerText = model.sourcesMeta.length || 'Saved';
     document.getElementById('statWords').innerText = model.totalWords;
-    document.getElementById('statStates').innerText = primary.size;
-    document.getElementById('statTime').innerText = `${elapsedMs} ms`;
+    document.getElementById('statStates').innerText = model.rankedStates.length;
+    document.getElementById('statPrinted').innerText = Math.min(model.vocabLimit, model.rankedStates.length);
 
     const badge = document.getElementById('statusBadge');
     badge.innerText = `Ready (N=${model.contextSize})`;
     badge.classList.add('ready');
   }
 
-  function lookupCandidates(contextWords) {
+  /* Simulator: Full Model vs Paper ID Range Mode */
+  function getActivePaperKeySet() {
+    const fromId = Math.max(1, parseInt(document.getElementById('rangeFrom').value, 10) || 1);
+    const toId = Math.max(fromId, parseInt(document.getElementById('rangeTo').value, 10) || model.vocabLimit);
+    const allowed = new Set();
+    model.rankedStates.slice(fromId - 1, toId).forEach(st => allowed.add(st.ctxKey));
+    return allowed;
+  }
+
+  function lookupCandidates(contextWords, paperOnlySet) {
     const maxAvail = Math.min(contextWords.length, model.contextSize, 12);
 
-    if (!model.smartMode) {
+    if (paperOnlySet) {
       const exactMap = model.orders.get(maxAvail);
       if (!exactMap) return null;
       const key = contextWords.slice(-maxAvail).join('\u001F');
-      return exactMap.get(key) || null;
+      if (!paperOnlySet.has(key)) return null;
+      const rawMap = exactMap.get(key);
+      if (!rawMap) return null;
+      const top3 = Array.from(rawMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      return new Map(top3);
     }
 
     for (let ord = maxAvail; ord >= 1; ord--) {
@@ -1336,68 +1768,56 @@
     return null;
   }
 
-  function resolvePromptContext(promptWords, ctxSize) {
-    const primary = getPrimaryTransitions();
-    const allStateArrays = Array.from(primary.keys()).map(k => k.split('\u001F'));
-
-    if (promptWords.length === 0) {
-      if (model.starters.length > 0) {
-        const s = model.starters[Math.floor(Math.random() * model.starters.length)];
-        return { output: [...s], currentCtx: [...s] };
-      }
-      const rnd = allStateArrays[Math.floor(Math.random() * allStateArrays.length)];
-      return { output: [...rnd], currentCtx: [...rnd] };
-    }
-
-    const directCandidates = lookupCandidates(promptWords);
-    if (directCandidates && directCandidates.size > 0) {
-      return {
-        output: [...promptWords],
-        currentCtx: promptWords.slice(-ctxSize)
-      };
-    }
-
-    const tailSlice = promptWords.slice(-Math.min(promptWords.length, ctxSize));
-    const prefixMatches = allStateArrays.filter(state =>
-      tailSlice.every((w, idx) => getStem(state[idx]) === getStem(w))
-    );
-
-    if (prefixMatches.length > 0) {
-      const chosenState = prefixMatches[Math.floor(Math.random() * prefixMatches.length)];
-      return {
-        output: [...promptWords],
-        currentCtx: [...chosenState]
-      };
-    }
-
-    return {
-      output: [...promptWords],
-      currentCtx: promptWords.slice(-ctxSize)
-    };
-  }
-
   function runGeneration() {
-    if (!model.trained || model.orders.size === 0) {
+    if (!model.trained || model.rankedStates.length === 0) {
       alert('Build or load a model first.');
       return;
     }
 
+    const mode = document.getElementById('simCoverageMode').value;
+    const paperOnlySet = mode === 'paper' ? getActivePaperKeySet() : null;
     const promptRaw = document.getElementById('promptInput').value.trim();
     const temp = parseFloat(document.getElementById('tempSlider').value);
     const targetLength = Math.max(1, parseInt(document.getElementById('genLength').value, 10) || 35);
     const ctxSize = model.contextSize;
 
     const promptWords = tokenize(promptRaw);
-    const resolved = resolvePromptContext(promptWords, ctxSize);
-    let output = resolved.output;
-    let currentCtx = resolved.currentCtx;
+    let output = [];
+    let currentCtx = [];
+
+    if (promptWords.length > 0) {
+      output = [...promptWords];
+      currentCtx = promptWords.slice(-ctxSize);
+
+      if (promptWords.length < ctxSize) {
+        const pool = paperOnlySet
+          ? model.rankedStates.filter(s => paperOnlySet.has(s.ctxKey)).map(s => s.ctxWords)
+          : model.rankedStates.map(s => s.ctxWords);
+        const match = pool.find(st => promptWords.every((w, i) => getStem(st[i]) === getStem(w)));
+        if (match) currentCtx = [...match];
+      }
+    } else {
+      if (paperOnlySet && paperOnlySet.size > 0) {
+        const keys = Array.from(paperOnlySet);
+        const rnd = keys[Math.floor(Math.random() * keys.length)].split('\u001F');
+        output = [...rnd];
+        currentCtx = [...rnd];
+      } else if (model.starters.length > 0) {
+        const s = model.starters[Math.floor(Math.random() * model.starters.length)];
+        output = [...s];
+        currentCtx = [...s];
+      } else {
+        const s = model.rankedStates[0].ctxWords;
+        output = [...s];
+        currentCtx = [...s];
+      }
+    }
 
     const topicStems = new Set(
       promptWords.filter(w => !STOP_WORDS.has(w) && w.length > 2).map(getStem)
     );
-
     const relatedStems = new Set(topicStems);
-    if (model.smartMode && topicStems.size > 0) {
+    if (!paperOnlySet && topicStems.size > 0) {
       for (const sentSet of model.sentenceIndex) {
         let overlap = false;
         for (const t of topicStems) {
@@ -1413,15 +1833,19 @@
     let wordsSincePeriod = 0;
 
     while (output.length < finalTarget) {
-      const nextMap = lookupCandidates(currentCtx);
+      const nextMap = lookupCandidates(currentCtx, paperOnlySet);
 
       if (!nextMap || nextMap.size === 0) {
-        if (model.starters.length > 0) {
+        if (paperOnlySet && paperOnlySet.size > 0) {
+          const keys = Array.from(paperOnlySet);
+          const jump = keys[Math.floor(Math.random() * keys.length)].split('\u001F');
+          output.push(...jump);
+          currentCtx = [...jump];
+          continue;
+        } else if (model.starters.length > 0) {
           let chosenStarter = null;
           if (topicStems.size > 0) {
-            const topicStarters = model.starters.filter(st =>
-              st.some(w => topicStems.has(getStem(w)))
-            );
+            const topicStarters = model.starters.filter(st => st.some(w => topicStems.has(getStem(w))));
             if (topicStarters.length > 0) {
               chosenStarter = topicStarters[Math.floor(Math.random() * topicStarters.length)];
             }
@@ -1444,16 +1868,10 @@
 
       const adjustedWeights = candidates.map((cand, idx) => {
         let w = rawWeights[idx];
-        if (model.smartMode) {
-          if (relatedStems.size > 0 && relatedStems.has(getStem(cand))) {
-            w *= 2.4;
-          }
-          if (!['.', '!', '?'].includes(cand) && recentWindow.includes(cand)) {
-            w *= 0.25;
-          }
-          if (wordsSincePeriod >= 12 && ['.', '!', '?'].includes(cand)) {
-            w *= 2.5;
-          }
+        if (!paperOnlySet) {
+          if (relatedStems.size > 0 && relatedStems.has(getStem(cand))) w *= 2.4;
+          if (!['.', '!', '?'].includes(cand) && recentWindow.includes(cand)) w *= 0.25;
+          if (wordsSincePeriod >= 12 && ['.', '!', '?'].includes(cand)) w *= 2.5;
         }
         return w;
       });
@@ -1479,104 +1897,223 @@
       }
 
       output.push(chosen);
-      if (['.', '!', '?'].includes(chosen)) {
-        wordsSincePeriod = 0;
-      } else {
-        wordsSincePeriod++;
-      }
+      wordsSincePeriod = ['.', '!', '?'].includes(chosen) ? 0 : wordsSincePeriod + 1;
       currentCtx = output.slice(-ctxSize);
     }
 
     output = output.slice(0, finalTarget);
-
     let formatted = output.join(' ').replace(/\s+([.!?])/g, '$1');
     formatted = formatted.replace(/(^\s*\w|[.!?]\s+\w)/g, c => c.toUpperCase());
-
     document.getElementById('simOutput').innerText = formatted;
   }
 
   function copyOutput() {
     navigator.clipboard.writeText(document.getElementById('simOutput').innerText);
-    alert('Output copied to clipboard!');
+    alert('Text copied to clipboard!');
   }
 
-  function renderAllTables() {
-    const N = model.contextSize;
-    const primary = getPrimaryTransitions();
+  /* Chain Tree vs Table Switcher & Target Node Linking (-> #ID) */
+  function setMatrixView(mode) {
+    matrixViewMode = mode;
+    document.getElementById('optChain').classList.toggle('active', mode === 'chain');
+    document.getElementById('optTable').classList.toggle('active', mode === 'table');
+    document.getElementById('chainContainer').style.display = mode === 'chain' ? 'grid' : 'none';
+    document.getElementById('tableContainer').style.display = mode === 'table' ? 'block' : 'none';
+    renderAllViews();
+  }
 
-    document.getElementById('matrixCardTitle').innerText = `Word Transition Matrix (${N} Context Column${N > 1 ? 's' : ''})`;
-    document.getElementById('matrixCardSub').innerText = `Showing ${N} input column${N > 1 ? 's' : ''} + 3 dice roll outputs`;
+  function getNextNodeLink(ctxWords, chosenNextWord) {
+    const nextCtx = [...ctxWords.slice(1), chosenNextWord].join('\u001F');
+    const targetId = model.stateToId.get(nextCtx);
+    return targetId ? `#${targetId}` : 'end/jump';
+  }
 
-    document.getElementById('a4MetaInfo').innerHTML = `
-      Context Columns: ${N}<br>
-      States: ${primary.size} | Corpus: ${model.totalWords} words
-    `;
+  function jumpToNode(id) {
+    const el = document.getElementById(`chain-node-${id}`);
+    if (el) {
+      document.querySelectorAll('.chain-node.highlight').forEach(n => n.classList.remove('highlight'));
+      el.classList.add('highlight');
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      alert(`Node #${id} is outside the currently selected From ID – To ID range.`);
+    }
+  }
 
-    let modernHeadHtml = '<tr><th>ID</th>';
-    let pdfHeadHtml = '<tr><th style="width:34px;">ID</th>';
+  function renderAllViews() {
+    if (!model.trained || model.rankedStates.length === 0) return;
 
-    for (let c = 1; c <= N; c++) {
-      modernHeadHtml += `<th class="ctx-col">WORD ${c}</th>`;
-      pdfHeadHtml += `<th>WORD ${c}</th>`;
+    const fromId = Math.max(1, parseInt(document.getElementById('rangeFrom').value, 10) || 1);
+    const toId = Math.max(fromId, parseInt(document.getElementById('rangeTo').value, 10) || model.vocabLimit);
+    const filterQ = (document.getElementById('nodeFilterInput').value || '').trim().toLowerCase();
+
+    document.getElementById('pdfRangeLabel').innerText = `${fromId} – ${Math.min(toId, model.rankedStates.length)}`;
+
+    let slice = model.rankedStates.slice(fromId - 1, toId);
+    if (filterQ) {
+      slice = slice.filter(item =>
+        item.ctxWords.some(w => w.includes(filterQ)) ||
+        Array.from(item.nextMap.keys()).some(nw => nw.includes(filterQ))
+      );
     }
 
-    modernHeadHtml += '<th>ROLL 1–3 (Top)</th><th>ROLL 4–5 (Mid)</th><th>ROLL 6 (Low)</th></tr>';
-    pdfHeadHtml += '<th>ROLL 1–3</th><th>ROLL 4–5</th><th>ROLL 6</th></tr>';
+    // 1. Render Linked Chain Tree
+    const chainBox = document.getElementById('chainContainer');
+    chainBox.innerHTML = '';
 
-    document.getElementById('modernTableHead').innerHTML = modernHeadHtml;
-    document.getElementById('pdfTableHead').innerHTML = pdfHeadHtml;
-
-    const modernBody = document.getElementById('modernTableBody');
-    const pdfBody = document.getElementById('pdfTableBody');
-    modernBody.innerHTML = '';
-    pdfBody.innerHTML = '';
-
-    const sorted = Array.from(primary.entries())
-      .map(([ctxKey, nextMap]) => {
-        const total = Array.from(nextMap.values()).reduce((a, b) => a + b, 0);
-        return { ctxWords: ctxKey.split('\u001F'), nextMap, total };
-      })
-      .sort((a, b) => b.total - a.total)
-      .slice(0, model.vocabLimit);
-
-    sorted.forEach((item, index) => {
+    slice.forEach(item => {
       const nextSorted = Array.from(item.nextMap.entries())
         .sort((a, b) => b[1] - a[1])
         .map(e => e[0]);
 
-      const o1 = (nextSorted[0] || '.').toUpperCase();
-      const o2 = (nextSorted[1] || nextSorted[0] || '.').toUpperCase();
-      const o3 = (nextSorted[2] || nextSorted[1] || nextSorted[0] || '.').toUpperCase();
+      const w1 = nextSorted[0] || '.';
+      const w2 = nextSorted[1] || w1;
+      const w3 = nextSorted[2] || w2;
+
+      const link1 = getNextNodeLink(item.ctxWords, w1);
+      const link2 = getNextNodeLink(item.ctxWords, w2);
+      const link3 = getNextNodeLink(item.ctxWords, w3);
+
+      const ctxTitle = item.ctxWords.map(formatTokenDisplay).join(' ');
+
+      const card = document.createElement('div');
+      card.className = 'chain-node';
+      card.id = `chain-node-${item.id}`;
+      card.innerHTML = `
+        <div class="node-head">
+          <span class="node-ctx">${escapeHtml(ctxTitle)}</span>
+          <span class="node-id">#${item.id}</span>
+        </div>
+        <div class="branch-list">
+          <div class="branch-item">
+            <span><span class="branch-die">[1–3]</span> <span class="branch-word">${escapeHtml(formatTokenDisplay(w1))}</span></span>
+            ${link1.startsWith('#') ? `<button class="branch-jump" onclick="jumpToNode(${link1.slice(1)})">&rarr; ${link1}</button>` : `<span style="color:var(--text-dim);font-size:0.72rem;">${link1}</span>`}
+          </div>
+          <div class="branch-item">
+            <span><span class="branch-die">[4–5]</span> <span class="branch-word">${escapeHtml(formatTokenDisplay(w2))}</span></span>
+            ${link2.startsWith('#') ? `<button class="branch-jump" onclick="jumpToNode(${link2.slice(1)})">&rarr; ${link2}</button>` : `<span style="color:var(--text-dim);font-size:0.72rem;">${link2}</span>`}
+          </div>
+          <div class="branch-item">
+            <span><span class="branch-die">[6]</span> <span class="branch-word">${escapeHtml(formatTokenDisplay(w3))}</span></span>
+            ${link3.startsWith('#') ? `<button class="branch-jump" onclick="jumpToNode(${link3.slice(1)})">&rarr; ${link3}</button>` : `<span style="color:var(--text-dim);font-size:0.72rem;">${link3}</span>`}
+          </div>
+        </div>
+      `;
+      chainBox.appendChild(card);
+    });
+
+    // 2. Render Table
+    const N = model.contextSize;
+    let headHtml = '<tr><th>ID</th>';
+    for (let c = 1; c <= N; c++) headHtml += `<th>WORD ${c}</th>`;
+    headHtml += '<th>ROLL 1–3</th><th>ROLL 4–5</th><th>ROLL 6</th></tr>';
+    document.getElementById('modernTableHead').innerHTML = headHtml;
+
+    const tbody = document.getElementById('modernTableBody');
+    tbody.innerHTML = '';
+
+    slice.forEach(item => {
+      const nextSorted = Array.from(item.nextMap.entries())
+        .sort((a, b) => b[1] - a[1])
+        .map(e => e[0]);
+      const o1 = formatTokenDisplay(nextSorted[0] || '.');
+      const o2 = formatTokenDisplay(nextSorted[1] || nextSorted[0] || '.');
+      const o3 = formatTokenDisplay(nextSorted[2] || nextSorted[1] || nextSorted[0] || '.');
 
       let ctxCells = '';
       for (let c = 0; c < N; c++) {
-        const w = (item.ctxWords[c] || '-').toUpperCase();
-        ctxCells += `<td><strong>${escapeHtml(w)}</strong></td>`;
+        ctxCells += `<td><strong>${escapeHtml(formatTokenDisplay(item.ctxWords[c] || '-'))}</strong></td>`;
       }
 
-      const rowHtml = `
-        <td>${index + 1}</td>
-        ${ctxCells}
-        <td>${escapeHtml(o1)}</td>
-        <td>${escapeHtml(o2)}</td>
-        <td>${escapeHtml(o3)}</td>
-      `;
-
-      const tr1 = document.createElement('tr');
-      tr1.innerHTML = rowHtml;
-      modernBody.appendChild(tr1);
-
-      const tr2 = document.createElement('tr');
-      tr2.innerHTML = rowHtml;
-      pdfBody.appendChild(tr2);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>#${item.id}</td>${ctxCells}<td>${escapeHtml(o1)}</td><td>${escapeHtml(o2)}</td><td>${escapeHtml(o3)}</td>`;
+      tbody.appendChild(tr);
     });
+
+    // 3. Render A4 Print Sheet
+    renderPdfSheet(slice, headHtml);
+  }
+
+  function renderPdfSheet(slice, tableHeadHtml) {
+    const hideHeader = document.getElementById('hideHeaderChk').checked;
+    const hideRules = document.getElementById('hideRulesChk').checked;
+    const fromId = Math.max(1, parseInt(document.getElementById('rangeFrom').value, 10) || 1);
+    const toId = Math.min(model.rankedStates.length, Math.max(fromId, parseInt(document.getElementById('rangeTo').value, 10) || model.vocabLimit));
+
+    document.getElementById('a4HeaderBlock').style.display = hideHeader ? 'none' : 'flex';
+    document.getElementById('a4RulesBlock').style.display = hideRules ? 'none' : 'block';
+
+    document.getElementById('a4MetaInfo').innerHTML = `
+      Context: N=${model.contextSize} | Range: #${fromId}–#${toId} of ${model.rankedStates.length}<br>
+      Corpus: ${model.totalWords} words
+    `;
+
+    const area = document.getElementById('pdfContentArea');
+    area.innerHTML = '';
+
+    if (matrixViewMode === 'chain') {
+      const grid = document.createElement('div');
+      grid.className = 'a4-chain-grid';
+
+      slice.forEach(item => {
+        const nextSorted = Array.from(item.nextMap.entries())
+          .sort((a, b) => b[1] - a[1])
+          .map(e => e[0]);
+
+        const w1 = nextSorted[0] || '.';
+        const w2 = nextSorted[1] || w1;
+        const w3 = nextSorted[2] || w2;
+
+        const l1 = getNextNodeLink(item.ctxWords, w1);
+        const l2 = getNextNodeLink(item.ctxWords, w2);
+        const l3 = getNextNodeLink(item.ctxWords, w3);
+
+        const box = document.createElement('div');
+        box.className = 'a4-chain-box';
+        box.innerHTML = `
+          <div class="a4-chain-head">
+            <span>${escapeHtml(item.ctxWords.map(formatTokenDisplay).join(' '))}</span>
+            <span>#${item.id}</span>
+          </div>
+          <div class="a4-chain-line"><span>1-3: <strong>${escapeHtml(formatTokenDisplay(w1))}</strong></span><span>&rarr;${l1}</span></div>
+          <div class="a4-chain-line"><span>4-5: <strong>${escapeHtml(formatTokenDisplay(w2))}</strong></span><span>&rarr;${l2}</span></div>
+          <div class="a4-chain-line"><span>6:   <strong>${escapeHtml(formatTokenDisplay(w3))}</strong></span><span>&rarr;${l3}</span></div>
+        `;
+        grid.appendChild(box);
+      });
+
+      area.appendChild(grid);
+    } else {
+      const tbl = document.createElement('table');
+      tbl.className = 'a4-table';
+      let rowsHtml = '';
+      const N = model.contextSize;
+
+      slice.forEach(item => {
+        const nextSorted = Array.from(item.nextMap.entries())
+          .sort((a, b) => b[1] - a[1])
+          .map(e => e[0]);
+        const o1 = formatTokenDisplay(nextSorted[0] || '.');
+        const o2 = formatTokenDisplay(nextSorted[1] || nextSorted[0] || '.');
+        const o3 = formatTokenDisplay(nextSorted[2] || nextSorted[1] || nextSorted[0] || '.');
+
+        let ctxCells = '';
+        for (let c = 0; c < N; c++) {
+          ctxCells += `<td><strong>${escapeHtml(formatTokenDisplay(item.ctxWords[c] || '-'))}</strong></td>`;
+        }
+        rowsHtml += `<tr><td>#${item.id}</td>${ctxCells}<td>${escapeHtml(o1)}</td><td>${escapeHtml(o2)}</td><td>${escapeHtml(o3)}</td></tr>`;
+      });
+
+      tbl.innerHTML = `<thead>${tableHeadHtml}</thead><tbody>${rowsHtml}</tbody>`;
+      area.appendChild(tbl);
+    }
   }
 
   function openPdfPreview(autoPrint = false) {
     if (!model.trained) {
-      alert('Build a model in Tab 1 first.');
+      alert('Build a model in Step 1 first.');
       return;
     }
+    renderAllViews();
     document.getElementById('pdfModal').classList.add('open');
     if (autoPrint) {
       setTimeout(() => window.print(), 200);
@@ -1587,7 +2124,8 @@
     document.getElementById('pdfModal').classList.remove('open');
   }
 
-  const STORAGE_KEY = 'paperchains_saved_models_v3';
+  /* Save, Load, and JSON Export/Import */
+  const STORAGE_KEY = 'paperchains_saved_models_v4';
 
   function serializeModel(customName) {
     const ordersObj = {};
@@ -1602,11 +2140,11 @@
     return {
       id: Date.now().toString(),
       name: customName || model.name,
-      date: new Date().toLocaleDateString(),
+      date: new Date().toLocaleDateString('en-US'),
       contextSize: model.contextSize,
       vocabLimit: model.vocabLimit,
-      smartMode: model.smartMode,
       totalWords: model.totalWords,
+      sourcesMeta: model.sourcesMeta,
       starters: model.starters,
       sentenceIndex: model.sentenceIndex.map(s => Array.from(s)),
       orders: ordersObj
@@ -1616,9 +2154,9 @@
   function loadModelObject(data) {
     model.name = data.name || 'Loaded Model';
     model.contextSize = data.contextSize || 2;
-    model.vocabLimit = data.vocabLimit || 48;
-    model.smartMode = data.smartMode !== undefined ? data.smartMode : true;
+    model.vocabLimit = data.vocabLimit || 60;
     model.totalWords = data.totalWords || 0;
+    model.sourcesMeta = data.sourcesMeta || ['Imported File'];
     model.starters = data.starters || [];
     model.sentenceIndex = (data.sentenceIndex || []).map(arr => new Set(arr));
     model.orders.clear();
@@ -1640,17 +2178,21 @@
       model.orders.set(model.contextSize, orderMap);
     }
 
+    buildRankedStates();
     model.trained = true;
+
     document.getElementById('contextSize').value = model.contextSize;
     document.getElementById('vocabLimit').value = model.vocabLimit;
-    document.getElementById('smartMode').value = model.smartMode ? 'on' : 'off';
-    updateStatsUI('Loaded');
-    renderAllTables();
+    document.getElementById('rangeFrom').value = 1;
+    document.getElementById('rangeTo').value = Math.min(model.vocabLimit, model.rankedStates.length);
+
+    updateStatsUI();
+    renderAllViews();
   }
 
   function saveNamedModel() {
     if (!model.trained) {
-      alert('Build a model first before saving.');
+      alert('Build a model first.');
       return;
     }
     const nameInput = document.getElementById('modelNameInput');
@@ -1660,6 +2202,7 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
     nameInput.value = '';
     renderSavedModels();
+    alert('Model saved!');
   }
 
   function deleteSavedModel(id) {
@@ -1674,26 +2217,30 @@
     const found = existing.find(m => m.id === id);
     if (found) {
       loadModelObject(found);
+      switchTab('sim');
       runGeneration();
     }
   }
 
   function renderSavedModels() {
     const container = document.getElementById('savedModelsList');
+    if (!container) return;
     const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     if (existing.length === 0) {
-      container.innerHTML = '<div style="font-size:0.82rem;color:var(--text-dim);">No saved models yet.</div>';
+      container.innerHTML = '<div style="font-size:0.8rem;color:var(--text-dim);">No saved models in browser yet.</div>';
       return;
     }
 
     container.innerHTML = '';
     existing.forEach(m => {
+      const textsDesc = (m.sourcesMeta && m.sourcesMeta.length > 0) ? m.sourcesMeta.join(', ') : 'Unknown texts';
       const row = document.createElement('div');
       row.className = 'saved-row';
       row.innerHTML = `
         <div class="saved-info">
           <strong>${escapeHtml(m.name)}</strong>
-          <span>N=${m.contextSize} • ${m.totalWords} words • ${m.date}</span>
+          <span>Context N=${m.contextSize} • ${m.totalWords} words • ${m.date}</span>
+          <span class="saved-texts">Sources: ${escapeHtml(textsDesc)}</span>
         </div>
         <div class="saved-btns">
           <button class="mini-btn" onclick="activateSavedModel('${m.id}')">Load</button>
@@ -1724,7 +2271,7 @@
       try {
         const data = JSON.parse(e.target.result);
         loadModelObject(data);
-        alert('Model JSON loaded!');
+        switchTab('sim');
         runGeneration();
       } catch (err) {
         alert('Invalid JSON file.');
@@ -1734,81 +2281,8 @@
     event.target.value = '';
   }
 
-  function setGuideStep(step) {
-    document.querySelectorAll('.step-pill').forEach((p, i) => p.classList.toggle('active', i === step));
-    const stage = document.getElementById('guideStage');
-
-    if (step === 0) {
-      stage.innerHTML = `
-        <h3>Recommended Settings for Coherent Text</h3>
-        <p>Markov chains depend heavily on matching the right context window to your dataset size:</p>
-        <table class="tip-table">
-          <thead>
-            <tr>
-              <th>Goal</th>
-              <th>Context (N)</th>
-              <th>Temp</th>
-              <th>Corpus Size</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Balanced Facts & Grammar</strong></td>
-              <td><code>2</code> (Trigram)</td>
-              <td><code>0.5 – 0.6</code></td>
-              <td>400 – 1,500 words</td>
-            </tr>
-            <tr>
-              <td><strong>Strict / Accurate Sentences</strong></td>
-              <td><code>3</code> (4-Gram)</td>
-              <td><code>0.2 – 0.4</code></td>
-              <td>1,000+ words</td>
-            </tr>
-            <tr>
-              <td><strong>Easy Paper Dice Game</strong></td>
-              <td><code>1</code> or <code>2</code></td>
-              <td><code>0.6 – 0.8</code></td>
-              <td>200 – 600 words</td>
-            </tr>
-          </tbody>
-        </table>
-      `;
-    } else if (step === 1) {
-      stage.innerHTML = `
-        <h3>Why Pure Markov Chains Produce Nonsense</h3>
-        <p>Without smoothing, a raw N-gram model suffers from three weaknesses—which this engine now mitigates:</p>
-        <ul class="guide-list">
-          <li><strong>Zero-Probability Dead Ends:</strong> If <code>N=3</code> and an exact 3-word phrase wasn't seen, pure Markov crashes. <em>Fix:</em> <strong>Backoff</strong> smoothly steps down from <code>N</code> to <code>N-1</code> down to <code>1</code> word.</li>
-          <li><strong>Inflected Word Forms (Slovak):</strong> Words like <em>vodík, vodíka, vodíkom</em> look completely unrelated to a raw table. <em>Fix:</em> <strong>Stem matching</strong> connects shared word roots automatically.</li>
-          <li><strong>Topic Drift:</strong> After 3 words, a basic chain forgets your prompt. <em>Fix:</em> <strong>Topic Bias</strong> boosts words that appeared in the same sentences as your prompt keywords.</li>
-        </ul>
-      `;
-    } else if (step === 2) {
-      stage.innerHTML = `
-        <h3>How to Structure Good Training Text</h3>
-        <p>To get clean, logical output instead of random jumps:</p>
-        <ul class="guide-list">
-          <li><strong>Use Repeating Anchor Phrases:</strong> Write consistent sentence patterns (e.g., <em>"Vodík je plyn..."</em>, <em>"Hélium je plyn..."</em>, <em>"Kyslík je plyn..."</em>) so the chain builds rich crossroads with 3 distinct options in the table.</li>
-          <li><strong>Minimum Word Count:</strong> A 50-word paragraph has almost zero overlap. Aim for at least <strong>300–800 words</strong>.</li>
-          <li><strong>Keep Context N ≤ 3 for Small Texts:</strong> Setting <code>N=10</code> on a 500-word text just memorizes sentences verbatim without any creative branching.</li>
-        </ul>
-      `;
-    } else if (step === 3) {
-      stage.innerHTML = `
-        <h3>Playing Offline on Printed A4 Paper</h3>
-        <p>Once you export your PDF from <strong>3. Paper Matrix</strong>:</p>
-        <div class="demo-box">
-          1. Pick any row and write down its context words (<strong>WORD 1 .. WORD N</strong>).<br>
-          2. Roll a 6-sided die: <strong>[1–3]</strong> = Top | <strong>[4–5]</strong> = Mid | <strong>[6]</strong> = Low.<br>
-          3. Write the chosen word, shift your eyes to the last N words of your sentence, find that matching row, and repeat!
-        </div>
-      `;
-    }
-  }
-
   window.addEventListener('DOMContentLoaded', () => {
     renderSavedModels();
-    setGuideStep(0);
   });
 </script>
 
