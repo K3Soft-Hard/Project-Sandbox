@@ -723,11 +723,64 @@
     color: var(--text);
   }
 
+  /* On-Site Paper Guide Collapsible Box */
+  .paper-guide-box {
+    display: none;
+    margin-top: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    animation: viewEnter 0.16s ease-out;
+  }
+
+  .paper-guide-box.open {
+    display: block;
+  }
+
+  .paper-guide-box h3 {
+    font-size: 0.98rem;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+
+  .paper-guide-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  @media (max-width: 720px) {
+    .paper-guide-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .guide-col {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+  }
+
+  .guide-col strong {
+    display: block;
+    font-size: 0.88rem;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+
+  .guide-col p {
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
   /* Unified Multi-Hop Chain Networks */
   .network-stack {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
     margin-top: 14px;
   }
 
@@ -735,7 +788,7 @@
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 12px;
+    padding: 10px;
     overflow-x: auto;
   }
 
@@ -858,7 +911,7 @@
     accent-color: #ffffff;
   }
 
-  /* Strict Multi-Page A4 Sheets (No half-cut rows or columns) */
+  /* Strict Multi-Page A4 Sheets */
   .a4-pages-stack {
     display: flex;
     flex-direction: column;
@@ -924,12 +977,24 @@
     background: #f6f6f6;
   }
 
-  .a4-network-block {
-    border: 1px solid #000;
-    padding: 4px;
+  /* Explicit A4 Row Containers (1-column or 2-column smart packed rows) */
+  .a4-pack-row {
+    display: flex;
+    gap: 6px;
     margin-bottom: 6px;
     width: 100%;
     break-inside: avoid;
+  }
+
+  .a4-network-block {
+    border: 1px solid #000;
+    padding: 4px;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    overflow: hidden;
   }
 
   .a4-table {
@@ -1209,7 +1274,7 @@
     </div>
   </section>
 
-  <!-- STEP 3: UNIFIED MULTI-HOP CONNECTED CHAIN NETWORK / TABLE & PREVIEW BUTTON -->
+  <!-- STEP 3: UNIFIED MULTI-HOP CONNECTED CHAIN NETWORK / TABLE & ON-SITE PAPER GUIDE -->
   <section id="panel-paper" class="panel">
     <div class="card">
       <div class="card-header">
@@ -1239,8 +1304,34 @@
         </div>
       </div>
 
-      <div style="margin-top:14px;">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px;">
         <button class="btn btn-primary" style="width:auto;margin-top:0;padding:10px 18px;" onclick="openPdfPreview()">Preview & Export PDF</button>
+        <button class="btn btn-secondary" style="width:auto;padding:10px 16px;" onclick="togglePaperGuide()">How to Run on Paper</button>
+      </div>
+
+      <!-- On-Site Only Explanation (Never printed in PDF) -->
+      <div class="paper-guide-box" id="paperGuideBox">
+        <h3>How to Run Your Chain Network on Paper</h3>
+        <div class="paper-guide-grid">
+          <div class="guide-col">
+            <strong>1. How Context (N) Slides Forward</strong>
+            <p>
+              Each left bubble shows your starting context of <strong>N words</strong> (e.g., <code>#1 the old</code>). Roll a 6-sided die and follow the matching arrow (<code>1–3</code>, <code>4–5</code>, <code>6</code>, or <code>1–6</code>) to the next bubble (e.g., <code>king</code>). Your new context is now the <strong>last N words</strong> you wrote (<code>old king</code>), and the arrows keep leading forward step by step.
+            </p>
+          </div>
+          <div class="guide-col">
+            <strong>2. Continuing After 4–6 Words</strong>
+            <p>
+              Each diagram draws up to 4 connected columns so it fits on A4 paper. When your pencil reaches the <strong>rightmost bubble</strong> and you want to keep going, look at its <strong>#ID badge</strong> (e.g., <code>#14 sat</code>), find <code>#14</code> on the left side of another diagram on your sheet, and continue rolling from there.
+            </p>
+          </div>
+          <div class="guide-col">
+            <strong>3. When a Chain Ends or Can't Be Found</strong>
+            <p>
+              If you hit a <strong><code>.</code> bubble</strong>, your sentence is done—pick any left bubble to start a new one. If a rightmost word has no <code>#ID</code> or isn't on your printed pages, drop the older word and look only at your <strong>very last word</strong> (Backoff) to find a matching left bubble and keep going.
+            </p>
+          </div>
+        </div>
       </div>
 
       <!-- View 1: True Multi-Hop Connected Word Bubble Network -->
@@ -1306,6 +1397,10 @@
         <label class="check-label">
           <input type="checkbox" id="showRulesChk" checked onchange="renderPaginatedA4Sheets()">
           Show instructions
+        </label>
+        <label class="check-label" id="packTwoColWrap">
+          <input type="checkbox" id="packTwoColChk" checked onchange="renderPaginatedA4Sheets()">
+          2-Column Smart Pack
         </label>
       </div>
 
@@ -1477,6 +1572,10 @@
     el.classList.add('view-animate');
   }
 
+  function togglePaperGuide() {
+    document.getElementById('paperGuideBox').classList.toggle('open');
+  }
+
   function openLearn() {
     learnStepIdx = 0;
     document.getElementById('landingScreen').style.display = 'none';
@@ -1559,7 +1658,7 @@
           In <strong>Chain Network</strong> view, each word bubble connects directly to its next word bubbles, which in turn branch into their own follow-up words across multiple hops—forming a continuous map you can trace with a 6-sided die.
         </p>
         <p>
-          Roll a die to pick a branch arrow, write down the word, and keep following the arrows from bubble to bubble.
+          Roll a die to pick a branch arrow, write down the word, and keep following the arrows from bubble to bubble (or jump to any <strong>#ID</strong> badge when a branch reaches the right edge).
         </p>
       `;
     }
@@ -2168,10 +2267,11 @@
     document.getElementById('optTable').classList.toggle('active', mode === 'table');
     document.getElementById('chainContainer').style.display = mode === 'chain' ? 'flex' : 'none';
     document.getElementById('tableContainer').style.display = mode === 'table' ? 'block' : 'none';
+    const packWrap = document.getElementById('packTwoColWrap');
+    if (packWrap) packWrap.style.display = mode === 'chain' ? 'flex' : 'none';
     renderAllViews();
   }
 
-  /* Deduplicate identical roll branches (if all rolls produce the same word, merge into 1 branch labeled 1-6) */
   function getMergedBranches(item) {
     const nextSorted = Array.from(item.nextMap.entries())
       .sort((a, b) => b[1] - a[1])
@@ -2203,9 +2303,6 @@
     ];
   }
 
-  /* Build Continuous Multi-Hop Directed Bubble Networks (matching user's sketch)
-     Each network traces from a root state across multiple connected levels (Depth 0 -> 1 -> 2 -> 3)
-     with real SVG connector arrows linking bubble to bubble, merging identical branches and sharing terminal '.' nodes */
   function buildConnectedNetworks(slice) {
     const byKey = new Map();
     slice.forEach(item => byKey.set(item.ctxKey, item));
@@ -2216,8 +2313,7 @@
     slice.forEach(rootItem => {
       if (usedInNetwork.has(rootItem.ctxKey)) return;
 
-      // Build a multi-level tree starting at rootItem up to 4 columns deep
-      const levels = [[], [], [], []]; // col 0 = root, col 1 = 1st step, col 2 = 2nd step, col 3 = 3rd step
+      const levels = [[], [], [], []];
       const edges = [];
 
       const rootNode = {
@@ -2232,7 +2328,6 @@
         if (depth >= 3 || !stateItem) return;
         const branches = getMergedBranches(stateItem);
 
-        // Check if multiple branches end in '.' at the next level
         const nextStates = branches.map(b => {
           const isWordDot = ['.', '!', '?'].includes(b.word);
           const nextWords = [...stateItem.ctxWords.slice(1), b.word];
@@ -2264,7 +2359,6 @@
             return;
           }
 
-          // Create bubble for this chosen word (or reuse if same word already at this level from same parent)
           const childLabel = ns.nextObj
             ? `#${ns.nextObj.id} ${ns.branch.word}`
             : ns.branch.word;
@@ -2281,12 +2375,14 @@
             usedInNetwork.add(ns.nextKey);
             expandNode(ns.nextObj, childNode, depth + 1);
           } else if (ns.nextObj && usedInNetwork.has(ns.nextKey) && depth + 1 < 3) {
-            // Show 1 more preview hop even if state was already expanded elsewhere
             const subBranches = getMergedBranches(ns.nextObj).slice(0, 2);
             subBranches.forEach((sb, sIdx) => {
+              const subNextWords = [...ns.nextObj.ctxWords.slice(1), sb.word];
+              const subNextObj = !['.', '!', '?'].includes(sb.word) ? byKey.get(subNextWords.join('\u001F')) : null;
+              const subLabel = subNextObj ? `#${subNextObj.id} ${sb.word}` : sb.word;
               const subNode = {
                 uid: `n${depth + 2}_${childNode.uid}_${sIdx}`,
-                label: sb.word,
+                label: subLabel,
                 isDot: ['.', '!', '?'].includes(sb.word)
               };
               levels[depth + 2].push(subNode);
@@ -2313,10 +2409,10 @@
     const numCols = activeCols.length;
     const maxRows = Math.max(...activeCols.map(c => c.length), 1);
 
-    const rowSpacing = 34;
-    const colSpacing = 175;
-    const svgW = Math.max(340, numCols * colSpacing + 20);
-    const svgH = Math.max(72, maxRows * rowSpacing + 18);
+    const rowSpacing = 32;
+    const colSpacing = 158;
+    const svgW = Math.max(220, (numCols - 1) * colSpacing + 142);
+    const svgH = Math.max(62, maxRows * rowSpacing + 14);
 
     const nodeCoords = new Map();
 
@@ -2325,10 +2421,10 @@
       const startY = (svgH - colHeight) / 2 + rowSpacing / 2;
 
       colNodes.forEach((node, rIdx) => {
-        const cx = 14 + cIdx * colSpacing;
+        const cx = 10 + cIdx * colSpacing;
         const cy = startY + rIdx * rowSpacing;
-        const w = node.isDot ? 26 : Math.min(126, Math.max(64, node.label.length * 7.2 + 20));
-        const h = node.isDot ? 26 : 24;
+        const w = node.isDot ? 24 : Math.min(122, Math.max(58, node.label.length * 6.8 + 18));
+        const h = node.isDot ? 24 : 22;
         nodeCoords.set(node.uid, { cx, cy, w, h, node });
       });
     });
@@ -2344,7 +2440,6 @@
         </marker>
       </defs>`;
 
-    // Draw connecting arrows first
     net.edges.forEach(edge => {
       const src = nodeCoords.get(edge.from);
       const dst = nodeCoords.get(edge.to);
@@ -2362,20 +2457,19 @@
       svg += `<text x="${midX}" y="${lblY}" fill="${dimCol}" font-size="8" font-family="sans-serif" text-anchor="middle">${edge.roll}</text>`;
     });
 
-    // Draw word bubbles on top of arrows
     nodeCoords.forEach(({ cx, cy, w, h, node }) => {
       if (node.isDot) {
         const r = w / 2;
         svg += `<circle cx="${cx + r}" cy="${cy}" r="${r}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.3" />`;
         svg += `<text x="${cx + r}" y="${cy + 4}" fill="${textCol}" font-size="11" font-weight="800" font-family="sans-serif" text-anchor="middle">.</text>`;
       } else {
-        svg += `<rect x="${cx}" y="${cy - h / 2}" width="${w}" height="${h}" rx="12" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.3" />`;
-        svg += `<text x="${cx + w / 2}" y="${cy + 3.5}" fill="${textCol}" font-size="9.5" font-weight="700" font-family="sans-serif" text-anchor="middle">${escapeHtml(node.label)}</text>`;
+        svg += `<rect x="${cx}" y="${cy - h / 2}" width="${w}" height="${h}" rx="11" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.3" />`;
+        svg += `<text x="${cx + w / 2}" y="${cy + 3.5}" fill="${textCol}" font-size="9" font-weight="700" font-family="sans-serif" text-anchor="middle">${escapeHtml(node.label)}</text>`;
       }
     });
 
     svg += `</svg>`;
-    return { svg, heightPx: displayH };
+    return { svg, widthPx: displayW, heightPx: displayH };
   }
 
   function renderAllViews() {
@@ -2397,7 +2491,6 @@
 
     currentSliceCache = slice;
 
-    // 1. Render Continuous Multi-Hop Connected Networks
     const chainBox = document.getElementById('chainContainer');
     chainBox.innerHTML = '';
 
@@ -2409,7 +2502,6 @@
       chainBox.appendChild(card);
     });
 
-    // 2. Render Table
     const N = model.contextSize;
     let headHtml = '<tr><th>ID</th>';
     for (let c = 1; c <= N; c++) headHtml += `<th>WORD ${c}</th>`;
@@ -2448,12 +2540,13 @@
     renderPaginatedA4Sheets();
   }
 
-  /* Clean Row-by-Row A4 Pagination (Never splits a row or network half-and-half across pages) */
+  /* Smart 2-Column Bin-Packing + Clean Row-by-Row A4 Pagination */
   function renderPaginatedA4Sheets() {
     const slice = currentSliceCache;
     const tableHeadHtml = currentTableHeadCache;
     const showTitle = document.getElementById('showTitleChk').checked;
     const showRules = document.getElementById('showRulesChk').checked;
+    const packTwoCol = document.getElementById('packTwoColChk').checked;
     const scalePct = parseInt(document.getElementById('pdfScaleSlider').value, 10) || 100;
     const scaleFactor = scalePct / 100;
 
@@ -2468,7 +2561,8 @@
       return;
     }
 
-    // Strict usable A4 height budget (960px) so every page fits cleanly without overflow or clipping
+    // Usable A4 width (~732px inside 210mm - 16mm padding) and height (~960px)
+    const USABLE_PAGE_WIDTH = 732;
     const MAX_PAGE_HEIGHT = 960;
     const firstPageOverhead = (showTitle ? 48 : 0) + (showRules ? 50 : 0);
 
@@ -2476,23 +2570,64 @@
 
     if (matrixViewMode === 'chain') {
       const networks = buildConnectedNetworks(slice);
-      let currentBlocks = [];
+      const renderedBlocks = networks.map(net => ({
+        net,
+        rendered: renderNetworkSVG(net, true, scaleFactor),
+        used: false
+      }));
+
+      // Build explicit horizontal rows: if 2-Column Smart Pack is on, pair two narrow blocks side-by-side wherever they fit
+      const rows = [];
+      for (let i = 0; i < renderedBlocks.length; i++) {
+        if (renderedBlocks[i].used) continue;
+        const first = renderedBlocks[i];
+        first.used = true;
+
+        const rowItems = [first];
+        const firstBoxW = first.rendered.widthPx + 10;
+
+        if (packTwoCol && firstBoxW <= (USABLE_PAGE_WIDTH - 10) / 2) {
+          // Find the best matching block that fits alongside `first` in the second column
+          let bestPartnerIdx = -1;
+          let bestHeightDiff = Infinity;
+
+          for (let j = i + 1; j < renderedBlocks.length; j++) {
+            if (renderedBlocks[j].used) continue;
+            const candBoxW = renderedBlocks[j].rendered.widthPx + 10;
+            if (firstBoxW + candBoxW + 6 <= USABLE_PAGE_WIDTH) {
+              const hDiff = Math.abs(first.rendered.heightPx - renderedBlocks[j].rendered.heightPx);
+              if (hDiff < bestHeightDiff) {
+                bestHeightDiff = hDiff;
+                bestPartnerIdx = j;
+              }
+            }
+          }
+
+          if (bestPartnerIdx !== -1) {
+            renderedBlocks[bestPartnerIdx].used = true;
+            rowItems.push(renderedBlocks[bestPartnerIdx]);
+          }
+        }
+
+        const rowHeight = Math.max(...rowItems.map(it => it.rendered.heightPx)) + 16;
+        rows.push({ items: rowItems, rowHeight });
+      }
+
+      // Paginate complete rows across A4 sheets
+      let currentPageRows = [];
       let usedH = firstPageOverhead;
 
-      networks.forEach(net => {
-        const rendered = renderNetworkSVG(net, true, scaleFactor);
-        const blockH = rendered.heightPx + 16; // + padding & margin
-
-        if (currentBlocks.length > 0 && (usedH + blockH > MAX_PAGE_HEIGHT)) {
-          pages.push(currentBlocks);
-          currentBlocks = [];
+      rows.forEach(r => {
+        if (currentPageRows.length > 0 && (usedH + r.rowHeight > MAX_PAGE_HEIGHT)) {
+          pages.push(currentPageRows);
+          currentPageRows = [];
           usedH = 0;
         }
-        currentBlocks.push({ net, rendered });
-        usedH += blockH;
+        currentPageRows.push(r);
+        usedH += r.rowHeight;
       });
 
-      if (currentBlocks.length > 0) pages.push(currentBlocks);
+      if (currentPageRows.length > 0) pages.push(currentPageRows);
     } else {
       const rowH = Math.round(23 * scaleFactor);
       const theadH = Math.round(28 * scaleFactor);
@@ -2545,18 +2680,23 @@
             <strong>HOW TO PLAY ON PAPER:</strong>
             1. Pick any left word bubble and write it down.
             2. Roll a 6-sided die to pick an arrow (<strong>1–3</strong>, <strong>4–5</strong>, <strong>6</strong>, or <strong>1–6</strong>).
-            3. Follow the arrows from bubble to bubble to build sentences.
+            3. Follow the arrows from bubble to bubble (or jump to the <strong>#ID</strong> shown on the right).
           `;
           inner.appendChild(rules);
         }
       }
 
       if (matrixViewMode === 'chain') {
-        pageContent.forEach(block => {
-          const box = document.createElement('div');
-          box.className = 'a4-network-block';
-          box.innerHTML = block.rendered.svg;
-          inner.appendChild(box);
+        pageContent.forEach(rowObj => {
+          const rowDiv = document.createElement('div');
+          rowDiv.className = 'a4-pack-row';
+          rowObj.items.forEach(block => {
+            const box = document.createElement('div');
+            box.className = 'a4-network-block';
+            box.innerHTML = block.rendered.svg;
+            rowDiv.appendChild(box);
+          });
+          inner.appendChild(rowDiv);
         });
       } else {
         const tbl = document.createElement('table');
