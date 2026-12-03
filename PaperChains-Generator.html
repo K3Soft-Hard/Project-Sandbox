@@ -1652,6 +1652,7 @@
     stateToId: new Map(),
     sentenceIndex: [],
     starters: [],
+    corpusWords: [],
     sourcesMeta: [],
     trained: false,
     totalWords: 0
@@ -2095,6 +2096,7 @@
     model.orders.clear();
     model.sentenceIndex = [];
     model.starters = [];
+    model.corpusWords = words;
     model.totalWords = words.length;
     model.sourcesMeta = corpusSources.map(s => `${s.name} (${s.wordCount}w)`);
 
@@ -2214,7 +2216,8 @@
     return allowed;
   }
 
-  function lookupCandidates(contextWords, paperOnlySet) {
+  /* Clean Backoff: when temp === 0, never substitute unrelated stem matches */
+  function lookupCandidates(contextWords, paperOnlySet, isDeterministicZero = false) {
     const maxAvail = Math.min(contextWords.length, model.contextSize, 12);
 
     if (paperOnlySet) {
@@ -2228,6 +2231,7 @@
       return new Map(top3);
     }
 
+    // 1. Exact N-gram backoff from maxAvail down to 1
     for (let ord = maxAvail; ord >= 1; ord--) {
       const orderMap = model.orders.get(ord);
       if (!orderMap) continue;
@@ -2237,24 +2241,93 @@
       }
     }
 
-    const lastWord = contextWords[contextWords.length - 1];
-    if (lastWord && lastWord.length >= 4) {
-      const targetStem = getStem(lastWord);
-      const order1 = model.orders.get(1);
-      if (order1) {
-        const merged = new Map();
-        for (const [k, nextMap] of order1.entries()) {
-          if (getStem(k) === targetStem) {
-            for (const [nw, cnt] of nextMap.entries()) {
-              merged.set(nw, (merged.get(nw) || 0) + cnt);
+    // 2. Stem fallback ONLY when temperature > 0 and exact word wasn't found
+    if (!isDeterministicZero) {
+      const lastWord = contextWords[contextWords.length - 1];
+      if (lastWord && lastWord.length >= 4) {
+        const targetStem = getStem(lastWord);
+        const order1 = model.orders.get(1);
+        if (order1) {
+          const merged = new Map();
+          for (const [k, nextMap] of order1.entries()) {
+            if (getStem(k) === targetStem) {
+              for (const [nw, cnt] of nextMap.entries()) {
+                merged.set(nw, (merged.get(nw) || 0) + cnt);
+              }
             }
           }
+          if (merged.size > 0) return merged;
         }
-        if (merged.size > 0) return merged;
       }
     }
 
     return null;
+  }
+
+  /* Find the real passage in the corpus matching the user's prompt words (even if non-contiguous like "Vodík najrozšírenejší") */
+  function findBestPromptContext(promptWords, ctxSize, paperOnlySet) {
+    const pool = paperOnlySet
+      ? model.rankedStates.filter(s => paperOnlySet.has(s.ctxKey)).map(s => s.ctxWords)
+      : model.rankedStates.map(s => s.ctxWords);
+
+    if (pool.length === 0) return promptWords.slice(-ctxSize);
+
+    // 1. Exact contiguous suffix match in states
+    const exactSub = pool.find(st => {
+      if (st.length < promptWords.length) return false;
+      for (let offset = 0; offset <= st.length - promptWords.length; offset++) {
+        let ok = true;
+        for (let i = 0; i < promptWords.length; i++) {
+          if (st[offset + i] !== promptWords[i]) { ok = false; break; }
+        }
+        if (ok) return true;
+      }
+      return false;
+    });
+    if (exactSub) return [...exactSub];
+
+    // 2. Find a window in the corpus containing the prompt words in order (e.g. "Vodík [je] najrozšírenejší")
+    if (!paperOnlySet && model.corpusWords && model.corpusWords.length >= ctxSize) {
+      const words = model.corpusWords;
+      let bestStartIdx = -1;
+      let bestScore = 0;
+
+      for (let i = 0; i <= words.length - ctxSize; i++) {
+        // Don't cross sentence boundaries
+        const windowSlice = words.slice(i, i + Math.max(ctxSize, promptWords.length + 2));
+        if (windowSlice.some(w => ['.', '!', '?'].includes(w))) continue;
+
+        let score = 0;
+        let searchFrom = 0;
+        for (const pw of promptWords) {
+          const foundIdx = windowSlice.findIndex((w, idx) => idx >= searchFrom && (w === pw || getStem(w) === getStem(pw)));
+          if (foundIdx !== -1) {
+            score += (windowSlice[foundIdx] === pw) ? 2 : 1;
+            searchFrom = foundIdx + 1;
+          }
+        }
+
+        if (score > bestScore && score >= promptWords.length) {
+          bestScore = score;
+          // Anchor context ending at the last matched prompt word
+          const lastMatchOffset = Math.max(ctxSize - 1, searchFrom - 1);
+          const ctxEnd = Math.min(words.length, i + lastMatchOffset + 1);
+          bestStartIdx = Math.max(0, ctxEnd - ctxSize);
+        }
+      }
+
+      if (bestStartIdx !== -1) {
+        return words.slice(bestStartIdx, bestStartIdx + ctxSize);
+      }
+    }
+
+    // 3. Stem match on state endings
+    const stemMatch = pool.find(st =>
+      promptWords.every((w, i) => i < st.length && getStem(st[st.length - promptWords.length + i]) === getStem(w))
+    );
+    if (stemMatch) return [...stemMatch];
+
+    return promptWords.slice(-ctxSize);
   }
 
   function runGeneration() {
@@ -2267,6 +2340,7 @@
     const paperOnlySet = mode === 'paper' ? getActivePaperKeySet() : null;
     const promptRaw = document.getElementById('promptInput').value.trim();
     const temp = parseFloat(document.getElementById('tempSlider').value);
+    const isZeroTemp = (temp === 0);
     const targetLength = Math.max(1, parseInt(document.getElementById('genLength').value, 10) || 35);
     const ctxSize = model.contextSize;
 
@@ -2276,23 +2350,17 @@
 
     if (promptWords.length > 0) {
       output = [...promptWords];
-      currentCtx = promptWords.slice(-ctxSize);
-
-      if (promptWords.length < ctxSize) {
-        const pool = paperOnlySet
-          ? model.rankedStates.filter(s => paperOnlySet.has(s.ctxKey)).map(s => s.ctxWords)
-          : model.rankedStates.map(s => s.ctxWords);
-        const match = pool.find(st => promptWords.every((w, i) => getStem(st[i]) === getStem(w)));
-        if (match) currentCtx = [...match];
-      }
+      currentCtx = findBestPromptContext(promptWords, ctxSize, paperOnlySet);
     } else {
       if (paperOnlySet && paperOnlySet.size > 0) {
         const keys = Array.from(paperOnlySet);
-        const rnd = keys[Math.floor(Math.random() * keys.length)].split('\u001F');
+        const idx = isZeroTemp ? 0 : Math.floor(Math.random() * keys.length);
+        const rnd = keys[idx].split('\u001F');
         output = [...rnd];
         currentCtx = [...rnd];
       } else if (model.starters.length > 0) {
-        const s = model.starters[Math.floor(Math.random() * model.starters.length)];
+        const idx = isZeroTemp ? 0 : Math.floor(Math.random() * model.starters.length);
+        const s = model.starters[idx];
         output = [...s];
         currentCtx = [...s];
       } else {
@@ -2306,7 +2374,7 @@
       promptWords.filter(w => !STOP_WORDS.has(w) && w.length > 2).map(getStem)
     );
     const relatedStems = new Set(topicStems);
-    if (!paperOnlySet && topicStems.size > 0) {
+    if (!paperOnlySet && !isZeroTemp && topicStems.size > 0) {
       for (const sentSet of model.sentenceIndex) {
         let overlap = false;
         for (const t of topicStems) {
@@ -2319,32 +2387,56 @@
     }
 
     const finalTarget = Math.max(targetLength, promptWords.length + 1);
-    let wordsSincePeriod = 0;
+    let wordsSincePeriod = promptWords.length;
+    let currentSentenceContentWords = new Set(
+      promptWords.filter(w => !STOP_WORDS.has(w) && w.length > 3)
+    );
 
     while (output.length < finalTarget) {
-      const nextMap = lookupCandidates(currentCtx, paperOnlySet);
+      // After a sentence-ending period, always jump cleanly to a real sentence starter
+      const lastWritten = output[output.length - 1];
+      if (['.', '!', '?'].includes(lastWritten) && !paperOnlySet && model.starters.length > 0) {
+        let chosenStarter = null;
+        if (topicStems.size > 0) {
+          const topicStarters = model.starters.filter(st => st.some(w => topicStems.has(getStem(w))));
+          if (topicStarters.length > 0) {
+            chosenStarter = isZeroTemp
+              ? topicStarters[0]
+              : topicStarters[Math.floor(Math.random() * topicStarters.length)];
+          }
+        }
+        if (!chosenStarter) {
+          chosenStarter = isZeroTemp
+            ? model.starters[0]
+            : model.starters[Math.floor(Math.random() * model.starters.length)];
+        }
+        output.push(...chosenStarter);
+        currentCtx = [...chosenStarter];
+        wordsSincePeriod = chosenStarter.length;
+        currentSentenceContentWords = new Set(
+          chosenStarter.filter(w => !STOP_WORDS.has(w) && w.length > 3)
+        );
+        continue;
+      }
+
+      const nextMap = lookupCandidates(currentCtx, paperOnlySet, isZeroTemp);
 
       if (!nextMap || nextMap.size === 0) {
         if (paperOnlySet && paperOnlySet.size > 0) {
           const keys = Array.from(paperOnlySet);
-          const jump = keys[Math.floor(Math.random() * keys.length)].split('\u001F');
+          const idx = isZeroTemp ? 0 : Math.floor(Math.random() * keys.length);
+          const jump = keys[idx].split('\u001F');
           output.push(...jump);
           currentCtx = [...jump];
           continue;
         } else if (model.starters.length > 0) {
-          let chosenStarter = null;
-          if (topicStems.size > 0) {
-            const topicStarters = model.starters.filter(st => st.some(w => topicStems.has(getStem(w))));
-            if (topicStarters.length > 0) {
-              chosenStarter = topicStarters[Math.floor(Math.random() * topicStarters.length)];
-            }
-          }
-          if (!chosenStarter) {
-            chosenStarter = model.starters[Math.floor(Math.random() * model.starters.length)];
-          }
-          output.push(...chosenStarter);
-          currentCtx = [...chosenStarter];
-          wordsSincePeriod = chosenStarter.length;
+          const s = isZeroTemp
+            ? model.starters[0]
+            : model.starters[Math.floor(Math.random() * model.starters.length)];
+          output.push(...s);
+          currentCtx = [...s];
+          wordsSincePeriod = s.length;
+          currentSentenceContentWords.clear();
           continue;
         } else {
           break;
@@ -2357,16 +2449,24 @@
 
       const adjustedWeights = candidates.map((cand, idx) => {
         let w = rawWeights[idx];
-        if (!paperOnlySet) {
-          if (relatedStems.size > 0 && relatedStems.has(getStem(cand))) w *= 2.4;
-          if (!['.', '!', '?'].includes(cand) && recentWindow.includes(cand)) w *= 0.25;
-          if (wordsSincePeriod >= 12 && ['.', '!', '?'].includes(cand)) w *= 2.5;
+        const isPunct = ['.', '!', '?'].includes(cand);
+
+        // Prevent immediate duplicate content words inside the same sentence (e.g. "Vodík ... vodík")
+        if (!isPunct && !STOP_WORDS.has(cand) && cand.length > 3 && currentSentenceContentWords.has(cand)) {
+          w *= 0.05;
+        }
+
+        // At Temperature = 0, keep pure empirical frequencies without artificial multipliers
+        if (!paperOnlySet && !isZeroTemp) {
+          if (relatedStems.size > 0 && relatedStems.has(getStem(cand))) w *= 2.2;
+          if (!isPunct && recentWindow.includes(cand)) w *= 0.25;
+          if (wordsSincePeriod >= 12 && isPunct) w *= 2.5;
         }
         return w;
       });
 
       let chosen = candidates[0];
-      if (temp === 0) {
+      if (isZeroTemp) {
         let bestIdx = 0;
         for (let j = 1; j < adjustedWeights.length; j++) {
           if (adjustedWeights[j] > adjustedWeights[bestIdx]) bestIdx = j;
@@ -2386,7 +2486,15 @@
       }
 
       output.push(chosen);
-      wordsSincePeriod = ['.', '!', '?'].includes(chosen) ? 0 : wordsSincePeriod + 1;
+      if (['.', '!', '?'].includes(chosen)) {
+        wordsSincePeriod = 0;
+        currentSentenceContentWords.clear();
+      } else {
+        wordsSincePeriod++;
+        if (!STOP_WORDS.has(chosen) && chosen.length > 3) {
+          currentSentenceContentWords.add(chosen);
+        }
+      }
       currentCtx = output.slice(-ctxSize);
     }
 
@@ -2539,7 +2647,6 @@
     return networks;
   }
 
-  /* Responsive Full-Width SVG Generator (stretches cleanly across 100% of column/paper width) */
   function renderNetworkSVG(net, isPrint, scaleFactor = 1) {
     const strokeCol = isPrint ? '#000000' : '#b8b8c2';
     const dimCol = isPrint ? '#333333' : '#8e8e9e';
@@ -2574,7 +2681,6 @@
     const scaledHeight = Math.round(svgH * scaleFactor);
     const scaledWidth = Math.round(svgW * scaleFactor);
 
-    // Use width="100%" and preserveAspectRatio so the diagram fills 100% of its column or A4 paper width
     let svg = `<svg class="network-svg" style="width:100%; max-height:${scaledHeight}px;" viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <marker id="${markerId}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
@@ -2682,7 +2788,6 @@
     renderPaginatedA4Sheets();
   }
 
-  /* Smart 1, 2, or 3-Column Full-Width A4 Pagination */
   function renderPaginatedA4Sheets() {
     const slice = currentSliceCache;
     const tableHeadHtml = currentTableHeadCache;
@@ -2901,7 +3006,7 @@
     document.getElementById('pdfModal').classList.remove('open');
   }
 
-  /* Save, Load, and JSON Export/Import (Loading on Page 1 keeps user on Page 1) */
+  /* Save, Load, and JSON Export/Import */
   const STORAGE_KEY = 'paperchains_saved_models_v6';
 
   function serializeModel(customName) {
@@ -2923,6 +3028,7 @@
       totalWords: model.totalWords,
       sourcesMeta: model.sourcesMeta,
       starters: model.starters,
+      corpusWords: model.corpusWords,
       sentenceIndex: model.sentenceIndex.map(s => Array.from(s)),
       orders: ordersObj
     };
@@ -2935,6 +3041,7 @@
     model.totalWords = data.totalWords || 0;
     model.sourcesMeta = data.sourcesMeta || ['Imported File'];
     model.starters = data.starters || [];
+    model.corpusWords = data.corpusWords || [];
     model.sentenceIndex = (data.sentenceIndex || []).map(arr => new Set(arr));
     model.orders.clear();
 
@@ -2975,7 +3082,6 @@
 
     renderAllViews();
 
-    // Only auto-generate text if already on the Test tab; if on Page 1, stay on Page 1
     if (activeTabId === 'sim') {
       runGeneration();
     }
