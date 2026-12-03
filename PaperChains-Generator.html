@@ -1301,7 +1301,7 @@
         </div>
         <div class="field">
           <label>Max Nodes / Rows on Paper</label>
-          <input type="number" id="vocabLimit" value="40" min="5" max="5000">
+          <input type="number" id="vocabLimit" value="40" min="1" max="5000">
         </div>
       </div>
 
@@ -1527,6 +1527,7 @@
   let totalStatesCache = 0;
   let currentSliceCache = [];
   let currentTableHeadCache = '';
+  let svgUidCounter = 1;
 
   const DEMO_CHAIN_GRAPH = {
     'start': [
@@ -1977,20 +1978,36 @@
     const applyIdealBtn = document.getElementById('applyIdealBtn');
     const applyAllBtn = document.getElementById('applyAllBtn');
 
+    const N = Math.max(1, parseInt(document.getElementById('contextSize').value, 10) || 2);
+
     if (allTexts.length === 0) {
-      totalStatesCache = model.trained ? model.rankedStates.length : 0;
-      elWords.innerText = model.trained ? model.totalWords : '0';
-      elStates.innerText = totalStatesCache;
-      elBranches.innerText = '0';
-      elIdeal.innerText = '—';
-      applyIdealBtn.style.display = 'none';
-      applyAllBtn.style.display = totalStatesCache > 0 ? 'inline-block' : 'none';
+      if (model.trained && model.rankedStates.length > 0) {
+        totalStatesCache = model.rankedStates.length;
+        let branching = 0;
+        model.rankedStates.forEach(s => { if (s.total >= 2) branching++; });
+        const coverageRatio = Math.min(0.90, 0.35 + (N - 1) * 0.15);
+        recommendedRowsCache = Math.min(totalStatesCache, Math.max(20, Math.round(totalStatesCache * coverageRatio)));
+
+        elWords.innerText = model.totalWords;
+        elStates.innerText = totalStatesCache;
+        elBranches.innerText = branching;
+        elIdeal.innerText = recommendedRowsCache;
+        applyIdealBtn.style.display = 'inline-block';
+        applyAllBtn.style.display = 'inline-block';
+      } else {
+        totalStatesCache = 0;
+        elWords.innerText = '0';
+        elStates.innerText = '0';
+        elBranches.innerText = '0';
+        elIdeal.innerText = '—';
+        applyIdealBtn.style.display = 'none';
+        applyAllBtn.style.display = 'none';
+      }
       updateKeepPercentPreview();
       return;
     }
 
     const words = tokenize(allTexts.join('\n'));
-    const N = Math.max(1, parseInt(document.getElementById('contextSize').value, 10) || 2);
     elWords.innerText = words.length;
 
     if (words.length <= N) {
@@ -2121,7 +2138,7 @@
       }
     }
 
-    const buildCap = Math.min(maxOrder, 12);
+    const buildCap = Math.min(maxOrder, 8);
     for (let order = 1; order <= buildCap; order++) {
       const orderMap = new Map();
       for (let i = 0; i < words.length - order; i++) {
@@ -2153,7 +2170,7 @@
   }
 
   function getPrimaryTransitions() {
-    const targetOrder = Math.min(model.contextSize, 12);
+    const targetOrder = Math.min(model.contextSize, 8);
     return model.orders.get(targetOrder) || model.orders.get(1) || new Map();
   }
 
@@ -2216,9 +2233,9 @@
     return allowed;
   }
 
-  /* Clean Backoff: when temp === 0, never substitute unrelated stem matches */
+  /* Clean N-gram Backoff with grammatical guard against broken 1-gram jumps */
   function lookupCandidates(contextWords, paperOnlySet, isDeterministicZero = false) {
-    const maxAvail = Math.min(contextWords.length, model.contextSize, 12);
+    const maxAvail = Math.min(contextWords.length, model.contextSize, 8);
 
     if (paperOnlySet) {
       const exactMap = model.orders.get(maxAvail);
@@ -2237,7 +2254,20 @@
       if (!orderMap) continue;
       const key = contextWords.slice(-ord).join('\u001F');
       if (orderMap.has(key)) {
-        return orderMap.get(key);
+        const candidates = orderMap.get(key);
+        if (ord === 1 && contextWords.length >= 2) {
+          const prevWord = contextWords[contextWords.length - 2];
+          const lastWord = contextWords[contextWords.length - 1];
+          const filtered = new Map();
+          for (const [cand, cnt] of candidates.entries()) {
+            if (lastWord === 'je' && cand === 'sa' && prevWord !== 'ktorý' && prevWord !== 'ktorá' && prevWord !== 'ktoré') {
+              continue;
+            }
+            filtered.set(cand, cnt);
+          }
+          if (filtered.size > 0) return filtered;
+        }
+        return candidates;
       }
     }
 
@@ -2264,70 +2294,29 @@
     return null;
   }
 
-  /* Find the real passage in the corpus matching the user's prompt words (even if non-contiguous like "Vodík najrozšírenejší") */
+  /* Prompt context builder: only includes words UP TO the prompt, never skipping words ahead */
   function findBestPromptContext(promptWords, ctxSize, paperOnlySet) {
-    const pool = paperOnlySet
-      ? model.rankedStates.filter(s => paperOnlySet.has(s.ctxKey)).map(s => s.ctxWords)
-      : model.rankedStates.map(s => s.ctxWords);
+    if (promptWords.length >= ctxSize) {
+      return promptWords.slice(-ctxSize);
+    }
 
-    if (pool.length === 0) return promptWords.slice(-ctxSize);
-
-    // 1. Exact contiguous suffix match in states
-    const exactSub = pool.find(st => {
-      if (st.length < promptWords.length) return false;
-      for (let offset = 0; offset <= st.length - promptWords.length; offset++) {
-        let ok = true;
-        for (let i = 0; i < promptWords.length; i++) {
-          if (st[offset + i] !== promptWords[i]) { ok = false; break; }
-        }
-        if (ok) return true;
-      }
-      return false;
-    });
-    if (exactSub) return [...exactSub];
-
-    // 2. Find a window in the corpus containing the prompt words in order (e.g. "Vodík [je] najrozšírenejší")
-    if (!paperOnlySet && model.corpusWords && model.corpusWords.length >= ctxSize) {
+    if (!paperOnlySet && model.corpusWords && model.corpusWords.length >= promptWords.length) {
       const words = model.corpusWords;
-      let bestStartIdx = -1;
-      let bestScore = 0;
-
-      for (let i = 0; i <= words.length - ctxSize; i++) {
-        // Don't cross sentence boundaries
-        const windowSlice = words.slice(i, i + Math.max(ctxSize, promptWords.length + 2));
-        if (windowSlice.some(w => ['.', '!', '?'].includes(w))) continue;
-
-        let score = 0;
-        let searchFrom = 0;
-        for (const pw of promptWords) {
-          const foundIdx = windowSlice.findIndex((w, idx) => idx >= searchFrom && (w === pw || getStem(w) === getStem(pw)));
-          if (foundIdx !== -1) {
-            score += (windowSlice[foundIdx] === pw) ? 2 : 1;
-            searchFrom = foundIdx + 1;
-          }
+      for (let i = 0; i <= words.length - promptWords.length; i++) {
+        let match = true;
+        for (let k = 0; k < promptWords.length; k++) {
+          if (words[i + k] !== promptWords[k]) { match = false; break; }
         }
-
-        if (score > bestScore && score >= promptWords.length) {
-          bestScore = score;
-          // Anchor context ending at the last matched prompt word
-          const lastMatchOffset = Math.max(ctxSize - 1, searchFrom - 1);
-          const ctxEnd = Math.min(words.length, i + lastMatchOffset + 1);
-          bestStartIdx = Math.max(0, ctxEnd - ctxSize);
+        if (match) {
+          const start = Math.max(0, i + promptWords.length - ctxSize);
+          const slice = words.slice(start, i + promptWords.length);
+          const lastDot = Math.max(slice.lastIndexOf('.'), slice.lastIndexOf('!'), slice.lastIndexOf('?'));
+          return lastDot !== -1 ? slice.slice(lastDot + 1) : slice;
         }
-      }
-
-      if (bestStartIdx !== -1) {
-        return words.slice(bestStartIdx, bestStartIdx + ctxSize);
       }
     }
 
-    // 3. Stem match on state endings
-    const stemMatch = pool.find(st =>
-      promptWords.every((w, i) => i < st.length && getStem(st[st.length - promptWords.length + i]) === getStem(w))
-    );
-    if (stemMatch) return [...stemMatch];
-
-    return promptWords.slice(-ctxSize);
+    return [...promptWords];
   }
 
   function runGeneration() {
@@ -2393,7 +2382,6 @@
     );
 
     while (output.length < finalTarget) {
-      // After a sentence-ending period, always jump cleanly to a real sentence starter
       const lastWritten = output[output.length - 1];
       if (['.', '!', '?'].includes(lastWritten) && !paperOnlySet && model.starters.length > 0) {
         let chosenStarter = null;
@@ -2451,12 +2439,10 @@
         let w = rawWeights[idx];
         const isPunct = ['.', '!', '?'].includes(cand);
 
-        // Prevent immediate duplicate content words inside the same sentence (e.g. "Vodík ... vodík")
         if (!isPunct && !STOP_WORDS.has(cand) && cand.length > 3 && currentSentenceContentWords.has(cand)) {
           w *= 0.05;
         }
 
-        // At Temperature = 0, keep pure empirical frequencies without artificial multipliers
         if (!paperOnlySet && !isZeroTemp) {
           if (relatedStems.size > 0 && relatedStems.has(getStem(cand))) w *= 2.2;
           if (!isPunct && recentWindow.includes(cand)) w *= 0.25;
@@ -2473,7 +2459,9 @@
         }
         chosen = candidates[bestIdx];
       } else {
-        const scaled = adjustedWeights.map(w => Math.pow(Math.max(0.0001, w), 1.0 / Math.max(0.1, temp)));
+        // Normalize weights before exponentiation so low temperature never overflows to Infinity/NaN
+        const maxW = Math.max(...adjustedWeights, 0.0001);
+        const scaled = adjustedWeights.map(w => Math.pow(Math.max(0.0001, w / maxW), 1.0 / Math.max(0.05, temp)));
         const sum = scaled.reduce((a, b) => a + b, 0);
         let r = Math.random() * sum;
         for (let j = 0; j < candidates.length; j++) {
@@ -2677,7 +2665,7 @@
       });
     });
 
-    const markerId = `net-arr-${isPrint ? 'p' : 'd'}-${net.id}`;
+    const markerId = `net-arr-${isPrint ? 'p' : 'd'}-${net.id}-${svgUidCounter++}`;
     const scaledHeight = Math.round(svgH * scaleFactor);
     const scaledWidth = Math.round(svgW * scaleFactor);
 
@@ -3070,11 +3058,7 @@
     document.getElementById('rangeFrom').value = 1;
     document.getElementById('rangeTo').value = Math.min(model.vocabLimit, model.rankedStates.length);
 
-    totalStatesCache = model.rankedStates.length;
-    document.getElementById('metricWords').innerText = model.totalWords;
-    document.getElementById('metricStates').innerText = totalStatesCache;
-    document.getElementById('applyAllBtn').style.display = totalStatesCache > 0 ? 'inline-block' : 'none';
-    updateKeepPercentPreview();
+    recalculateIdealMetrics();
 
     const badge = document.getElementById('statusBadge');
     badge.innerText = `Loaded · ${model.name}`;
