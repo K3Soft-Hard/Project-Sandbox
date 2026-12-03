@@ -528,18 +528,30 @@
     color: var(--text);
   }
 
-  .metric-action {
+  .metric-btn-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
     margin-top: 8px;
+  }
+
+  .metric-action {
     background: var(--primary-bg);
     color: var(--primary-fg);
     border: none;
     border-radius: 6px;
-    padding: 5px 10px;
-    font-size: 0.76rem;
+    padding: 5px 9px;
+    font-size: 0.74rem;
     font-weight: 700;
     cursor: pointer;
     width: fit-content;
     transition: transform 0.12s ease, background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .metric-action.secondary {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
   }
 
   .metric-action:active {
@@ -881,6 +893,7 @@
     display: flex;
     gap: 14px;
     flex-wrap: wrap;
+    align-items: center;
     font-size: 0.84rem;
   }
 
@@ -896,6 +909,19 @@
     width: 15px;
     height: 15px;
     accent-color: #ffffff;
+  }
+
+  .col-select-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .col-select-wrap select {
+    width: auto;
+    padding: 5px 8px;
+    font-size: 0.82rem;
+    border-radius: 7px;
   }
 
   .zoom-control {
@@ -977,18 +1003,18 @@
     background: #f6f6f6;
   }
 
-  /* Explicit A4 Row Containers (1-column or 2-column smart packed rows) */
+  /* Explicit A4 Row Containers (1, 2, or 3 smart packed columns) */
   .a4-pack-row {
     display: flex;
-    gap: 6px;
-    margin-bottom: 6px;
+    gap: 5px;
+    margin-bottom: 5px;
     width: 100%;
     break-inside: avoid;
   }
 
   .a4-network-block {
     border: 1px solid #000;
-    padding: 4px;
+    padding: 3px;
     flex: 1;
     min-width: 0;
     display: flex;
@@ -1134,7 +1160,7 @@
     <button class="tab-btn" onclick="switchTab('paper')">3. Chain Map & PDF</button>
   </nav>
 
-  <!-- STEP 1: LOAD SAVED MODELS + ADD TEXTS + IDEAL NODE METRICS -->
+  <!-- STEP 1: LOAD SAVED MODELS + ADD TEXTS + IDEAL & 100% STATE METRICS -->
   <section id="panel-train" class="panel active">
     <div class="card">
       <div class="card-header">
@@ -1180,8 +1206,11 @@
           <span class="metric-val" id="metricWords">0</span>
         </div>
         <div class="metric-box">
-          <span class="metric-label">Unique States</span>
+          <span class="metric-label">100% States</span>
           <span class="metric-val" id="metricStates">0</span>
+          <div class="metric-btn-row">
+            <button class="metric-action secondary" id="applyAllBtn" style="display:none;" onclick="applyNodeCount(totalStatesCache, this)">Use 100%</button>
+          </div>
         </div>
         <div class="metric-box">
           <span class="metric-label">Branching Words</span>
@@ -1190,7 +1219,9 @@
         <div class="metric-box highlight-box">
           <span class="metric-label">Ideal Nodes</span>
           <span class="metric-val" id="metricIdeal">—</span>
-          <button class="metric-action" id="applyIdealBtn" style="display:none;" onclick="applyIdealCount()">Use This</button>
+          <div class="metric-btn-row">
+            <button class="metric-action" id="applyIdealBtn" style="display:none;" onclick="applyNodeCount(recommendedRowsCache, this)">Use Ideal</button>
+          </div>
         </div>
       </div>
 
@@ -1201,7 +1232,7 @@
         </div>
         <div class="field">
           <label>Max Nodes / Rows on Paper</label>
-          <input type="number" id="vocabLimit" value="40" min="5" max="1000">
+          <input type="number" id="vocabLimit" value="40" min="5" max="5000">
         </div>
       </div>
 
@@ -1392,21 +1423,26 @@
       <div class="check-group">
         <label class="check-label">
           <input type="checkbox" id="showTitleChk" checked onchange="renderPaginatedA4Sheets()">
-          Show title & stats
+          Title & stats
         </label>
         <label class="check-label">
           <input type="checkbox" id="showRulesChk" checked onchange="renderPaginatedA4Sheets()">
-          Show instructions
+          Instructions
         </label>
-        <label class="check-label" id="packTwoColWrap">
-          <input type="checkbox" id="packTwoColChk" checked onchange="renderPaginatedA4Sheets()">
-          2-Column Smart Pack
-        </label>
+        <div class="col-select-wrap" id="packColsWrap">
+          <span>Layout:</span>
+          <select id="packColsSelect" onchange="renderPaginatedA4Sheets()">
+            <option value="auto" selected>Auto Smart Pack</option>
+            <option value="1">1 Column</option>
+            <option value="2">2 Columns</option>
+            <option value="3">3 Columns / Rows</option>
+          </select>
+        </div>
       </div>
 
       <div class="zoom-control">
         <span>Size: <strong id="scalePercentLabel">100%</strong></span>
-        <input type="range" id="pdfScaleSlider" min="60" max="130" step="5" value="100" oninput="updatePdfScale(this.value)">
+        <input type="range" id="pdfScaleSlider" min="30" max="130" step="5" value="100" oninput="updatePdfScale(this.value)">
       </div>
     </div>
 
@@ -1421,6 +1457,7 @@
   let learnStepIdx = 0;
   let matrixViewMode = 'chain';
   let recommendedRowsCache = 40;
+  let totalStatesCache = 40;
   let currentSliceCache = [];
   let currentTableHeadCache = '';
 
@@ -1858,6 +1895,7 @@
     return clean.match(/[a-z0-9'áäčďéíĺľňóôŕšťúýž.!?]+/g) || [];
   }
 
+  /* Higher N scales Ideal Nodes UP proportionally with the larger state space, plus 100% States button */
   function recalculateIdealMetrics() {
     const pendingPaste = document.getElementById('pasteBox').value.trim();
     const allTexts = corpusSources.map(s => s.content);
@@ -1867,14 +1905,16 @@
     const elStates = document.getElementById('metricStates');
     const elBranches = document.getElementById('metricBranches');
     const elIdeal = document.getElementById('metricIdeal');
-    const applyBtn = document.getElementById('applyIdealBtn');
+    const applyIdealBtn = document.getElementById('applyIdealBtn');
+    const applyAllBtn = document.getElementById('applyAllBtn');
 
     if (allTexts.length === 0) {
       elWords.innerText = '0';
       elStates.innerText = '0';
       elBranches.innerText = '0';
       elIdeal.innerText = '—';
-      applyBtn.style.display = 'none';
+      applyIdealBtn.style.display = 'none';
+      applyAllBtn.style.display = 'none';
       return;
     }
 
@@ -1886,7 +1926,8 @@
       elStates.innerText = '0';
       elBranches.innerText = '0';
       elIdeal.innerText = '—';
-      applyBtn.style.display = 'none';
+      applyIdealBtn.style.display = 'none';
+      applyAllBtn.style.display = 'none';
       return;
     }
 
@@ -1902,29 +1943,36 @@
       if (count >= 2) branchingStates++;
     });
 
-    const ideal = Math.min(totalUnique, Math.max(20, branchingStates + Math.round(totalUnique * 0.25)));
+    // Higher context N increases unique states, so ideal node coverage scales upward with N
+    const coverageRatio = Math.min(0.90, 0.35 + (N - 1) * 0.15);
+    const ideal = Math.min(totalUnique, Math.max(20, Math.round(totalUnique * coverageRatio)));
+
     recommendedRowsCache = ideal;
+    totalStatesCache = totalUnique;
 
     elStates.innerText = totalUnique;
     elBranches.innerText = branchingStates;
     elIdeal.innerText = ideal;
-    applyBtn.style.display = 'inline-block';
+    applyIdealBtn.style.display = 'inline-block';
+    applyAllBtn.style.display = 'inline-block';
   }
 
-  function applyIdealCount() {
+  function applyNodeCount(count, btnEl) {
     const targetInput = document.getElementById('vocabLimit');
-    const btn = document.getElementById('applyIdealBtn');
-    targetInput.value = recommendedRowsCache;
+    targetInput.value = count;
 
-    btn.classList.add('applied');
-    btn.innerText = 'Applied ✓';
+    const origText = btnEl.dataset.orig || btnEl.innerText;
+    btnEl.dataset.orig = origText;
+    btnEl.classList.add('applied');
+    btnEl.innerText = 'Applied ✓';
+
     targetInput.classList.remove('flash-updated');
     void targetInput.offsetWidth;
     targetInput.classList.add('flash-updated');
 
     setTimeout(() => {
-      btn.classList.remove('applied');
-      btn.innerText = 'Use This';
+      btnEl.classList.remove('applied');
+      btnEl.innerText = origText;
     }, 1100);
   }
 
@@ -2267,7 +2315,7 @@
     document.getElementById('optTable').classList.toggle('active', mode === 'table');
     document.getElementById('chainContainer').style.display = mode === 'chain' ? 'flex' : 'none';
     document.getElementById('tableContainer').style.display = mode === 'table' ? 'block' : 'none';
-    const packWrap = document.getElementById('packTwoColWrap');
+    const packWrap = document.getElementById('packColsWrap');
     if (packWrap) packWrap.style.display = mode === 'chain' ? 'flex' : 'none';
     renderAllViews();
   }
@@ -2540,13 +2588,13 @@
     renderPaginatedA4Sheets();
   }
 
-  /* Smart 2-Column Bin-Packing + Clean Row-by-Row A4 Pagination */
+  /* Smart 1, 2, or 3-Column Bin-Packing + Clean Row-by-Row A4 Pagination */
   function renderPaginatedA4Sheets() {
     const slice = currentSliceCache;
     const tableHeadHtml = currentTableHeadCache;
     const showTitle = document.getElementById('showTitleChk').checked;
     const showRules = document.getElementById('showRulesChk').checked;
-    const packTwoCol = document.getElementById('packTwoColChk').checked;
+    const packMode = document.getElementById('packColsSelect').value; // 'auto', '1', '2', '3'
     const scalePct = parseInt(document.getElementById('pdfScaleSlider').value, 10) || 100;
     const scaleFactor = scalePct / 100;
 
@@ -2561,7 +2609,6 @@
       return;
     }
 
-    // Usable A4 width (~732px inside 210mm - 16mm padding) and height (~960px)
     const USABLE_PAGE_WIDTH = 732;
     const MAX_PAGE_HEIGHT = 960;
     const firstPageOverhead = (showTitle ? 48 : 0) + (showRules ? 50 : 0);
@@ -2576,44 +2623,54 @@
         used: false
       }));
 
-      // Build explicit horizontal rows: if 2-Column Smart Pack is on, pair two narrow blocks side-by-side wherever they fit
+      const maxCols = packMode === 'auto' ? 3 : parseInt(packMode, 10);
       const rows = [];
+
       for (let i = 0; i < renderedBlocks.length; i++) {
         if (renderedBlocks[i].used) continue;
         const first = renderedBlocks[i];
         first.used = true;
 
         const rowItems = [first];
-        const firstBoxW = first.rendered.widthPx + 10;
+        let usedRowWidth = first.rendered.widthPx + 8;
 
-        if (packTwoCol && firstBoxW <= (USABLE_PAGE_WIDTH - 10) / 2) {
-          // Find the best matching block that fits alongside `first` in the second column
-          let bestPartnerIdx = -1;
-          let bestHeightDiff = Infinity;
+        if (maxCols > 1) {
+          while (rowItems.length < maxCols) {
+            let bestPartnerIdx = -1;
+            let bestHeightDiff = Infinity;
 
-          for (let j = i + 1; j < renderedBlocks.length; j++) {
-            if (renderedBlocks[j].used) continue;
-            const candBoxW = renderedBlocks[j].rendered.widthPx + 10;
-            if (firstBoxW + candBoxW + 6 <= USABLE_PAGE_WIDTH) {
-              const hDiff = Math.abs(first.rendered.heightPx - renderedBlocks[j].rendered.heightPx);
-              if (hDiff < bestHeightDiff) {
-                bestHeightDiff = hDiff;
-                bestPartnerIdx = j;
+            for (let j = i + 1; j < renderedBlocks.length; j++) {
+              if (renderedBlocks[j].used) continue;
+              const candBoxW = renderedBlocks[j].rendered.widthPx + 8;
+
+              // In 'auto' mode check exact pixel width; in forced '2' or '3' col mode allow proportional fit
+              const fitsWidth = packMode === 'auto'
+                ? (usedRowWidth + candBoxW + 5 <= USABLE_PAGE_WIDTH)
+                : true;
+
+              if (fitsWidth) {
+                const hDiff = Math.abs(first.rendered.heightPx - renderedBlocks[j].rendered.heightPx);
+                if (hDiff < bestHeightDiff) {
+                  bestHeightDiff = hDiff;
+                  bestPartnerIdx = j;
+                }
               }
             }
-          }
 
-          if (bestPartnerIdx !== -1) {
-            renderedBlocks[bestPartnerIdx].used = true;
-            rowItems.push(renderedBlocks[bestPartnerIdx]);
+            if (bestPartnerIdx !== -1) {
+              renderedBlocks[bestPartnerIdx].used = true;
+              rowItems.push(renderedBlocks[bestPartnerIdx]);
+              usedRowWidth += renderedBlocks[bestPartnerIdx].rendered.widthPx + 13;
+            } else {
+              break;
+            }
           }
         }
 
-        const rowHeight = Math.max(...rowItems.map(it => it.rendered.heightPx)) + 16;
+        const rowHeight = Math.max(...rowItems.map(it => it.rendered.heightPx)) + 13;
         rows.push({ items: rowItems, rowHeight });
       }
 
-      // Paginate complete rows across A4 sheets
       let currentPageRows = [];
       let usedH = firstPageOverhead;
 
