@@ -109,7 +109,7 @@
     opacity: 0.8;
   }
 
-  /* Clean Editorial Learn View */
+  /* Learn View */
   .learn-view {
     display: none;
     max-width: 680px;
@@ -120,7 +120,6 @@
     font-size: 0.82rem;
     font-weight: 600;
     color: var(--text-dim);
-    margin-bottom: 14px;
   }
 
   .learn-article h2 {
@@ -149,14 +148,40 @@
     margin: 16px 0;
   }
 
+  .example-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+  }
+
+  .reset-demo-btn {
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .reset-demo-btn:hover {
+    border-color: #666;
+  }
+
   .example-sentence {
     font-size: 1.05rem;
     font-weight: 600;
-    padding: 10px 12px;
+    padding: 12px;
     background: var(--bg);
     border: 1px solid var(--border);
     border-radius: 8px;
     margin-bottom: 12px;
+    min-height: 48px;
+    line-height: 1.5;
   }
 
   .word-choices {
@@ -171,14 +196,19 @@
     color: var(--text);
     padding: 10px 8px;
     border-radius: 8px;
-    font-size: 0.9rem;
+    font-size: 0.92rem;
     font-weight: 600;
     cursor: pointer;
     text-align: center;
+    transition: transform 0.1s, border-color 0.15s;
   }
 
   .choice-btn:hover {
-    border-color: #666;
+    border-color: #777;
+  }
+
+  .choice-btn:active {
+    transform: scale(0.97);
   }
 
   .choice-btn span {
@@ -338,6 +368,7 @@
     font-family: var(--font-sans);
     font-size: 0.94rem;
     outline: none;
+    transition: border-color 0.2s, background-color 0.2s, transform 0.15s;
   }
 
   textarea:focus, input:focus, select:focus {
@@ -432,7 +463,7 @@
     color: var(--danger);
   }
 
-  /* Big, Easy-to-Read Stat Cards for Ideal Node Count */
+  /* Stat Cards & Animation for Ideal Node Count */
   .ideal-metrics {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -477,16 +508,36 @@
   }
 
   .metric-action {
-    margin-top: 6px;
+    margin-top: 8px;
     background: var(--primary-bg);
     color: var(--primary-fg);
     border: none;
     border-radius: 6px;
-    padding: 4px 8px;
-    font-size: 0.75rem;
+    padding: 5px 10px;
+    font-size: 0.76rem;
     font-weight: 700;
     cursor: pointer;
     width: fit-content;
+    transition: transform 0.12s ease, background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .metric-action:active {
+    transform: scale(0.93);
+  }
+
+  .metric-action.applied {
+    background: #27272a;
+    color: #f4f4f6;
+    outline: 1px solid #71717a;
+  }
+
+  @keyframes inputFlash {
+    0% { background-color: #3f3f46; border-color: #f4f4f6; transform: scale(1.02); }
+    100% { background-color: var(--surface-2); border-color: var(--border); transform: scale(1); }
+  }
+
+  .flash-updated {
+    animation: inputFlash 0.65s ease-out;
   }
 
   .grid-2 {
@@ -581,6 +632,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+    margin-top: 10px;
   }
 
   .saved-row {
@@ -650,26 +702,38 @@
     color: var(--text);
   }
 
-  /* Directed Word-Bubble Graph (Matches user's sketch: Root -> Branches -> Sub-branches) */
+  /* Compact Directed Word-Bubble Graph (~40% smaller, 2-column grid on wide screens) */
   .graph-list {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 10px;
     margin-top: 14px;
+  }
+
+  @media (max-width: 440px) {
+    .graph-list {
+      grid-template-columns: 1fr;
+    }
   }
 
   .graph-tree-card {
     background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px;
+    border-radius: 10px;
+    padding: 8px;
     overflow-x: auto;
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+
+  .graph-tree-card.highlight-node {
+    border-color: #f4f4f6;
+    background: var(--surface-3);
   }
 
   .graph-svg {
     display: block;
-    min-width: 640px;
     width: 100%;
+    min-width: 320px;
     height: auto;
   }
 
@@ -728,11 +792,11 @@
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.88);
+    background: rgba(0, 0, 0, 0.9);
     z-index: 100;
     padding: 12px;
     overflow-y: auto;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
   }
 
@@ -755,20 +819,46 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     width: 100%;
-    max-width: 900px;
+    max-width: 860px;
     padding: 14px;
-    margin: auto;
+    margin: 12px auto;
   }
 
-  /* A4 Paper Edge-to-Edge Print Layout */
-  .a4-paper-doc {
+  /* True Multi-Page A4 Sheets in Preview & Print */
+  .a4-pages-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 12px;
+    align-items: center;
+  }
+
+  .a4-sheet-page {
     background: #ffffff;
     color: #000000;
     width: 100%;
-    margin: 10px auto 0 auto;
-    padding: 10px 12px;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    border-radius: 2px;
+    max-width: 210mm;
+    min-height: 297mm;
+    padding: 8mm;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .a4-page-inner {
+    flex: 1;
+  }
+
+  .a4-page-footer {
+    border-top: 1px solid #ccc;
+    padding-top: 3px;
+    margin-top: 6px;
+    font-size: 7.5pt;
+    color: #444;
+    display: flex;
+    justify-content: space-between;
   }
 
   .a4-header {
@@ -776,46 +866,52 @@
     justify-content: space-between;
     align-items: flex-end;
     border-bottom: 1.5px solid #000;
-    padding-bottom: 5px;
-    margin-bottom: 8px;
+    padding-bottom: 4px;
+    margin-bottom: 6px;
   }
 
   .a4-header h2 {
-    font-size: 14pt;
+    font-size: 13pt;
     font-weight: 800;
     margin: 0;
   }
 
   .a4-meta {
-    font-size: 8.5pt;
+    font-size: 8pt;
     text-align: right;
   }
 
   .a4-rules {
     border: 1px solid #000;
-    padding: 6px 9px;
-    font-size: 8.5pt;
-    line-height: 1.35;
-    margin-bottom: 10px;
+    padding: 5px 8px;
+    font-size: 8pt;
+    line-height: 1.3;
+    margin-bottom: 8px;
     background: #f6f6f6;
+  }
+
+  /* 2-Column Compact Chain Grid on A4 Page */
+  .a4-graph-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
   }
 
   .a4-graph-item {
     border: 1px solid #000;
-    margin-bottom: 8px;
-    padding: 4px;
+    padding: 3px;
     break-inside: avoid;
   }
 
   .a4-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 8pt;
+    font-size: 7.8pt;
   }
 
   .a4-table th, .a4-table td {
     border: 1px solid #000;
-    padding: 4px 6px;
+    padding: 3.5px 6px;
     text-align: left;
   }
 
@@ -841,6 +937,12 @@
   }
 
   @media print {
+    body {
+      background: #fff !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      max-width: 100% !important;
+    }
     body > *:not(#pdfModal) {
       display: none !important;
     }
@@ -854,16 +956,31 @@
       background: #fff !important;
       border: none !important;
       padding: 0 !important;
+      margin: 0 !important;
       max-width: 100% !important;
     }
     .no-print {
       display: none !important;
     }
-    .a4-paper-doc {
+    .a4-pages-stack {
+      gap: 0 !important;
       margin: 0 !important;
-      padding: 0 !important;
+      display: block !important;
+    }
+    .a4-sheet-page {
+      box-shadow: none !important;
       max-width: 100% !important;
       width: 100% !important;
+      min-height: auto !important;
+      height: 284mm !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      page-break-after: always;
+      break-after: page;
+    }
+    .a4-sheet-page:last-child {
+      page-break-after: auto;
+      break-after: auto;
     }
   }
 </style>
@@ -877,7 +994,7 @@
   <div class="landing-stack">
     <button class="hero-btn" onclick="openLearn()">
       <strong>Learn</strong>
-      <span>See how word prediction works (like phone autocorrect)</span>
+      <span>History of Markov chains and interactive word-prediction demo</span>
     </button>
     <button class="hero-btn primary" onclick="openMake()">
       <strong>Make</strong>
@@ -886,7 +1003,7 @@
   </div>
 </section>
 
-<!-- 2. SIMPLE, CLEAN LESSON (LEARN) -->
+<!-- 2. INTERACTIVE LESSON (LEARN: HISTORY FIRST, THEN INTERACTIVE DEMO WITH RESET) -->
 <section id="learnView" class="learn-view">
   <div class="card">
     <div class="card-header">
@@ -931,7 +1048,7 @@
           <input type="file" id="jsonInput" accept=".json,application/json" style="display:none" onchange="importModelJSON(event)">
         </div>
       </div>
-      <div class="saved-list" id="savedModelsList"></div>
+      <div class="saved-list" id="savedModelsListTrain"></div>
     </div>
 
     <div class="card">
@@ -961,7 +1078,7 @@
 
       <div class="doc-list" id="docList"></div>
 
-      <!-- Large, Easy-to-Read Stat Tiles for Ideal Node Count -->
+      <!-- Large Stat Tiles for Ideal Node Count -->
       <div class="ideal-metrics">
         <div class="metric-box">
           <span class="metric-label">Total Words</span>
@@ -1001,7 +1118,7 @@
     </div>
   </section>
 
-  <!-- STEP 2: TEST MODEL (FULL VS PAPER RANGE) + SAVE -->
+  <!-- STEP 2: TEST MODEL (FULL VS PAPER RANGE) + SAVE & LOAD LIST -->
   <section id="panel-sim" class="panel">
     <div class="card">
       <div class="card-header">
@@ -1041,15 +1158,21 @@
       <div class="output-box" id="simOutput">Build or load a model in Step 1, then click Generate Text...</div>
     </div>
 
+    <!-- Save & Load Models on Second Page as well -->
     <div class="card">
       <div class="card-header">
-        <span class="card-title">Save Tested Model</span>
-        <button class="link-btn" onclick="exportModelJSON()">Export to .JSON</button>
+        <span class="card-title">Save & Load Models</span>
+        <div>
+          <button class="link-btn" onclick="exportModelJSON()">Export .JSON</button>
+          <span style="color:var(--border);margin:0 6px;">|</span>
+          <button class="link-btn" onclick="document.getElementById('jsonInput').click()">Import .JSON</button>
+        </div>
       </div>
       <div class="paste-controls">
-        <input type="text" id="modelNameInput" placeholder="Model name (e.g. Chemistry N=2)">
+        <input type="text" id="modelNameInput" placeholder="Model name (e.g. Kingdom N=2)">
         <button class="btn btn-secondary" style="margin-top:0;max-width:170px;" onclick="saveNamedModel()">Save Model</button>
       </div>
+      <div class="saved-list" id="savedModelsListSim"></div>
     </div>
 
     <div class="next-wrap">
@@ -1057,13 +1180,13 @@
     </div>
   </section>
 
-  <!-- STEP 3: WORD-BUBBLE CHAIN GRAPH / TABLE & PDF EXPORT -->
+  <!-- STEP 3: COMPACT LINKED CHAIN GRAPH / TABLE & MULTI-PAGE A4 PDF -->
   <section id="panel-paper" class="panel">
     <div class="card">
       <div class="card-header">
         <div>
           <span class="card-title">Word Chain Network</span>
-          <p style="font-size:0.8rem;color:var(--text-dim);">Follow the arrows from root word &rarr; roll choice [1–3 / 4–5 / 6] &rarr; next words</p>
+          <p style="font-size:0.8rem;color:var(--text-dim);">Follow arrows by die roll [1–3 / 4–5 / 6] and jump to the target node (<code>&rarr; #ID</code>)</p>
         </div>
 
         <div class="view-switch">
@@ -1099,11 +1222,11 @@
       </div>
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
-        <button class="btn btn-secondary" style="width:auto;padding:9px 14px;font-size:0.85rem;" onclick="openPdfPreview(false)">Preview A4 Paper</button>
+        <button class="btn btn-secondary" style="width:auto;padding:9px 14px;font-size:0.85rem;" onclick="openPdfPreview(false)">Preview A4 Pages</button>
         <button class="btn btn-primary" style="width:auto;margin-top:0;padding:9px 16px;font-size:0.85rem;" onclick="openPdfPreview(true)">Export to PDF</button>
       </div>
 
-      <!-- View 1: Directed Word-Bubble Graph (Matches user's sketch) -->
+      <!-- View 1: Compact Directed Word-Bubble Graph -->
       <div id="chainContainer" class="graph-list"></div>
 
       <!-- View 2: Classic Table -->
@@ -1143,13 +1266,13 @@
   </div>
 </div>
 
-<!-- MODAL 2: A4 PDF PREVIEW & EDGE-TO-EDGE PRINT -->
+<!-- MODAL 2: MULTI-PAGE A4 PREVIEW & PRINT -->
 <div class="modal-backdrop" id="pdfModal">
   <div class="pdf-modal-card">
     <div class="card-header no-print">
       <div>
         <span class="card-title">A4 Print & PDF Preview</span>
-        <p style="font-size:0.8rem;color:var(--text-dim);">ID Range: <span id="pdfRangeLabel">1 – 40</span></p>
+        <p style="font-size:0.8rem;color:var(--text-dim);">ID Range: <span id="pdfRangeLabel">1 – 40</span> · <span id="pdfPageCountLabel">1 page</span></p>
       </div>
       <div style="display:flex;gap:8px;">
         <button class="btn btn-primary" style="width:auto;margin-top:0;padding:8px 16px;" onclick="window.print()">Print / Save PDF</button>
@@ -1157,24 +1280,8 @@
       </div>
     </div>
 
-    <div class="a4-paper-doc" id="a4PaperDoc">
-      <div class="a4-header" id="a4HeaderBlock">
-        <div>
-          <h2>PAPERCHAINS</h2>
-          <div style="font-size:8.5pt;">Printable Word Network</div>
-        </div>
-        <div class="a4-meta" id="a4MetaInfo"></div>
-      </div>
-
-      <div class="a4-rules" id="a4RulesBlock">
-        <strong>HOW TO PLAY ON PAPER:</strong>
-        1. Start at any left-hand word bubble and write it down.
-        2. Roll a 6-sided die to pick an arrow: <strong>[1–3]</strong> = top branch, <strong>[4–5]</strong> = middle branch, <strong>[6]</strong> = bottom branch.
-        3. Follow the arrows to the next word, or find that word's own bubble to keep going.
-      </div>
-
-      <div id="pdfContentArea"></div>
-    </div>
+    <!-- Individual A4 Pages Rendered Here -->
+    <div class="a4-pages-stack" id="a4PagesStack"></div>
   </div>
 </div>
 
@@ -1185,6 +1292,122 @@
   let learnStepIdx = 0;
   let matrixViewMode = 'chain';
   let recommendedRowsCache = 40;
+
+  // Interactive Demo Chain State for Learn Part 2
+  const DEMO_CHAIN_GRAPH = {
+    'start': [
+      { word: 'The', prob: '60% (1–3)', next: 'the' },
+      { word: 'A', prob: '25% (4–5)', next: 'a' },
+      { word: 'In', prob: '15% (6)', next: 'in' }
+    ],
+    'the': [
+      { word: 'old', prob: '50% (1–3)', next: 'old' },
+      { word: 'wise', prob: '30% (4–5)', next: 'wise' },
+      { word: 'cold', prob: '20% (6)', next: 'cold' }
+    ],
+    'a': [
+      { word: 'young', prob: '60% (1–3)', next: 'young' },
+      { word: 'high', prob: '25% (4–5)', next: 'high' },
+      { word: 'quiet', prob: '15% (6)', next: 'quiet' }
+    ],
+    'in': [
+      { word: 'the', prob: '70% (1–4)', next: 'the' },
+      { word: 'his', prob: '30% (5–6)', next: 'his' },
+      { word: 'ancient', prob: '—', next: 'ancient' }
+    ],
+    'old': [
+      { word: 'king', prob: '75% (1–4)', next: 'king' },
+      { word: 'books', prob: '25% (5–6)', next: 'books' },
+      { word: 'throne', prob: '—', next: 'throne' }
+    ],
+    'wise': [
+      { word: 'king', prob: '80% (1–5)', next: 'king' },
+      { word: 'knight', prob: '20% (6)', next: 'knight' },
+      { word: 'ruler', prob: '—', next: 'king' }
+    ],
+    'cold': [
+      { word: 'river', prob: '70% (1–4)', next: 'river' },
+      { word: 'mountains', prob: '30% (5–6)', next: 'mountains' },
+      { word: 'wind', prob: '—', next: 'river' }
+    ],
+    'young': [
+      { word: 'knight', prob: '85% (1–5)', next: 'knight' },
+      { word: 'king', prob: '15% (6)', next: 'king' },
+      { word: 'messenger', prob: '—', next: 'knight' }
+    ],
+    'high': [
+      { word: 'stone', prob: '75% (1–4)', next: 'stone' },
+      { word: 'mountains', prob: '25% (5–6)', next: 'mountains' },
+      { word: 'throne', prob: '—', next: 'throne' }
+    ],
+    'quiet': [
+      { word: 'village', prob: '80% (1–5)', next: 'village' },
+      { word: 'library', prob: '20% (6)', next: 'library' },
+      { word: 'valley', prob: '—', next: 'valley' }
+    ],
+    'his': [
+      { word: 'kingdom', prob: '75% (1–4)', next: 'kingdom' },
+      { word: 'throne', prob: '25% (5–6)', next: 'throne' },
+      { word: 'crown', prob: '—', next: 'crown' }
+    ],
+    'ancient': [
+      { word: 'books', prob: '80% (1–5)', next: 'books' },
+      { word: 'secrets', prob: '20% (6)', next: 'secrets' },
+      { word: 'stars', prob: '—', next: 'stars' }
+    ],
+    'king': [
+      { word: 'sat', prob: '50% (1–3)', next: 'sat' },
+      { word: 'knew', prob: '30% (4–5)', next: 'knew' },
+      { word: 'ruled', prob: '20% (6)', next: 'ruled' }
+    ],
+    'knight': [
+      { word: 'rode', prob: '75% (1–4)', next: 'rode' },
+      { word: 'carried', prob: '25% (5–6)', next: 'carried' },
+      { word: 'watched', prob: '—', next: 'sat' }
+    ],
+    'river': [
+      { word: 'flowed', prob: '80% (1–5)', next: 'flowed' },
+      { word: 'shone', prob: '20% (6)', next: 'flowed' },
+      { word: 'wound', prob: '—', next: 'flowed' }
+    ],
+    'sat': [
+      { word: 'on', prob: '70% (1–4)', next: 'on' },
+      { word: 'quietly.', prob: '30% (5–6)', next: 'start' },
+      { word: 'there.', prob: '—', next: 'start' }
+    ],
+    'knew': [
+      { word: 'every', prob: '75% (1–4)', next: 'every' },
+      { word: 'the', prob: '25% (5–6)', next: 'the' },
+      { word: 'all.', prob: '—', next: 'start' }
+    ],
+    'ruled': [
+      { word: 'with', prob: '80% (1–5)', next: 'with' },
+      { word: 'the', prob: '20% (6)', next: 'the' },
+      { word: 'wisely.', prob: '—', next: 'start' }
+    ],
+    'rode': [
+      { word: 'quickly', prob: '65% (1–4)', next: 'quickly' },
+      { word: 'down', prob: '35% (5–6)', next: 'down' },
+      { word: 'away.', prob: '—', next: 'start' }
+    ],
+    'on': [
+      { word: 'a', prob: '60% (1–3)', next: 'a' },
+      { word: 'the', prob: '40% (4–6)', next: 'the' },
+      { word: 'his', prob: '—', next: 'his' }
+    ],
+    'every': [
+      { word: 'path.', prob: '65% (1–4)', next: 'start' },
+      { word: 'secret.', prob: '35% (5–6)', next: 'start' },
+      { word: 'road.', prob: '—', next: 'start' }
+    ],
+    'with': [
+      { word: 'patience.', prob: '60% (1–3)', next: 'start' },
+      { word: 'strength.', prob: '40% (4–6)', next: 'start' },
+      { word: 'honor.', prob: '—', next: 'start' }
+    ]
+  };
+  let demoWordsList = [];
+  let demoCurrentNode = 'start';
 
   const model = {
     name: 'Untitled Chain',
@@ -1247,6 +1470,7 @@
     renderLearnStep();
   }
 
+  /* Reordered Learn Flow: Part 1 = History, Part 2 = Cumulative Interactive Demo + Reset, Part 3 = Chain Graph */
   function renderLearnStep() {
     document.getElementById('learnStepLabel').innerText = `Part ${learnStepIdx + 1} of 3`;
     const body = document.getElementById('learnBody');
@@ -1255,49 +1479,77 @@
     if (learnStepIdx === 0) {
       nextBtn.innerText = 'Next →';
       body.innerHTML = `
-        <h2>It works just like phone keyboard suggestions</h2>
+        <h2>1. History: How Markov Chains Began (1906)</h2>
         <p>
-          When you type a word on your phone, three suggested words appear above the keyboard. Your phone is not thinking about grammar—it simply counts which words followed your current word most often in past sentences.
+          In <strong>1906</strong>, Russian mathematician <strong>Andrey Markov</strong> analyzed 20,000 characters of Alexander Pushkin's novel <em>Eugene Onegin</em> by hand. He counted how often vowels followed consonants to prove that predictable structure emerges even without knowing the entire past.
         </p>
-        <div class="interactive-example">
-          <div class="example-sentence" id="demoPhoneText">Hydrogen _</div>
-          <div class="word-choices">
-            <button class="choice-btn" onclick="pickDemoWord('is cold')">is<span>Roll 1–3</span></button>
-            <button class="choice-btn" onclick="pickDemoWord('can make')">can<span>Roll 4–5</span></button>
-            <button class="choice-btn" onclick="pickDemoWord('the gas')">the<span>Roll 6</span></button>
-          </div>
-        </div>
         <p>
-          PaperChains takes any text you give it, counts these word connections, and draws them as a branching map you can follow with a 6-sided die.
+          This discovery is called the <strong>Markov Property</strong>: to predict the next word in a sentence, you only need to look at the <strong>last N words</strong> (your context window), not the whole book.
         </p>
       `;
     } else if (learnStepIdx === 1) {
       nextBtn.innerText = 'Next →';
       body.innerHTML = `
-        <h2>How Markov Chains began</h2>
+        <h2>2. How It Works: Keyboard Autocorrect</h2>
         <p>
-          In 1906, mathematician Andrey Markov went through 20,000 letters of a novel by hand to count how often vowels followed consonants. He showed that you do not need to remember an entire book to generate realistic sequences—you only need the last 1 or 2 words.
+          Just like phone keyboard suggestions, each word you pick updates your current state and unlocks the next 3 most probable words. Tap words below to build a sentence—and press <strong>Reset</strong> anytime to clear the order.
         </p>
-        <p>
-          That short memory is called your <strong>Context Window</strong>. Once you pick a new word, you drop the oldest word and step forward along the arrows.
-        </p>
+        <div class="interactive-example">
+          <div class="example-top-row">
+            <span id="demoStepCounter">Words picked: ${demoWordsList.length}</span>
+            <button class="reset-demo-btn" onclick="resetDemoChain()">Reset</button>
+          </div>
+          <div class="example-sentence" id="demoPhoneText">${demoWordsList.length ? escapeHtml(demoWordsList.join(' ')) + ' _' : 'Tap a starting word below...'}</div>
+          <div class="word-choices" id="demoChoicesBar"></div>
+        </div>
       `;
+      renderDemoChoices();
     } else if (learnStepIdx === 2) {
       nextBtn.innerText = 'Start Building →';
       body.innerHTML = `
-        <h2>Following the connected bubbles on paper</h2>
+        <h2>3. Connected Chain Bubbles on Paper</h2>
         <p>
-          Instead of a giant table where you have to hunt for rows, PaperChains draws each word as a bubble with arrows pointing directly to the next likely words, and arrows from those words to what comes after them.
+          In <strong>Chain Graph</strong> view, every context bubble branches out by die roll (<code>1–3</code>, <code>4–5</code>, <code>6</code>) and shows a direct pointer (<code>&rarr; #ID</code>) to the next bubble in the chain.
         </p>
         <p>
-          Roll a die to pick a branch, write the word down, and follow the arrow to the next bubble.
+          Roll a 6-sided die, write down the chosen word, and jump straight to the target <strong>#ID</strong> bubble to keep writing offline.
         </p>
       `;
     }
   }
 
-  function pickDemoWord(phrase) {
-    document.getElementById('demoPhoneText').innerText = `Hydrogen ${phrase}...`;
+  function renderDemoChoices() {
+    const bar = document.getElementById('demoChoicesBar');
+    if (!bar) return;
+    const options = DEMO_CHAIN_GRAPH[demoCurrentNode] || DEMO_CHAIN_GRAPH['start'];
+    bar.innerHTML = '';
+    options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.innerHTML = `${escapeHtml(opt.word)}<span>${opt.prob}</span>`;
+      btn.onclick = () => pickDemoStep(opt.word, opt.next);
+      bar.appendChild(btn);
+    });
+  }
+
+  function pickDemoStep(word, nextKey) {
+    demoWordsList.push(word);
+    demoCurrentNode = DEMO_CHAIN_GRAPH[nextKey] ? nextKey : 'start';
+    const textEl = document.getElementById('demoPhoneText');
+    const countEl = document.getElementById('demoStepCounter');
+    if (textEl) textEl.innerText = `${demoWordsList.join(' ')} _`;
+    if (countEl) countEl.innerText = `Words picked: ${demoWordsList.length}`;
+    renderDemoChoices();
+  }
+
+  function resetDemoChain() {
+    demoWordsList = [];
+    demoCurrentNode = 'start';
+    const textEl = document.getElementById('demoPhoneText');
+    const countEl = document.getElementById('demoStepCounter');
+    if (textEl) textEl.innerText = 'Tap a starting word below...';
+    if (countEl) countEl.innerText = 'Words picked: 0';
+    renderDemoChoices();
   }
 
   function switchTab(tabId) {
@@ -1368,10 +1620,11 @@
     recalculateIdealMetrics();
   }
 
+  /* Restored Classic King & Kingdom Demo Story */
   function addDemoSource() {
-    const demo = `Hydrogen is the lightest gas in the universe. Hydrogen can make water when it burns with oxygen. Hydrogen is cold when liquid and powers rockets. Carbon is the key element of life. Carbon can make diamond and graphite. Carbon can be found in all living things and forms strong bonds.`;
+    const demo = `The old king sat on a high stone throne and looked across the green valley. A young knight rode quickly down the dusty road carrying an urgent message for the crown. The cold river flowed beside the quiet village while dark clouds gathered over the mountains. In the library, ancient books held secrets of forgotten stars and distant lands. The wise king knew every path in his kingdom and ruled with patience and strength.`;
     corpusSources.push({
-      name: 'Elements Demo',
+      name: 'Kingdom Story Demo',
       content: demo,
       wordCount: tokenize(demo).length
     });
@@ -1459,7 +1712,7 @@
     return clean.match(/[a-z0-9'áäčďéíĺľňóôŕšťúýž.!?]+/g) || [];
   }
 
-  /* Big Easy-to-Read Metrics for Ideal Node Count */
+  /* Ideal Node Count Calculator + Visual Feedback Animation */
   function recalculateIdealMetrics() {
     const pendingPaste = document.getElementById('pasteBox').value.trim();
     const allTexts = corpusSources.map(s => s.content);
@@ -1514,7 +1767,21 @@
   }
 
   function applyIdealCount() {
-    document.getElementById('vocabLimit').value = recommendedRowsCache;
+    const targetInput = document.getElementById('vocabLimit');
+    const btn = document.getElementById('applyIdealBtn');
+    targetInput.value = recommendedRowsCache;
+
+    // Trigger tactile animation on button and target input field
+    btn.classList.add('applied');
+    btn.innerText = 'Applied ✓';
+    targetInput.classList.remove('flash-updated');
+    void targetInput.offsetWidth; // Force reflow to restart CSS animation
+    targetInput.classList.add('flash-updated');
+
+    setTimeout(() => {
+      btn.classList.remove('applied');
+      btn.innerText = 'Use This';
+    }, 1100);
   }
 
   /* Train Model */
@@ -1825,15 +2092,26 @@
     matrixViewMode = mode;
     document.getElementById('optChain').classList.toggle('active', mode === 'chain');
     document.getElementById('optTable').classList.toggle('active', mode === 'table');
-    document.getElementById('chainContainer').style.display = mode === 'chain' ? 'flex' : 'none';
+    document.getElementById('chainContainer').style.display = mode === 'chain' ? 'grid' : 'none';
     document.getElementById('tableContainer').style.display = mode === 'table' ? 'block' : 'none';
     renderAllViews();
   }
 
-  /* Build SVG Directed Bubble Graph (Root Bubble -> 3 Middle Bubbles -> Sub-branches, matching user's drawing) */
-  function createTreeSVG(item, isPrint) {
-    const strokeCol = isPrint ? '#000000' : '#d4d4d8';
-    const dimCol = isPrint ? '#444444' : '#8e8e9e';
+  function jumpToChainNode(targetId) {
+    const el = document.getElementById(`graph-node-${targetId}`);
+    if (el) {
+      document.querySelectorAll('.graph-tree-card.highlight-node').forEach(n => n.classList.remove('highlight-node'));
+      el.classList.add('highlight-node');
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      alert(`Node #${targetId} is outside the selected From ID – To ID range.`);
+    }
+  }
+
+  /* Compact (~40% size) Directed Bubble Graph with -> #ID continuation links */
+  function createCompactTreeSVG(item, isPrint) {
+    const strokeCol = isPrint ? '#000000' : '#b8b8c2';
+    const dimCol = isPrint ? '#333333' : '#8e8e9e';
     const fillCol = isPrint ? '#ffffff' : '#121215';
     const textCol = isPrint ? '#000000' : '#f4f4f6';
 
@@ -1843,69 +2121,71 @@
       .map(e => e[0]);
 
     const midWords = [
-      { word: nextSorted[0] || '.', roll: '1-3', y: 40 },
-      { word: nextSorted[1] || nextSorted[0] || '.', roll: '4-5', y: 120 },
-      { word: nextSorted[2] || nextSorted[1] || nextSorted[0] || '.', roll: '6', y: 200 }
+      { word: nextSorted[0] || '.', roll: '1-3', y: 22 },
+      { word: nextSorted[1] || nextSorted[0] || '.', roll: '4-5', y: 65 },
+      { word: nextSorted[2] || nextSorted[1] || nextSorted[0] || '.', roll: '6', y: 108 }
     ];
 
-    // Look ahead one extra step for each middle branch so the user sees 2 hops of arrows just like their sketch
     const order1 = model.orders.get(1) || new Map();
+    const primaryMap = getPrimaryTransitions();
+    const markerId = `arr-${isPrint ? 'p' : 'd'}-${item.id}`;
 
-    let svg = `<svg class="graph-svg" viewBox="0 0 740 240" xmlns="http://www.w3.org/2000/svg">
+    // Compact 440 x 130 viewBox (~40% of previous 740 x 240 footprint)
+    let svg = `<svg class="graph-svg" viewBox="0 0 440 130" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <marker id="arrow-${isPrint ? 'p' : 'd'}-${item.id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <marker id="${markerId}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
           <path d="M 0 1 L 10 5 L 0 9 z" fill="${strokeCol}" />
         </marker>
       </defs>`;
 
-    const rootX = 16, rootY = 96, rootW = 185, rootH = 48;
+    const rootX = 4, rootY = 48, rootW = 112, rootH = 34;
 
-    midWords.forEach((m, idx) => {
-      const midX = 270, midY = m.y - 20, midW = 150, midH = 40;
+    midWords.forEach(m => {
+      const midX = 152, midY = m.y - 12, midW = 92, midH = 24;
       const startX = rootX + rootW;
       const startY = rootY + rootH / 2;
-      const endX = midX - 4;
+      const endX = midX - 3;
       const endY = m.y;
 
-      // Arrow from root to middle bubble
-      svg += `<line x1="${startX}" y1="${startY}" x2="${endX}" y2="${endY}" stroke="${strokeCol}" stroke-width="1.5" marker-end="url(#arrow-${isPrint ? 'p' : 'd'}-${item.id})" />`;
-      // Roll label on arrow
+      svg += `<line x1="${startX}" y1="${startY}" x2="${endX}" y2="${endY}" stroke="${strokeCol}" stroke-width="1.2" marker-end="url(#${markerId})" />`;
       const lblX = (startX + endX) / 2;
-      const lblY = (startY + endY) / 2 - 5;
-      svg += `<text x="${lblX}" y="${lblY}" fill="${dimCol}" font-size="11" font-family="sans-serif" text-anchor="middle">${m.roll}</text>`;
+      const lblY = (startY + endY) / 2 - 3;
+      svg += `<text x="${lblX}" y="${lblY}" fill="${dimCol}" font-size="8.5" font-family="sans-serif" text-anchor="middle">${m.roll}</text>`;
 
       // Middle word bubble
-      svg += `<rect x="${midX}" y="${midY}" width="${midW}" height="${midH}" rx="20" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.6" />`;
-      svg += `<text x="${midX + midW / 2}" y="${m.y + 5}" fill="${textCol}" font-size="13" font-weight="700" font-family="sans-serif" text-anchor="middle">${escapeHtml(m.word)}</text>`;
+      svg += `<rect x="${midX}" y="${midY}" width="${midW}" height="${midH}" rx="12" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.2" />`;
+      svg += `<text x="${midX + midW / 2}" y="${m.y + 3.5}" fill="${textCol}" font-size="9.5" font-weight="700" font-family="sans-serif" text-anchor="middle">${escapeHtml(m.word)}</text>`;
 
-      // Second-level follow-up words (2nd hop)
-      const nextCtxKey = [...item.ctxWords.slice(1), m.word].join('\u001F');
-      const primaryMap = getPrimaryTransitions();
+      // Compute exact next state & target #ID so chains connect directly to the next node
+      const nextCtxWords = [...item.ctxWords.slice(1), m.word];
+      const nextCtxKey = nextCtxWords.join('\u001F');
+      const targetId = model.stateToId.get(nextCtxKey);
+
       let secondMap = primaryMap.get(nextCtxKey) || order1.get(m.word);
-
-      let subWords = ['...'];
+      let nextHopWord = '...';
       if (secondMap && secondMap.size > 0) {
-        subWords = Array.from(secondMap.entries())
-          .sort((a, b) => b[1] - a[1])
-          .slice(0, 2)
-          .map(e => e[0]);
+        nextHopWord = Array.from(secondMap.entries()).sort((a, b) => b[1] - a[1])[0][0];
       }
 
-      subWords.forEach((sw, sIdx) => {
-        const subX = 500;
-        const offsetY = subWords.length === 1 ? m.y : (m.y - 16 + sIdx * 32);
-        const subY = offsetY - 14;
-        const subW = 140, subH = 28;
+      const subX = 274, subY = m.y - 11, subW = 160, subH = 22;
+      const targetTag = targetId ? `→ #${targetId}` : '';
+      const subLabel = `${nextHopWord} ${targetTag}`.trim();
 
-        svg += `<line x1="${midX + midW}" y1="${m.y}" x2="${subX - 4}" y2="${offsetY}" stroke="${strokeCol}" stroke-width="1.3" marker-end="url(#arrow-${isPrint ? 'p' : 'd'}-${item.id})" />`;
-        svg += `<rect x="${subX}" y="${subY}" width="${subW}" height="${subH}" rx="14" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.3" />`;
-        svg += `<text x="${subX + subW / 2}" y="${offsetY + 4}" fill="${textCol}" font-size="12" font-family="sans-serif" text-anchor="middle">${escapeHtml(sw)}</text>`;
-      });
+      svg += `<line x1="${midX + midW}" y1="${m.y}" x2="${subX - 3}" y2="${m.y}" stroke="${strokeCol}" stroke-width="1.1" marker-end="url(#${markerId})" />`;
+
+      if (!isPrint && targetId) {
+        svg += `<g style="cursor:pointer;" onclick="jumpToChainNode(${targetId})">`;
+      }
+      svg += `<rect x="${subX}" y="${subY}" width="${subW}" height="${subH}" rx="11" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.1" />`;
+      svg += `<text x="${subX + subW / 2}" y="${m.y + 3.5}" fill="${textCol}" font-size="9" font-weight="600" font-family="sans-serif" text-anchor="middle">${escapeHtml(subLabel)}</text>`;
+      if (!isPrint && targetId) {
+        svg += `</g>`;
+      }
     });
 
-    // Root word bubble drawn on top
-    svg += `<rect x="${rootX}" y="${rootY}" width="${rootW}" height="${rootH}" rx="24" fill="${fillCol}" stroke="${strokeCol}" stroke-width="2" />`;
-    svg += `<text x="${rootX + rootW / 2}" y="${rootY + 29}" fill="${textCol}" font-size="13" font-weight="700" font-family="sans-serif" text-anchor="middle">${escapeHtml(rootLabel)}</text>`;
+    // Root bubble on left
+    svg += `<rect x="${rootX}" y="${rootY}" width="${rootW}" height="${rootH}" rx="17" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.6" />`;
+    svg += `<text x="${rootX + rootW / 2}" y="${rootY + 20}" fill="${textCol}" font-size="9.5" font-weight="700" font-family="sans-serif" text-anchor="middle">${escapeHtml(rootLabel)}</text>`;
     svg += `</svg>`;
     return svg;
   }
@@ -1927,14 +2207,15 @@
       );
     }
 
-    // 1. Render Directed Bubble Graph
+    // 1. Render Compact Directed Bubble Graph
     const chainBox = document.getElementById('chainContainer');
     chainBox.innerHTML = '';
 
     slice.forEach(item => {
       const card = document.createElement('div');
       card.className = 'graph-tree-card';
-      card.innerHTML = createTreeSVG(item, false);
+      card.id = `graph-node-${item.id}`;
+      card.innerHTML = createCompactTreeSVG(item, false);
       chainBox.appendChild(card);
     });
 
@@ -1966,58 +2247,145 @@
       tbody.appendChild(tr);
     });
 
-    // 3. Render A4 Print Sheet
-    renderPdfSheet(slice, headHtml);
+    // 3. Calculate & Paginate into True Separate A4 Pages
+    renderPaginatedA4Sheets(slice, headHtml);
   }
 
-  function renderPdfSheet(slice, tableHeadHtml) {
+  /* Calculates exact A4 page capacity and splits items across distinct white A4 sheets */
+  function renderPaginatedA4Sheets(slice, tableHeadHtml) {
     const hideHeader = document.getElementById('hideHeaderChk').checked;
     const hideRules = document.getElementById('hideRulesChk').checked;
     const fromId = Math.max(1, parseInt(document.getElementById('rangeFrom').value, 10) || 1);
     const toId = Math.min(model.rankedStates.length, Math.max(fromId, parseInt(document.getElementById('rangeTo').value, 10) || model.vocabLimit));
 
-    document.getElementById('a4HeaderBlock').style.display = hideHeader ? 'none' : 'flex';
-    document.getElementById('a4RulesBlock').style.display = hideRules ? 'none' : 'block';
+    const stack = document.getElementById('a4PagesStack');
+    stack.innerHTML = '';
 
-    document.getElementById('a4MetaInfo').innerHTML = `
-      Context: N=${model.contextSize} | Range: #${fromId}–#${toId} of ${model.rankedStates.length}<br>
-      Words: ${model.totalWords}
-    `;
-
-    const area = document.getElementById('pdfContentArea');
-    area.innerHTML = '';
-
-    if (matrixViewMode === 'chain') {
-      slice.forEach(item => {
-        const wrap = document.createElement('div');
-        wrap.className = 'a4-graph-item';
-        wrap.innerHTML = createTreeSVG(item, true);
-        area.appendChild(wrap);
-      });
-    } else {
-      const tbl = document.createElement('table');
-      tbl.className = 'a4-table';
-      let rowsHtml = '';
-      const N = model.contextSize;
-
-      slice.forEach(item => {
-        const nextSorted = Array.from(item.nextMap.entries())
-          .sort((a, b) => b[1] - a[1])
-          .map(e => e[0]);
-        const o1 = formatTokenDisplay(nextSorted[0] || '.');
-        const o2 = formatTokenDisplay(nextSorted[1] || nextSorted[0] || '.');
-        const o3 = formatTokenDisplay(nextSorted[2] || nextSorted[1] || nextSorted[0] || '.');
-
-        let ctxCells = '';
-        for (let c = 0; c < N; c++) {
-          ctxCells += `<td><strong>${escapeHtml(formatTokenDisplay(item.ctxWords[c] || '-'))}</strong></td>`;
-        }
-        rowsHtml += `<tr><td>#${item.id}</td>${ctxCells}<td>${escapeHtml(o1)}</td><td>${escapeHtml(o2)}</td><td>${escapeHtml(o3)}</td></tr>`;
-      });
-
-      tbl.innerHTML = `<thead>${tableHeadHtml}</thead><tbody>${rowsHtml}</tbody>`;
-      area.appendChild(tbl);
+    if (slice.length === 0) {
+      document.getElementById('pdfPageCountLabel').innerText = '0 pages';
+      return;
     }
+
+    // Usable vertical height on A4 (297mm - 16mm padding - 10mm footer = ~271mm -> ~1020px at 96dpi)
+    const USABLE_PAGE_PX = 1010;
+    const headerHeightPx = (hideHeader ? 0 : 46) + (hideRules ? 0 : 54);
+
+    // Each compact graph card in a 2-column grid takes ~128px per row of 2 items (~64px per item)
+    // Each table row takes ~23px (+ 28px table header)
+    const pages = [];
+    let currentItems = [];
+    let usedHeight = headerHeightPx + (matrixViewMode === 'table' ? 30 : 0);
+
+    for (let i = 0; i < slice.length; i++) {
+      let itemCost = 0;
+      if (matrixViewMode === 'chain') {
+        // 2 items share one row height of ~126px
+        itemCost = (currentItems.length % 2 === 0) ? 126 : 0;
+      } else {
+        itemCost = 23;
+      }
+
+      if (currentItems.length > 0 && (usedHeight + itemCost > USABLE_PAGE_PX)) {
+        pages.push(currentItems);
+        currentItems = [];
+        usedHeight = (matrixViewMode === 'table' ? 30 : 0);
+        itemCost = matrixViewMode === 'chain' ? 126 : 23;
+      }
+
+      currentItems.push(slice[i]);
+      usedHeight += itemCost;
+    }
+
+    if (currentItems.length > 0) {
+      pages.push(currentItems);
+    }
+
+    document.getElementById('pdfPageCountLabel').innerText = `${pages.length} A4 page${pages.length > 1 ? 's' : ''}`;
+
+    pages.forEach((pageItems, pIdx) => {
+      const pageEl = document.createElement('div');
+      pageEl.className = 'a4-sheet-page';
+
+      const inner = document.createElement('div');
+      inner.className = 'a4-page-inner';
+
+      // Header & rules appear on Page 1 (unless hidden by checkboxes)
+      if (pIdx === 0) {
+        if (!hideHeader) {
+          const hdr = document.createElement('div');
+          hdr.className = 'a4-header';
+          hdr.innerHTML = `
+            <div>
+              <h2>PAPERCHAINS</h2>
+              <div style="font-size:8pt;">Printable Word Network</div>
+            </div>
+            <div class="a4-meta">
+              Context: N=${model.contextSize} | Range: #${fromId}–#${toId} of ${model.rankedStates.length}<br>
+              Words: ${model.totalWords}
+            </div>
+          `;
+          inner.appendChild(hdr);
+        }
+
+        if (!hideRules) {
+          const rules = document.createElement('div');
+          rules.className = 'a4-rules';
+          rules.innerHTML = `
+            <strong>HOW TO PLAY ON PAPER:</strong>
+            1. Pick any left bubble and write its words down.
+            2. Roll a 6-sided die: <strong>[1–3]</strong> = top arrow, <strong>[4–5]</strong> = middle arrow, <strong>[6]</strong> = bottom arrow.
+            3. Follow the arrow and jump directly to the target node (<strong>&rarr; #ID</strong>) shown on the right.
+          `;
+          inner.appendChild(rules);
+        }
+      }
+
+      if (matrixViewMode === 'chain') {
+        const grid = document.createElement('div');
+        grid.className = 'a4-graph-grid';
+        pageItems.forEach(item => {
+          const box = document.createElement('div');
+          box.className = 'a4-graph-item';
+          box.innerHTML = createCompactTreeSVG(item, true);
+          grid.appendChild(box);
+        });
+        inner.appendChild(grid);
+      } else {
+        const tbl = document.createElement('table');
+        tbl.className = 'a4-table';
+        let rowsHtml = '';
+        const N = model.contextSize;
+
+        pageItems.forEach(item => {
+          const nextSorted = Array.from(item.nextMap.entries())
+            .sort((a, b) => b[1] - a[1])
+            .map(e => e[0]);
+          const o1 = formatTokenDisplay(nextSorted[0] || '.');
+          const o2 = formatTokenDisplay(nextSorted[1] || nextSorted[0] || '.');
+          const o3 = formatTokenDisplay(nextSorted[2] || nextSorted[1] || nextSorted[0] || '.');
+
+          let ctxCells = '';
+          for (let c = 0; c < N; c++) {
+            ctxCells += `<td><strong>${escapeHtml(formatTokenDisplay(item.ctxWords[c] || '-'))}</strong></td>`;
+          }
+          rowsHtml += `<tr><td>#${item.id}</td>${ctxCells}<td>${escapeHtml(o1)}</td><td>${escapeHtml(o2)}</td><td>${escapeHtml(o3)}</td></tr>`;
+        });
+
+        tbl.innerHTML = `<thead>${tableHeadHtml}</thead><tbody>${rowsHtml}</tbody>`;
+        inner.appendChild(tbl);
+      }
+
+      const footer = document.createElement('div');
+      footer.className = 'a4-page-footer';
+      footer.innerHTML = `
+        <span>PaperChains · Nodes #${pageItems[0].id}–#${pageItems[pageItems.length - 1].id}</span>
+        <span>Page ${pIdx + 1} of ${pages.length}</span>
+      `;
+
+      pageEl.appendChild(inner);
+      pageEl.appendChild(footer);
+      stack.appendChild(pageEl);
+    });
   }
 
   function openPdfPreview(autoPrint = false) {
@@ -2028,7 +2396,7 @@
     renderAllViews();
     document.getElementById('pdfModal').classList.add('open');
     if (autoPrint) {
-      setTimeout(() => window.print(), 200);
+      setTimeout(() => window.print(), 250);
     }
   }
 
@@ -2036,8 +2404,8 @@
     document.getElementById('pdfModal').classList.remove('open');
   }
 
-  /* Save, Load, and JSON Export/Import */
-  const STORAGE_KEY = 'paperchains_saved_models_v5';
+  /* Save, Load, and JSON Export/Import (Rendered on both Page 1 and Page 2) */
+  const STORAGE_KEY = 'paperchains_saved_models_v6';
 
   function serializeModel(customName) {
     const ordersObj = {};
@@ -2117,7 +2485,6 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
     nameInput.value = '';
     renderSavedModels();
-    alert('Model saved!');
   }
 
   function deleteSavedModel(id) {
@@ -2138,30 +2505,36 @@
   }
 
   function renderSavedModels() {
-    const container = document.getElementById('savedModelsList');
-    if (!container) return;
+    const containers = [
+      document.getElementById('savedModelsListTrain'),
+      document.getElementById('savedModelsListSim')
+    ];
     const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    if (existing.length === 0) {
-      container.innerHTML = '<div style="font-size:0.82rem;color:var(--text-dim);">No saved models yet.</div>';
-      return;
-    }
 
-    container.innerHTML = '';
-    existing.forEach(m => {
-      const textsDesc = (m.sourcesMeta && m.sourcesMeta.length > 0) ? m.sourcesMeta.join(', ') : 'Unknown texts';
-      const row = document.createElement('div');
-      row.className = 'saved-row';
-      row.innerHTML = `
-        <div class="saved-info">
-          <strong>${escapeHtml(m.name)}</strong>
-          <span>Context N=${m.contextSize} · ${m.totalWords} words · ${escapeHtml(textsDesc)}</span>
-        </div>
-        <div class="saved-btns">
-          <button class="mini-btn" onclick="activateSavedModel('${m.id}')">Load</button>
-          <button class="mini-btn danger" onclick="deleteSavedModel('${m.id}')">Delete</button>
-        </div>
-      `;
-      container.appendChild(row);
+    containers.forEach(container => {
+      if (!container) return;
+      if (existing.length === 0) {
+        container.innerHTML = '<div style="font-size:0.82rem;color:var(--text-dim);">No saved models yet.</div>';
+        return;
+      }
+
+      container.innerHTML = '';
+      existing.forEach(m => {
+        const textsDesc = (m.sourcesMeta && m.sourcesMeta.length > 0) ? m.sourcesMeta.join(', ') : 'Unknown texts';
+        const row = document.createElement('div');
+        row.className = 'saved-row';
+        row.innerHTML = `
+          <div class="saved-info">
+            <strong>${escapeHtml(m.name)}</strong>
+            <span>Context N=${m.contextSize} · ${m.totalWords} words · ${escapeHtml(textsDesc)}</span>
+          </div>
+          <div class="saved-btns">
+            <button class="mini-btn" onclick="activateSavedModel('${m.id}')">Load</button>
+            <button class="mini-btn danger" onclick="deleteSavedModel('${m.id}')">Delete</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
     });
   }
 
