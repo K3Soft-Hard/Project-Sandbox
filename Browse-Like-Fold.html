@@ -7,17 +7,20 @@
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
   <style>
     :root {
-      --bg: #0f131a;
-      --surface: #151b24;
-      --surface-2: #1c2430;
-      --surface-3: #253040;
-      --border: #2a3444;
-      --border-strong: #3b485e;
-      --text: #e6ebf2;
-      --text-dim: #9aa7b8;
-      --inv-bg: #dbe4f0;
-      --inv-text: #0f131a;
-      --guide: #d94c4c;
+      --bg-top: #1d222b;
+      --bg-mid: #101319;
+      --bg-bot: #07080a;
+      --surface: rgba(24, 29, 38, 0.88);
+      --surface-solid: #151921;
+      --surface-2: #1f2633;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f0f4f8;
+      --text-dim: #8f9bb0;
+      --neon: #00bfff;
+      --neon-deep: #0077ff;
+      --neon-soft: rgba(0, 191, 255, 0.14);
+      --guide: #ff4757;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
@@ -32,7 +35,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: var(--bg);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 45%, var(--bg-bot) 100%);
       color: var(--text);
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
@@ -45,7 +48,7 @@
       position: fixed;
       inset: 0;
       overflow: hidden;
-      background: var(--bg);
+      background: var(--bg-bot);
       z-index: 1;
     }
 
@@ -69,7 +72,7 @@
       overflow-y: auto;
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
-      background: var(--bg);
+      background: linear-gradient(180deg, #161a22 0%, #090b0f 100%);
       color: var(--text);
       z-index: 2;
       display: none;
@@ -84,7 +87,7 @@
       min-height: 100%;
       transform: translateX(0px);
       transition: transform 0.2s ease-out;
-      padding: 56px 6vw 100px 6vw;
+      padding: 62px 6vw 110px 6vw;
       font-size: 1.02rem;
       line-height: 1.65;
       column-count: 2;
@@ -95,7 +98,7 @@
     #wikiStage.single-col {
       width: 100vw;
       column-count: 1;
-      padding: 56px 18px 100px 18px;
+      padding: 62px 18px 110px 18px;
     }
 
     #wikiStage h1 {
@@ -103,27 +106,27 @@
       margin: 0 0 14px 0;
       font-size: clamp(1.5rem, 5vw, 2.4rem);
       line-height: 1.2;
-      color: #f3f6fa;
+      color: #ffffff;
       border-bottom: 1px solid var(--border);
       padding-bottom: 10px;
     }
 
     #wikiStage h2, #wikiStage h3, #wikiStage h4 {
-      color: #f3f6fa;
+      color: #ffffff;
       margin-top: 1.3em;
       margin-bottom: 0.4em;
       break-after: avoid;
     }
 
     #wikiStage a {
-      color: #9ec0f0;
-      text-decoration: underline;
-      text-underline-offset: 2px;
+      color: var(--neon);
+      text-decoration: none;
     }
 
     #wikiStage img {
       max-width: 100%;
       height: auto;
+      border-radius: 6px;
     }
 
     #wikiStage table, #wikiStage .infobox, #wikiStage .navbox {
@@ -134,7 +137,7 @@
       border-collapse: collapse;
     }
 
-    /* Alignment seam line */
+    /* Seam Alignment Guide */
     #guide {
       position: fixed;
       top: 0;
@@ -148,181 +151,467 @@
     }
 
     /* ======================================================================
-       FULL BROWSER HOMEPAGE & SETUP SCREEN
+       SAMSUNG-INTERNET-STYLE HOMEPAGE
        ====================================================================== */
     #homeScreen {
       position: fixed;
       inset: 0;
-      z-index: 1500;
-      background: var(--bg);
+      z-index: 1000;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bot) 100%);
       overflow-y: auto;
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
       display: flex;
       flex-direction: column;
+      align-items: center;
+      padding: 0 18px 110px 18px;
     }
 
     #homeScreen.hidden {
       display: none;
     }
 
-    .topbar {
+    .home-top {
+      width: 100%;
+      max-width: 520px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
-      position: sticky;
-      top: 0;
-      z-index: 10;
+      padding: 18px 2px 0 2px;
     }
 
-    .brand {
-      min-width: 0;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 0.96rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .brand-status {
-      font-size: 0.7rem;
+    .status-pill {
+      font-size: 0.72rem;
       font-family: var(--font-mono);
       color: var(--text-dim);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-top: 2px;
+      letter-spacing: 0.03em;
     }
 
-    .topbar-actions {
+    .status-pill.live {
+      color: var(--neon);
+    }
+
+    .home-center {
+      width: 100%;
+      max-width: 500px;
+      margin-top: clamp(48px, 14vh, 130px);
       display: flex;
-      gap: 6px;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .home-brand {
+      font-size: clamp(1.9rem, 7vw, 2.6rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin: 0 0 28px 0;
+      color: #ffffff;
+    }
+
+    .home-brand span {
+      color: var(--neon);
+    }
+
+    /* Pill Search / URL Bar */
+    .search-pill {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(20, 24, 32, 0.92);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 6px 6px 6px 18px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-pill:focus-within {
+      border-color: var(--neon);
+      box-shadow: 0 0 0 3px var(--neon-soft);
+    }
+
+    .search-pill input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      padding: 8px 0;
+    }
+
+    .search-pill input::placeholder {
+      color: var(--text-dim);
+    }
+
+    .pill-go {
+      flex-shrink: 0;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      background: linear-gradient(135deg, var(--neon) 0%, var(--neon-deep) 100%);
+      color: #031018;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-go:active {
+      opacity: 0.88;
+    }
+
+    /* YouTube Video Row directly under URL bar */
+    .yt-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      background: rgba(16, 20, 27, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 5px 5px 16px;
+    }
+
+    .yt-bar:focus-within {
+      border-color: rgba(0, 191, 255, 0.55);
+    }
+
+    .yt-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--neon);
+      letter-spacing: 0.04em;
       flex-shrink: 0;
     }
 
-    .home-wrap {
-      width: 100%;
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 18px 16px 40px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+    .yt-bar input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-family: var(--font-mono);
+      outline: none;
+      padding: 6px 0;
     }
 
-    .block {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 14px;
+    .yt-bar input::placeholder {
+      color: var(--text-dim);
+      font-family: var(--font-sans);
+    }
+
+    .yt-play {
+      flex-shrink: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 7px 14px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .yt-play:active {
+      border-color: var(--neon);
+      color: var(--neon);
+    }
+
+    /* Shortcut Links Grid (Samsung Internet style) */
+    .shortcuts {
+      width: 100%;
+      margin-top: 30px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px 10px;
+    }
+
+    .shortcut {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+      padding: 4px;
       min-width: 0;
     }
 
-    .block-head {
+    .shortcut-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #212836 0%, #141821 100%);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--neon);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .shortcut:active .shortcut-icon {
+      transform: scale(0.94);
+      border-color: var(--neon);
+    }
+
+    .shortcut-label {
+      font-size: 0.74rem;
+      color: var(--text-dim);
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ======================================================================
+       TWO SIMPLE CIRCLE BUTTONS (Bottom-Left: WebRTC, Bottom-Right: Options)
+       ====================================================================== */
+    .fab {
+      position: fixed;
+      bottom: 20px;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: rgba(20, 25, 34, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 1600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      transition: border-color 0.15s ease, transform 0.12s ease;
+      touch-action: manipulation;
+    }
+
+    .fab:active {
+      transform: scale(0.93);
+    }
+
+    .fab.active {
+      border-color: var(--neon);
+      color: var(--neon);
+    }
+
+    #fabRtc {
+      left: 18px;
+    }
+
+    #fabOptions {
+      right: 18px;
+    }
+
+    /* Minimal Home button when browsing */
+    #homeFab {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(20, 25, 34, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      z-index: 1400;
+      display: none;
+    }
+
+    #homeFab.visible {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* Optional Scroll Pads */
+    #miniScroll {
+      position: fixed;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 1300;
+    }
+
+    #miniScroll.visible {
+      display: flex;
+    }
+
+    .scroll-pill {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: rgba(20, 25, 34, 0.9);
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .scroll-pill:active {
+      border-color: var(--neon);
+      color: var(--neon);
+    }
+
+    /* ======================================================================
+       MODAL SHEETS (Options & WebRTC)
+       ====================================================================== */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1800;
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .sheet-backdrop.visible {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 420px;
+      max-height: calc(100dvh - 36px);
+      overflow-y: auto;
+      background: linear-gradient(180deg, #1b212c 0%, #101319 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+
+    .sheet-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      font-size: 0.72rem;
+      margin-bottom: 14px;
+    }
+
+    .sheet-head h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text-dim);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .group {
+      margin-bottom: 14px;
+    }
+
+    .group-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
       font-family: var(--font-mono);
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--text-dim);
+      margin-bottom: 8px;
     }
 
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      min-width: 0;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      min-width: 0;
     }
 
     .input-row {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       gap: 8px;
-      width: 100%;
-      min-width: 0;
     }
 
-    input[type="text"] {
+    .sheet input[type="text"] {
       width: 100%;
       min-width: 0;
-      padding: 9px 11px;
-      border-radius: 4px;
+      padding: 10px 12px;
+      border-radius: 12px;
       border: 1px solid var(--border-strong);
-      background: var(--bg);
+      background: rgba(10, 12, 16, 0.9);
       color: var(--text);
       font-size: 0.86rem;
-      font-family: var(--font-sans);
+      font-family: var(--font-mono);
       outline: none;
     }
 
-    input[type="text"]:focus {
-      border-color: var(--inv-bg);
-    }
-
-    input[type="text"].mono {
-      font-family: var(--font-mono);
+    .sheet input[type="text"]:focus {
+      border-color: var(--neon);
     }
 
     input[type="range"] {
       width: 100%;
-      accent-color: var(--inv-bg);
+      accent-color: var(--neon);
       cursor: pointer;
     }
 
     .btn {
-      padding: 9px 12px;
-      border-radius: 4px;
+      padding: 10px 12px;
+      border-radius: 12px;
       border: 1px solid var(--border-strong);
       background: var(--surface-2);
       color: var(--text);
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 600;
       font-family: inherit;
       cursor: pointer;
-      touch-action: manipulation;
-      min-width: 0;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .btn:active {
-      background: var(--surface-3);
+      background: #283142;
     }
 
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 0.74rem;
-    }
-
-    .btn.active,
     .btn.primary {
-      background: var(--inv-bg);
-      border-color: var(--inv-bg);
-      color: var(--inv-text);
+      background: linear-gradient(135deg, var(--neon) 0%, var(--neon-deep) 100%);
+      border-color: transparent;
+      color: #031018;
+    }
+
+    .btn.active {
+      background: var(--neon-soft);
+      border-color: var(--neon);
+      color: var(--neon);
     }
 
     .btn.danger {
-      background: #2b181b;
-      border-color: #6b2e35;
-      color: #f0b4b9;
+      background: #2a1418;
+      border-color: #6e2b35;
+      color: #ffb3bd;
     }
 
     .btn:disabled {
@@ -335,86 +624,11 @@
       font-size: 0.74rem;
       line-height: 1.4;
       color: var(--text-dim);
-      word-break: break-word;
     }
 
-    .rtc-fields {
-      display: none;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-
-    .rtc-fields.visible {
-      display: block;
-    }
-
-    /* ======================================================================
-       MINIMAL FLOATING TOOLBAR (visible when browsing)
-       ====================================================================== */
-    #floatBar {
-      position: fixed;
-      top: 10px;
-      right: 10px;
-      z-index: 1200;
-      display: none;
-      align-items: center;
-      gap: 4px;
-      padding: 4px;
-      background: rgba(21, 27, 36, 0.94);
-      border: 1px solid var(--border-strong);
-      border-radius: 6px;
-    }
-
-    #floatBar.visible {
-      display: flex;
-    }
-
-    #floatBar .btn {
-      padding: 6px 9px;
-      font-size: 0.72rem;
-    }
-
-    /* Floating Mini Scroll Pads */
-    #miniScroll {
-      position: fixed;
-      right: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      display: none;
-      flex-direction: column;
-      gap: 4px;
-      padding: 4px;
-      border-radius: 6px;
-      background: rgba(21, 27, 36, 0.94);
-      border: 1px solid var(--border-strong);
-      z-index: 1100;
-    }
-
-    #miniScroll.visible {
-      display: flex;
-    }
-
-    .scroll-pill {
-      width: 38px;
-      height: 38px;
-      border-radius: 4px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .scroll-pill:active {
-      background: var(--inv-bg);
-      color: var(--inv-text);
-    }
-
-    @media (max-width: 420px) {
-      .grid-3 {
-        grid-template-columns: 1fr 1fr;
+    @media (max-width: 380px) {
+      .shortcuts {
+        grid-template-columns: repeat(3, 1fr);
       }
     }
   </style>
@@ -423,7 +637,7 @@
 
   <div id="guide"></div>
 
-  <!-- Active Browsing Viewport -->
+  <!-- Viewport -->
   <div id="viewport">
     <iframe
       id="browser"
@@ -441,175 +655,225 @@
     </div>
   </div>
 
-  <!-- Minimal Floating Bar (shown while browsing) -->
-  <div id="floatBar">
-    <button class="btn" type="button" onclick="showHome()">Home</button>
-    <button class="btn" type="button" id="fsBtnBar" onclick="toggleFullscreen()">FS</button>
-    <button class="btn" type="button" id="padsBtnBar" onclick="toggleMiniScroll()">Pads</button>
-  </div>
+  <!-- Minimal Home Pill (shown while browsing) -->
+  <button id="homeFab" type="button" onclick="showHome()">Home</button>
 
-  <!-- Optional Floating Scroll Pads -->
+  <!-- Optional Scroll Pads -->
   <div id="miniScroll">
     <button class="scroll-pill" type="button" onclick="doScroll(-400)" aria-label="Scroll Up">&#8593;</button>
     <button class="scroll-pill" type="button" onclick="doScroll(400)" aria-label="Scroll Down">&#8595;</button>
   </div>
 
   <!-- ======================================================================
-       FULL BROWSER HOMEPAGE & SETUP SCREEN
+       SAMSUNG-INTERNET-STYLE HOMEPAGE
        ====================================================================== -->
   <div id="homeScreen">
-    <header class="topbar">
-      <div class="brand">
-        <h1>Browse Like Fold</h1>
-        <div id="statusIndicator" class="brand-status">LOCAL MODE | READY</div>
+    <div class="home-top">
+      <div id="statusIndicator" class="status-pill">LOCAL</div>
+      <button id="resumeBtn" class="btn" type="button" style="display:none; padding:6px 14px; border-radius:999px; font-size:0.74rem;" onclick="hideHome()">Resume</button>
+    </div>
+
+    <div class="home-center">
+      <h1 class="home-brand">Browse <span>Fold</span></h1>
+
+      <!-- Search / URL Bar -->
+      <div class="search-pill">
+        <input
+          type="text"
+          id="urlInput"
+          placeholder="Search or enter website URL"
+          autocomplete="off"
+          onkeyup="if(event.key==='Enter') launchUrl(this.value, true)"
+        />
+        <button class="pill-go" type="button" onclick="launchUrl(document.getElementById('urlInput').value, true)">Go</button>
       </div>
-      <div class="topbar-actions">
-        <button class="btn btn-sm" type="button" id="fsBtnHome" onclick="toggleFullscreen()">Fullscreen</button>
-        <button class="btn btn-sm primary" type="button" id="resumeBtn" onclick="hideHome()" style="display: none;">Resume</button>
+
+      <!-- YouTube Video Embed Row under URL -->
+      <div class="yt-bar">
+        <span class="yt-tag">YT</span>
+        <input
+          type="text"
+          id="ytInput"
+          placeholder="Paste YouTube link or video ID"
+          autocomplete="off"
+          onkeyup="if(event.key==='Enter') openYouTube(this.value, true)"
+        />
+        <button class="yt-play" type="button" onclick="openYouTube(document.getElementById('ytInput').value, true)">Play</button>
       </div>
-    </header>
 
-    <main class="home-wrap">
+      <!-- Shortcut Links -->
+      <div class="shortcuts">
+        <button class="shortcut" type="button" onclick="launchWiki('Main_Page', 'en', true)">
+          <div class="shortcut-icon">W</div>
+          <span class="shortcut-label">Wikipedia</span>
+        </button>
+        <button class="shortcut" type="button" onclick="launchWiki('James Webb Space Telescope', 'en', true)">
+          <div class="shortcut-icon">JW</div>
+          <span class="shortcut-label">JWST (EN)</span>
+        </button>
+        <button class="shortcut" type="button" onclick="launchWiki('Bratislava', 'sk', true)">
+          <div class="shortcut-icon">BA</div>
+          <span class="shortcut-label">Bratislava</span>
+        </button>
+        <button class="shortcut" type="button" onclick="launchUrl('https://www.openstreetmap.org/export/embed.html?bbox=-180%2C-60%2C180%2C75&layer=mapnik', true)">
+          <div class="shortcut-icon">M</div>
+          <span class="shortcut-label">Maps</span>
+        </button>
+        <button class="shortcut" type="button" onclick="launchUrl('https://archive.org/', true)">
+          <div class="shortcut-icon">A</div>
+          <span class="shortcut-label">Archive</span>
+        </button>
+        <button class="shortcut" type="button" onclick="launchUrl('https://www.example.com/', true)">
+          <div class="shortcut-icon">Ex</div>
+          <span class="shortcut-label">Example</span>
+        </button>
+        <button class="shortcut" type="button" onclick="openSheet('rtcSheet')">
+          <div class="shortcut-icon">RTC</div>
+          <span class="shortcut-label">Connect</span>
+        </button>
+        <button class="shortcut" type="button" onclick="toggleFullscreen()">
+          <div class="shortcut-icon">FS</div>
+          <span class="shortcut-label">Fullscreen</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
-      <!-- 1. Address / Search Bar -->
-      <section class="block">
-        <div class="block-head">
-          <span>Open Website or YouTube</span>
-          <span>200vw canvas</span>
-        </div>
-        <div class="input-row">
-          <input type="text" id="urlInput" placeholder="https://example.com or YouTube link / ID" onkeyup="if(event.key==='Enter') launchUrl(this.value, true)" />
-          <button class="btn primary" type="button" onclick="launchUrl(document.getElementById('urlInput').value, true)">Open</button>
-        </div>
-        <div class="grid-3" style="margin-top: 8px;">
-          <button class="btn btn-sm" type="button" onclick="launchWiki('Main_Page', 'en', true)">Wikipedia</button>
-          <button class="btn btn-sm" type="button" onclick="launchUrl('https://www.openstreetmap.org/export/embed.html?bbox=-180%2C-60%2C180%2C75&layer=mapnik', true)">OpenStreetMap</button>
-          <button class="btn btn-sm" type="button" onclick="launchUrl('https://archive.org/', true)">Archive.org</button>
-        </div>
-      </section>
+  <!-- Two Simple Circle Buttons -->
+  <button id="fabRtc" class="fab" type="button" aria-label="WebRTC Connection" onclick="openSheet('rtcSheet')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+      <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+      <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+      <circle cx="12" cy="20" r="1"></circle>
+    </svg>
+  </button>
 
-      <!-- 2. Synced Wikipedia Reader -->
-      <section class="block">
-        <div class="block-head">
-          <span>Synced Wikipedia Reader</span>
-          <span>Scroll-synced</span>
-        </div>
-        <div class="input-row">
-          <input id="wikiInput" type="text" placeholder="Article title (e.g. Solar eclipse)" onkeyup="if(event.key==='Enter') launchWiki(this.value, 'en', true)" />
-          <button class="btn primary" type="button" onclick="launchWiki(document.getElementById('wikiInput').value, 'en', true)">Read</button>
-        </div>
-        <div class="grid-2" style="margin-top: 8px;">
-          <button class="btn btn-sm" type="button" onclick="launchWiki('James Webb Space Telescope', 'en', true)">JWST (EN)</button>
-          <button class="btn btn-sm" type="button" onclick="launchWiki('Bratislava', 'sk', true)">Bratislava (SK)</button>
-        </div>
-      </section>
+  <button id="fabOptions" class="fab" type="button" aria-label="Options" onclick="openSheet('optionsSheet')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="4" y1="7" x2="20" y2="7"></line>
+      <line x1="4" y1="12" x2="20" y2="12"></line>
+      <line x1="4" y1="17" x2="20" y2="17"></line>
+      <circle cx="9" cy="7" r="2" fill="currentColor"></circle>
+      <circle cx="15" cy="12" r="2" fill="currentColor"></circle>
+      <circle cx="10" cy="17" r="2" fill="currentColor"></circle>
+    </svg>
+  </button>
 
-      <!-- 3. YouTube Embed Opener -->
-      <section class="block">
-        <div class="block-head">
-          <span>YouTube Embed</span>
-          <span>Bypasses frame block</span>
-        </div>
-        <div class="input-row">
-          <input type="text" id="ytInput" class="mono" placeholder="Video ID (e.g. jfKfPfyJRdk) or URL" onkeyup="if(event.key==='Enter') openYouTube(this.value, true)" />
-          <button class="btn primary" type="button" onclick="openYouTube(document.getElementById('ytInput').value, true)">Play</button>
-        </div>
-      </section>
+  <!-- ======================================================================
+       WEBRTC SHEET
+       ====================================================================== -->
+  <div id="rtcSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheets()">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2>WebRTC Connect</h2>
+        <button class="close-btn" type="button" onclick="closeSheets()">&times;</button>
+      </div>
 
-      <!-- 4. Setup: Mode & Screen Pairing -->
-      <section class="block">
-        <div class="block-head">
-          <span>Setup</span>
+      <div class="group">
+        <div class="group-label">
+          <span>Room ID</span>
           <span id="rtcBadge">OFFLINE</span>
         </div>
+        <div class="input-row">
+          <input id="roomInput" type="text" value="fold-room-1" autocomplete="off" autocapitalize="none" spellcheck="false" />
+          <button id="btnRtcDisconnect" class="btn danger" type="button" onclick="disconnectRtc()" style="display:none;">Stop</button>
+        </div>
+      </div>
 
+      <div class="group">
         <div class="grid-2">
-          <button id="modeNormalBtn" class="btn active" type="button" onclick="setMode('normal')">Normal (Local)</button>
-          <button id="modeRtcBtn" class="btn" type="button" onclick="setMode('webrtc')">WebRTC Server</button>
+          <button id="btnRtcHost" class="btn primary" type="button" onclick="connectRtc('left')">Host (Left)</button>
+          <button id="btnRtcGuest" class="btn" type="button" onclick="connectRtc('right')">Display (Right)</button>
         </div>
+      </div>
 
-        <div id="rtcFields" class="rtc-fields">
-          <div class="input-row" style="margin-bottom: 8px;">
-            <input id="roomInput" class="mono" type="text" value="fold-room-1" placeholder="room-id" autocomplete="off" autocapitalize="none" spellcheck="false" />
-            <button id="btnRtcDisconnect" class="btn danger" type="button" onclick="disconnectRtc()" style="display: none;">Stop</button>
-          </div>
-          <div class="grid-2">
-            <button id="btnRtcHost" class="btn primary" type="button" onclick="connectRtc('left')">Start Server (Left)</button>
-            <button id="btnRtcGuest" class="btn" type="button" onclick="connectRtc('right')">Join Display (Right)</button>
-          </div>
-          <div class="grid-2" style="margin-top: 8px;">
-            <button id="btnCopyLeft" class="btn btn-sm" type="button" onclick="copyShareLink('left')">Copy Server Link</button>
-            <button id="btnCopyRight" class="btn btn-sm" type="button" onclick="copyShareLink('right')">Copy Display Link</button>
-          </div>
-          <p class="note" id="rtcStatusText">Left phone controls both devices. Right phone acts as a passive display.</p>
+      <div class="group">
+        <div class="grid-2">
+          <button id="btnCopyLeft" class="btn" type="button" onclick="copyShareLink('left')">Copy Server Link</button>
+          <button id="btnCopyRight" class="btn" type="button" onclick="copyShareLink('right')">Copy Display Link</button>
         </div>
-      </section>
+        <p class="note" id="rtcStatusText">The Host (Left) phone controls both screens. The Display (Right) mirrors automatically.</p>
+      </div>
+    </div>
+  </div>
 
-      <!-- 5. Display Alignment -->
-      <section class="block">
-        <div class="block-head">
-          <span>Display &amp; Bezel Alignment</span>
-          <span id="bezelVal" style="font-family: var(--font-mono); color: var(--text);">0px</span>
-        </div>
+  <!-- ======================================================================
+       OPTIONS SHEET
+       ====================================================================== -->
+  <div id="optionsSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheets()">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2>Options</h2>
+        <button class="close-btn" type="button" onclick="closeSheets()">&times;</button>
+      </div>
 
-        <div class="grid-2" style="margin-bottom: 8px;">
+      <div class="group">
+        <div class="group-label"><span>Screen Side</span></div>
+        <div class="grid-2">
           <button id="btnLeft" class="btn active" type="button" onclick="setSide('left', true)">Left Screen</button>
           <button id="btnRight" class="btn" type="button" onclick="setSide('right', true)">Right Screen</button>
         </div>
+      </div>
 
-        <div class="grid-2" style="margin-bottom: 10px;">
-          <button id="btnViewSplit" class="btn btn-sm active" type="button" onclick="setViewMode('split')">Split (Dual)</button>
-          <button id="btnViewFull" class="btn btn-sm" type="button" onclick="setViewMode('full')">Full Page (100vw)</button>
+      <div class="group">
+        <div class="group-label"><span>Server View</span></div>
+        <div class="grid-2">
+          <button id="btnViewSplit" class="btn active" type="button" onclick="setViewMode('split')">Split (200vw)</button>
+          <button id="btnViewFull" class="btn" type="button" onclick="setViewMode('full')">Full Page (100vw)</button>
         </div>
+      </div>
 
+      <div class="group">
+        <div class="group-label">
+          <span>Bezel Gap Offset</span>
+          <span id="bezelVal" style="color: var(--neon);">0px</span>
+        </div>
         <input id="bezelSlider" type="range" min="0" max="200" value="0" oninput="updateBezel(this.value, true)" />
+      </div>
 
-        <div class="grid-3" style="margin-top: 10px;">
-          <button id="guideBtn" class="btn btn-sm" type="button" onclick="toggleGuide(true)">Seam Guide</button>
-          <button id="miniPadBtn" class="btn btn-sm" type="button" onclick="toggleMiniScroll()">Scroll Pads</button>
-          <button id="fsBtnSetup" class="btn btn-sm" type="button" onclick="toggleFullscreen()">Fullscreen</button>
+      <div class="group">
+        <div class="grid-2">
+          <button id="fsBtn" class="btn" type="button" onclick="toggleFullscreen()">Fullscreen</button>
+          <button id="guideBtn" class="btn" type="button" onclick="toggleGuide(true)">Seam Guide</button>
         </div>
-      </section>
+      </div>
 
-    </main>
+      <div class="group" style="margin-bottom: 0;">
+        <button id="miniPadBtn" class="btn" type="button" style="width: 100%;" onclick="toggleMiniScroll()">Show Scroll Pads</button>
+      </div>
+    </div>
   </div>
 
   <script>
     (function () {
       'use strict';
 
-      const PEER_PREFIX = 'blf-v3-';
+      const PEER_PREFIX = 'blf-v4-';
       const GUEST_RETRY_MS = 2000;
       const SCROLL_THROTTLE_MS = 24;
 
       const homeScreen = document.getElementById('homeScreen');
+      const homeFab = document.getElementById('homeFab');
       const resumeBtn = document.getElementById('resumeBtn');
-      const floatBar = document.getElementById('floatBar');
       const frame = document.getElementById('browser');
       const wikiReader = document.getElementById('wikiReader');
       const wikiStage = document.getElementById('wikiStage');
       const wikiTitleEl = document.getElementById('wikiTitle');
       const wikiContentEl = document.getElementById('wikiContent');
 
+      const fabRtc = document.getElementById('fabRtc');
       const miniScroll = document.getElementById('miniScroll');
       const miniPadBtn = document.getElementById('miniPadBtn');
-      const padsBtnBar = document.getElementById('padsBtnBar');
       const guide = document.getElementById('guide');
       const guideBtn = document.getElementById('guideBtn');
+      const fsBtn = document.getElementById('fsBtn');
       const bezelText = document.getElementById('bezelVal');
       const bezelSlider = document.getElementById('bezelSlider');
       const urlInput = document.getElementById('urlInput');
       const ytInput = document.getElementById('ytInput');
-      const wikiInput = document.getElementById('wikiInput');
       const statusIndicator = document.getElementById('statusIndicator');
 
-      const fsBtnHome = document.getElementById('fsBtnHome');
-      const fsBtnBar = document.getElementById('fsBtnBar');
-      const fsBtnSetup = document.getElementById('fsBtnSetup');
-
-      const modeNormalBtn = document.getElementById('modeNormalBtn');
-      const modeRtcBtn = document.getElementById('modeRtcBtn');
-      const rtcFields = document.getElementById('rtcFields');
       const roomInput = document.getElementById('roomInput');
       const rtcBadge = document.getElementById('rtcBadge');
       const rtcStatusText = document.getElementById('rtcStatusText');
@@ -617,12 +881,11 @@
       const btnRtcGuest = document.getElementById('btnRtcGuest');
       const btnRtcDisconnect = document.getElementById('btnRtcDisconnect');
 
-      let mode = 'normal';          // 'normal' | 'webrtc'
-      let activeView = 'none';      // 'none' | 'iframe' | 'wiki'
-      let viewMode = 'split';       // 'split' | 'full'
-      let currentSide = 'left';     // 'left' (Server) | 'right' (Display)
+      let activeView = 'none';   // 'none' | 'iframe' | 'wiki'
+      let viewMode = 'split';    // 'split' | 'full'
+      let currentSide = 'left';  // 'left' | 'right'
       let currentUrl = '';
-      let currentWiki = null;       // { title, lang }
+      let currentWiki = null;
       let bezelShift = 0;
       let scrollY = 0;
       let guideVisible = false;
@@ -637,58 +900,33 @@
       let lastScrollSentAt = 0;
 
       // ======================================================================
-      // FULLSCREEN API
+      // SHEETS & NAVIGATION
       // ======================================================================
-      function isFullscreen() {
-        return !!(document.fullscreenElement || document.webkitFullscreenElement);
-      }
-
-      function updateFullscreenLabels() {
-        const fs = isFullscreen();
-        fsBtnHome.textContent = fs ? 'Exit FS' : 'Fullscreen';
-        fsBtnSetup.textContent = fs ? 'Exit FS' : 'Fullscreen';
-        fsBtnBar.textContent = fs ? 'Exit FS' : 'FS';
-        fsBtnHome.classList.toggle('active', fs);
-        fsBtnSetup.classList.toggle('active', fs);
-        fsBtnBar.classList.toggle('active', fs);
-      }
-
-      window.toggleFullscreen = function () {
-        const el = document.documentElement;
-        if (!isFullscreen()) {
-          const req = el.requestFullscreen || el.webkitRequestFullscreen;
-          if (req) {
-            Promise.resolve(req.call(el)).catch(() => {
-              setStatus('FULLSCREEN BLOCKED BY BROWSER');
-            });
-          } else {
-            setStatus('FULLSCREEN NOT SUPPORTED');
-          }
-        } else {
-          const exit = document.exitFullscreen || document.webkitExitFullscreen;
-          if (exit) Promise.resolve(exit.call(document)).catch(() => {});
-        }
+      window.openSheet = function (id) {
+        closeSheets();
+        const el = document.getElementById(id);
+        if (el) el.classList.add('visible');
       };
 
-      document.addEventListener('fullscreenchange', updateFullscreenLabels);
-      document.addEventListener('webkitfullscreenchange', updateFullscreenLabels);
+      window.closeSheets = function () {
+        document.querySelectorAll('.sheet-backdrop').forEach((s) => s.classList.remove('visible'));
+      };
 
-      // ======================================================================
-      // HOMEPAGE / NAVIGATION
-      // ======================================================================
       window.showHome = function () {
         homeScreen.classList.remove('hidden');
-        floatBar.classList.remove('visible');
+        homeFab.classList.remove('visible');
         resumeBtn.style.display = activeView !== 'none' ? 'inline-block' : 'none';
       };
 
       window.hideHome = function () {
         homeScreen.classList.add('hidden');
-        floatBar.classList.add('visible');
+        homeFab.classList.add('visible');
+        closeSheets();
       };
 
-      function setStatus(text) {
+      function setStatus(text, isLive) {
         statusIndicator.textContent = text;
+        statusIndicator.classList.toggle('live', !!isLive);
       }
 
       function setRtcStatus(text, badge) {
@@ -705,8 +943,8 @@
         }
       }
 
-      function isHostOrNormal() {
-        return mode === 'normal' || rtcRole !== 'right';
+      function isHostOrLocal() {
+        return rtcRole !== 'right';
       }
 
       function sendIfHost(payload) {
@@ -715,27 +953,40 @@
         }
       }
 
+      // ======================================================================
+      // FULLSCREEN
+      // ======================================================================
+      function isFullscreen() {
+        return !!(document.fullscreenElement || document.webkitFullscreenElement);
+      }
+
+      function syncFullscreenUI() {
+        const fs = isFullscreen();
+        fsBtn.textContent = fs ? 'Exit Fullscreen' : 'Fullscreen';
+        fsBtn.classList.toggle('active', fs);
+      }
+
+      window.toggleFullscreen = function () {
+        const el = document.documentElement;
+        if (!isFullscreen()) {
+          const req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (req) Promise.resolve(req.call(el)).catch(() => setStatus('FULLSCREEN BLOCKED'));
+        } else {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+        }
+      };
+
+      document.addEventListener('fullscreenchange', syncFullscreenUI);
+      document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
+
+      // ======================================================================
+      // VIEW & DISPLAY CONTROLS
+      // ======================================================================
       window.toggleMiniScroll = function () {
         const shown = miniScroll.classList.toggle('visible');
         miniPadBtn.classList.toggle('active', shown);
-        padsBtnBar.classList.toggle('active', shown);
-      };
-
-      window.setMode = function (nextMode) {
-        mode = nextMode;
-        const isRtc = nextMode === 'webrtc';
-        modeNormalBtn.classList.toggle('active', !isRtc);
-        modeRtcBtn.classList.toggle('active', isRtc);
-        rtcFields.classList.toggle('visible', isRtc);
-
-        if (!isRtc) {
-          disconnectRtc();
-          setStatus('LOCAL MODE | READY');
-        } else if (conn && conn.open) {
-          setStatus(`WEBRTC LIVE | ${room}`);
-        } else {
-          setStatus('WEBRTC MODE | READY');
-        }
+        miniPadBtn.textContent = shown ? 'Hide Scroll Pads' : 'Show Scroll Pads';
       };
 
       window.setViewMode = function (nextViewMode) {
@@ -743,6 +994,76 @@
         document.getElementById('btnViewSplit').classList.toggle('active', viewMode === 'split');
         document.getElementById('btnViewFull').classList.toggle('active', viewMode === 'full');
         updateTransform();
+      };
+
+      window.setSide = function (side, broadcast) {
+        currentSide = side === 'right' ? 'right' : 'left';
+        document.getElementById('btnLeft').classList.toggle('active', currentSide === 'left');
+        document.getElementById('btnRight').classList.toggle('active', currentSide === 'right');
+
+        if (currentSide === 'left') {
+          guide.style.left = 'auto';
+          guide.style.right = '0';
+        } else {
+          guide.style.left = '0';
+          guide.style.right = 'auto';
+        }
+        updateTransform();
+
+        if (broadcast && isHostOrLocal()) {
+          sendIfHost({ type: 'side', side: currentSide === 'left' ? 'right' : 'left' });
+        }
+      };
+
+      window.updateBezel = function (val, broadcast) {
+        bezelShift = parseInt(val, 10) || 0;
+        bezelSlider.value = String(bezelShift);
+        bezelText.textContent = bezelShift + 'px';
+        updateTransform();
+
+        if (broadcast && isHostOrLocal()) {
+          sendIfHost({ type: 'bezel', value: bezelShift });
+        }
+      };
+
+      function updateTransform() {
+        const showFull = (viewMode === 'full' && currentSide === 'left');
+        if (showFull) {
+          frame.style.width = '100vw';
+          frame.style.transform = 'translateX(0px)';
+          wikiStage.classList.add('single-col');
+          wikiStage.style.width = '100vw';
+          wikiStage.style.transform = 'translateX(0px)';
+          return;
+        }
+
+        wikiStage.classList.remove('single-col');
+        frame.style.width = `calc(200vw + ${bezelShift}px)`;
+        wikiStage.style.width = `calc(200vw + ${bezelShift}px)`;
+
+        const offset = currentSide === 'left' ? '0px' : `calc(-100vw - ${bezelShift}px)`;
+        frame.style.transform = `translateX(${offset})`;
+        wikiStage.style.transform = `translateX(${offset})`;
+      }
+
+      window.toggleGuide = function (broadcast) {
+        guideVisible = !guideVisible;
+        guide.style.display = guideVisible ? 'block' : 'none';
+        guideBtn.classList.toggle('active', guideVisible);
+
+        if (broadcast && isHostOrLocal()) {
+          sendIfHost({ type: 'guide', visible: guideVisible });
+        }
+      };
+
+      window.doScroll = function (offset) {
+        if (activeView === 'wiki') {
+          wikiReader.scrollTop = Math.max(0, wikiReader.scrollTop + offset);
+          return;
+        }
+        scrollY = Math.max(0, scrollY + offset);
+        try { frame.contentWindow.scrollTo(0, scrollY); } catch (_) {}
+        if (isHostOrLocal()) sendIfHost({ type: 'scroll', scrollY: scrollY });
       };
 
       // ======================================================================
@@ -758,14 +1079,13 @@
         const wikiLang = lang || 'en';
         activeView = 'wiki';
         currentWiki = { title: cleanTitle, lang: wikiLang };
-        wikiInput.value = cleanTitle.replace(/_/g, ' ');
         wikiReader.classList.add('visible');
         frame.style.visibility = 'hidden';
         wikiTitleEl.textContent = `Loading ${cleanTitle.replace(/_/g, ' ')}...`;
         wikiContentEl.innerHTML = '';
         updateTransform();
 
-        if (broadcast && isHostOrNormal()) {
+        if (broadcast && isHostOrLocal()) {
           sendIfHost({ type: 'wiki', title: cleanTitle, lang: wikiLang });
         }
 
@@ -775,8 +1095,7 @@
           const data = await res.json();
           if (data.error || !data.parse) {
             wikiTitleEl.textContent = 'Article not found';
-            wikiContentEl.textContent = `Could not find "${cleanTitle}" on ${wikiLang}.wikipedia.org.`;
-            setStatus('WIKI NOT FOUND');
+            wikiContentEl.textContent = `Could not find "${cleanTitle}".`;
             return;
           }
 
@@ -789,7 +1108,7 @@
               const targetTitle = decodeURIComponent(href.slice(6).split('#')[0]);
               a.addEventListener('click', (e) => {
                 e.preventDefault();
-                if (isHostOrNormal()) window.loadWiki(targetTitle, wikiLang, true);
+                if (isHostOrLocal()) window.loadWiki(targetTitle, wikiLang, true);
               });
             } else if (!href.startsWith('#')) {
               a.setAttribute('target', '_blank');
@@ -803,11 +1122,8 @@
           });
 
           wikiReader.scrollTop = 0;
-          setStatus(`WIKI | ${cleanTitle.slice(0, 20)}`);
         } catch (_) {
           wikiTitleEl.textContent = 'Failed to load Wikipedia';
-          wikiContentEl.textContent = 'Check your internet connection.';
-          setStatus('WIKI ERROR');
         }
       };
 
@@ -843,8 +1159,9 @@
       };
 
       window.launchUrl = function (rawUrl, broadcast) {
-        if (!String(rawUrl || '').trim()) return;
-        window.loadUrl(rawUrl, broadcast);
+        const trimmed = String(rawUrl || '').trim();
+        if (!trimmed) return;
+        window.loadUrl(trimmed, broadcast);
         window.hideHome();
       };
 
@@ -859,11 +1176,19 @@
         }
 
         const ytId = extractYouTubeId(trimmed);
-        const url = ytId
-          ? `https://www.youtube-nocookie.com/embed/${ytId}?rel=0&modestbranding=1&playsinline=1`
-          : (!trimmed.startsWith('http://') && !trimmed.startsWith('https://') ? 'https://' + trimmed : trimmed);
-
-        if (ytId) ytInput.value = ytId;
+        let url;
+        if (ytId) {
+          ytInput.value = ytId;
+          url = `https://www.youtube-nocookie.com/embed/${ytId}?rel=0&modestbranding=1&playsinline=1`;
+        } else if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+          url = trimmed;
+        } else if (trimmed.includes('.') && !trimmed.includes(' ')) {
+          url = 'https://' + trimmed;
+        } else {
+          // Treat plain text as a Wikipedia search / article lookup
+          window.loadWiki(trimmed, 'en', broadcast);
+          return;
+        }
 
         activeView = 'iframe';
         currentUrl = url;
@@ -873,90 +1198,8 @@
         urlInput.value = url;
         scrollY = 0;
 
-        try {
-          setStatus(`LOADED | ${new URL(url).hostname.replace('www.', '')}`);
-        } catch (_) {
-          setStatus('LOADED URL');
-        }
-
-        if (broadcast && isHostOrNormal()) {
+        if (broadcast && isHostOrLocal()) {
           sendIfHost({ type: 'url', url: url });
-        }
-      };
-
-      window.setSide = function (side, broadcast) {
-        currentSide = side === 'right' ? 'right' : 'left';
-        document.getElementById('btnLeft').classList.toggle('active', currentSide === 'left');
-        document.getElementById('btnRight').classList.toggle('active', currentSide === 'right');
-
-        if (currentSide === 'left') {
-          guide.style.left = 'auto';
-          guide.style.right = '0';
-        } else {
-          guide.style.left = '0';
-          guide.style.right = 'auto';
-        }
-        updateTransform();
-
-        if (broadcast && isHostOrNormal()) {
-          sendIfHost({ type: 'side', side: currentSide === 'left' ? 'right' : 'left' });
-        }
-      };
-
-      window.updateBezel = function (val, broadcast) {
-        bezelShift = parseInt(val, 10) || 0;
-        bezelSlider.value = String(bezelShift);
-        bezelText.textContent = bezelShift + 'px';
-        updateTransform();
-
-        if (broadcast && isHostOrNormal()) {
-          sendIfHost({ type: 'bezel', value: bezelShift });
-        }
-      };
-
-      function updateTransform() {
-        const showFullOnThisPhone = (viewMode === 'full' && currentSide === 'left');
-        if (showFullOnThisPhone) {
-          frame.style.width = '100vw';
-          frame.style.transform = 'translateX(0px)';
-          wikiStage.classList.add('single-col');
-          wikiStage.style.width = '100vw';
-          wikiStage.style.transform = 'translateX(0px)';
-          return;
-        }
-
-        wikiStage.classList.remove('single-col');
-        frame.style.width = `calc(200vw + ${bezelShift}px)`;
-        wikiStage.style.width = `calc(200vw + ${bezelShift}px)`;
-
-        const offset = currentSide === 'left' ? '0px' : `calc(-100vw - ${bezelShift}px)`;
-        frame.style.transform = `translateX(${offset})`;
-        wikiStage.style.transform = `translateX(${offset})`;
-      }
-
-      window.toggleGuide = function (broadcast) {
-        guideVisible = !guideVisible;
-        guide.style.display = guideVisible ? 'block' : 'none';
-        guideBtn.classList.toggle('active', guideVisible);
-
-        if (broadcast && isHostOrNormal()) {
-          sendIfHost({ type: 'guide', visible: guideVisible });
-        }
-      };
-
-      window.doScroll = function (offset) {
-        if (activeView === 'wiki') {
-          wikiReader.scrollTop = Math.max(0, wikiReader.scrollTop + offset);
-          return;
-        }
-        scrollY = Math.max(0, scrollY + offset);
-        try {
-          frame.contentWindow.scrollTo(0, scrollY);
-        } catch (_) {
-          setStatus('SCROLL BLOCKED BY IFRAME');
-        }
-        if (isHostOrNormal()) {
-          sendIfHost({ type: 'scroll', scrollY: scrollY });
         }
       };
 
@@ -979,25 +1222,22 @@
         }
       }
 
-      function setRtcConnectedUI(connected) {
+      function setRtcUI(connected) {
         btnRtcHost.disabled = connected;
         btnRtcGuest.disabled = connected;
         btnRtcDisconnect.style.display = connected ? 'inline-block' : 'none';
+        fabRtc.classList.toggle('active', connected);
       }
 
       window.disconnectRtc = function () {
         manualDisconnect = true;
         clearRetry();
-        if (conn) {
-          try { conn.close(); } catch (_) {}
-          conn = null;
-        }
-        if (peer) {
-          try { peer.destroy(); } catch (_) {}
-          peer = null;
-        }
-        setRtcConnectedUI(false);
+        if (conn) { try { conn.close(); } catch (_) {} conn = null; }
+        if (peer) { try { peer.destroy(); } catch (_) {} peer = null; }
+        rtcRole = null;
+        setRtcUI(false);
         setRtcStatus('Disconnected.', 'OFFLINE');
+        setStatus('LOCAL', false);
       };
 
       window.connectRtc = function (side) {
@@ -1020,24 +1260,22 @@
         btnRtcGuest.disabled = true;
 
         if (side === 'left') {
-          setRtcStatus(`Server ready in "${room}". Waiting for Display...`, 'WAITING');
+          setRtcStatus(`Server ready in "${room}". Waiting...`, 'WAITING');
+          setStatus(`WAITING: ${room}`, false);
           peer = new Peer(hostId);
-          peer.on('open', () => setStatus(`SERVER WAITING | ${room}`));
           peer.on('connection', (incoming) => {
-            if (conn && conn.open) {
-              incoming.close();
-              return;
-            }
+            if (conn && conn.open) { incoming.close(); return; }
             bindChannel(incoming);
           });
           peer.on('error', (err) => {
             setRtcStatus(err && err.type === 'unavailable-id'
-              ? `Room "${room}" already has a Server.`
+              ? `Room "${room}" already has a Host.`
               : `Error: ${err && err.message ? err.message : err}`, 'ERROR');
-            setRtcConnectedUI(false);
+            setRtcUI(false);
           });
         } else {
-          setRtcStatus(`Connecting to "${room}"...`, 'JOINING');
+          setRtcStatus(`Joining "${room}"...`, 'JOINING');
+          setStatus(`JOINING: ${room}`, false);
           peer = new Peer(guestId);
           peer.on('open', () => attemptGuestConnect(hostId));
           peer.on('error', (err) => {
@@ -1045,7 +1283,7 @@
               scheduleGuestRetry(hostId);
             } else {
               setRtcStatus(`Error: ${err && err.message ? err.message : err}`, 'ERROR');
-              setRtcConnectedUI(false);
+              setRtcUI(false);
             }
           });
         }
@@ -1060,7 +1298,7 @@
       function scheduleGuestRetry(hostId) {
         clearRetry();
         if (manualDisconnect || rtcRole !== 'right') return;
-        setRtcStatus(`Waiting for server in "${room}"...`, 'RETRYING');
+        setRtcStatus(`Waiting for Host in "${room}"...`, 'RETRYING');
         retryTimer = setTimeout(() => attemptGuestConnect(hostId), GUEST_RETRY_MS);
       }
 
@@ -1069,10 +1307,10 @@
 
         c.on('open', () => {
           clearRetry();
-          setRtcConnectedUI(true);
+          setRtcUI(true);
           if (rtcRole === 'left') {
             setRtcStatus(`Display connected in "${room}".`, 'LIVE');
-            setStatus(`SERVER LIVE | ${room}`);
+            setStatus(`LIVE: ${room}`, true);
             conn.send({
               type: 'snapshot',
               activeView: activeView,
@@ -1082,8 +1320,8 @@
               guide: guideVisible
             });
           } else {
-            setRtcStatus(`Synced with server in "${room}".`, 'LIVE');
-            setStatus(`DISPLAY LIVE | ${room}`);
+            setRtcStatus(`Synced with Host in "${room}".`, 'LIVE');
+            setStatus(`SYNCED: ${room}`, true);
             window.hideHome();
           }
         });
@@ -1131,13 +1369,13 @@
         });
 
         c.on('close', () => {
-          setRtcConnectedUI(false);
+          setRtcUI(false);
           if (manualDisconnect) return;
+          setStatus('DISCONNECTED', false);
           if (rtcRole === 'right' && retryHostId) {
             scheduleGuestRetry(retryHostId);
           } else {
             setRtcStatus('Display disconnected. Waiting...', 'WAITING');
-            setStatus('DISPLAY DISCONNECTED');
           }
         });
       }
@@ -1175,11 +1413,8 @@
       if (qUrl) window.launchUrl(qUrl, false);
       if (qSide === 'left' || qSide === 'right') window.setSide(qSide, false);
 
-      if (qMode === 'webrtc') {
-        window.setMode('webrtc');
-        if (qSide === 'left' || qSide === 'right') {
-          window.connectRtc(qSide);
-        }
+      if (qMode === 'webrtc' && (qSide === 'left' || qSide === 'right')) {
+        window.connectRtc(qSide);
       }
     })();
   </script>
