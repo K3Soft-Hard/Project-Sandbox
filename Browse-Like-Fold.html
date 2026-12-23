@@ -10,7 +10,7 @@
       --bg-top: #0077ff;
       --bg-mid: #0b1930;
       --bg-bot: #05070a;
-      --surface: rgba(12, 16, 24, 0.9);
+      --surface: rgba(12, 16, 24, 0.92);
       --surface-2: rgba(24, 32, 46, 0.94);
       --border: rgba(255, 255, 255, 0.14);
       --border-strong: rgba(255, 255, 255, 0.24);
@@ -19,6 +19,7 @@
       --btn-white: #f5f7fa;
       --btn-dark: #070b12;
       --guide: #ff4757;
+      --ok: #4ade80;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
@@ -40,7 +41,7 @@
     }
 
     /* ======================================================================
-       FULL VIEWPORT (No top bar, no outer frame)
+       FULL VIEWPORT (Supports 1x1 up to 4x4 grid)
        ====================================================================== */
     #viewport {
       position: fixed;
@@ -58,13 +59,13 @@
       top: 0;
       left: 0;
       width: 200vw;
-      height: 100%;
+      height: 100vh;
       border: none;
       margin: 0;
       padding: 0;
       background: #ffffff;
-      transform: translateX(0px);
-      transition: transform 0.2s ease-out;
+      transform: translate3d(0px, 0px, 0px);
+      transition: transform 0.16s ease-out;
       z-index: 1;
       display: none;
     }
@@ -74,7 +75,73 @@
     }
 
     /* ======================================================================
-       CLEAN FULL-WIDTH WIKIPEDIA READER (Sanitized, no broken CSS)
+       MEDIA WALL LAYER (Photo & Video across 1x1 .. 4x4 screens)
+       ====================================================================== */
+    #mediaLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      background: #000000;
+      overflow: hidden;
+      display: none;
+    }
+
+    #mediaLayer.visible {
+      display: block;
+    }
+
+    #mediaStage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 200vw;
+      height: 100vh;
+      transform: translate3d(0px, 0px, 0px);
+      transition: transform 0.16s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000000;
+    }
+
+    #mediaPhoto, #mediaVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+      background: #000000;
+    }
+
+    #mediaPhoto.contain, #mediaVideo.contain {
+      object-fit: contain;
+    }
+
+    #mediaPhoto.visible, #mediaVideo.visible {
+      display: block;
+    }
+
+    #transferBar {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1700;
+      background: rgba(10, 14, 22, 0.92);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: #ffffff;
+      display: none;
+    }
+
+    #transferBar.visible {
+      display: block;
+    }
+
+    /* ======================================================================
+       CLEAN FULL-WIDTH WIKIPEDIA READER
        ====================================================================== */
     #wikiReader {
       position: absolute;
@@ -88,15 +155,13 @@
       display: none;
     }
 
-    #wikiReader.visible {
-      display: block;
-    }
+    #wikiReader.visible { display: block; }
 
     #wikiStage {
       width: 100vw;
       min-height: 100%;
-      transform: translateX(0px);
-      transition: transform 0.2s ease-out;
+      transform: translate3d(0px, 0px, 0px);
+      transition: transform 0.16s ease-out;
       padding: 28px 20px 110px 20px;
       margin: 0 auto;
     }
@@ -125,130 +190,31 @@
       word-break: break-word;
     }
 
-    #wikiContent {
-      font-size: 1rem;
-      line-height: 1.7;
-      color: #e6edf3;
-      word-wrap: break-word;
-      overflow-wrap: break-word;
-    }
+    #wikiContent { font-size: 1rem; line-height: 1.7; color: #e6edf3; word-wrap: break-word; overflow-wrap: break-word; }
+    #wikiContent p { margin: 0 0 14px 0; }
+    #wikiContent h2 { font-size: 1.35rem; margin: 28px 0 10px 0; padding-bottom: 6px; border-bottom: 1px solid #21262d; color: #ffffff; }
+    #wikiContent h3, #wikiContent h4 { font-size: 1.12rem; margin: 20px 0 8px 0; color: #ffffff; }
+    #wikiContent a { color: #79b8ff; text-decoration: none; }
+    #wikiContent img { max-width: 100%; height: auto; border-radius: 6px; display: block; margin: 12px 0; background: #161b22; }
+    #wikiContent figure, #wikiContent .thumb { margin: 14px 0; padding: 8px; background: #161b22; border: 1px solid #30363d; border-radius: 8px; max-width: 100%; }
+    #wikiContent table { width: 100%; max-width: 100%; display: block; overflow-x: auto; border-collapse: collapse; margin: 14px 0; font-size: 0.88rem; background: #161b22; border: 1px solid #30363d; border-radius: 6px; }
+    #wikiContent th, #wikiContent td { padding: 8px 10px; border: 1px solid #21262d; text-align: left; vertical-align: top; }
+    #wikiContent th { background: #1f2633; color: #ffffff; }
+    #wikiContent .mw-editsection, #wikiContent .navbox, #wikiContent .navbox-styles, #wikiContent .vertical-navbox, #wikiContent .metadata, #wikiContent .ambox, #wikiContent .hatnote, #wikiContent .shortdescription, #wikiContent .sistersitebox, #wikiContent .portal, #wikiContent style, #wikiContent script { display: none !important; }
 
-    #wikiContent p {
-      margin: 0 0 14px 0;
-    }
-
-    #wikiContent h2 {
-      font-size: 1.35rem;
-      margin: 28px 0 10px 0;
-      padding-bottom: 6px;
-      border-bottom: 1px solid #21262d;
-      color: #ffffff;
-    }
-
-    #wikiContent h3, #wikiContent h4 {
-      font-size: 1.12rem;
-      margin: 20px 0 8px 0;
-      color: #ffffff;
-    }
-
-    #wikiContent a {
-      color: #79b8ff;
-      text-decoration: none;
-    }
-
-    #wikiContent a:hover {
-      text-decoration: underline;
-    }
-
-    #wikiContent ul, #wikiContent ol {
-      padding-left: 22px;
-      margin: 0 0 14px 0;
-    }
-
-    #wikiContent li {
-      margin-bottom: 6px;
-    }
-
-    #wikiContent img {
-      max-width: 100%;
-      height: auto;
-      border-radius: 6px;
-      display: block;
-      margin: 12px 0;
-      background: #161b22;
-    }
-
-    #wikiContent figure, #wikiContent .thumb {
-      margin: 14px 0;
-      padding: 8px;
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 8px;
-      max-width: 100%;
-    }
-
-    #wikiContent figcaption, #wikiContent .thumbcaption {
-      font-size: 0.85rem;
-      color: #9aa7b8;
-      margin-top: 6px;
-    }
-
-    #wikiContent table {
-      width: 100%;
-      max-width: 100%;
-      display: block;
-      overflow-x: auto;
-      border-collapse: collapse;
-      margin: 14px 0;
-      font-size: 0.88rem;
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 6px;
-    }
-
-    #wikiContent th, #wikiContent td {
-      padding: 8px 10px;
-      border: 1px solid #21262d;
-      text-align: left;
-      vertical-align: top;
-    }
-
-    #wikiContent th {
-      background: #1f2633;
-      color: #ffffff;
-    }
-
-    /* Hide Wikipedia clutter that breaks responsive rendering */
-    #wikiContent .mw-editsection,
-    #wikiContent .navbox,
-    #wikiContent .navbox-styles,
-    #wikiContent .vertical-navbox,
-    #wikiContent .metadata,
-    #wikiContent .ambox,
-    #wikiContent .hatnote,
-    #wikiContent .shortdescription,
-    #wikiContent .sistersitebox,
-    #wikiContent .portal,
-    #wikiContent style,
-    #wikiContent script {
-      display: none !important;
-    }
-
-    /* Seam Alignment Guide */
-    #guide {
+    /* Seam Alignment Guides */
+    #guideRight, #guideBottom {
       position: fixed;
-      top: 0;
-      bottom: 0;
-      right: 0;
-      width: 2px;
       background: var(--guide);
       display: none;
       z-index: 900;
       pointer-events: none;
     }
+    #guideRight { top: 0; bottom: 0; right: 0; width: 2px; }
+    #guideBottom { left: 0; right: 0; bottom: 0; height: 2px; }
 
     /* ======================================================================
-       HOMEPAGE (Neon Blue Top -> Dark Gradient, Clean White Text)
+       HOMEPAGE
        ====================================================================== */
     #homeScreen {
       position: fixed;
@@ -264,9 +230,7 @@
       padding: 0 18px 110px 18px;
     }
 
-    #homeScreen.hidden {
-      display: none;
-    }
+    #homeScreen.hidden { display: none; }
 
     .home-top {
       width: 100%;
@@ -288,7 +252,7 @@
     .home-center {
       width: 100%;
       max-width: 500px;
-      margin-top: clamp(44px, 13vh, 120px);
+      margin-top: clamp(40px, 12vh, 110px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -315,9 +279,7 @@
       -webkit-backdrop-filter: blur(12px);
     }
 
-    .search-pill:focus-within {
-      border-color: #ffffff;
-    }
+    .search-pill:focus-within { border-color: #ffffff; }
 
     .search-pill input {
       flex: 1;
@@ -330,9 +292,7 @@
       padding: 8px 0;
     }
 
-    .search-pill input::placeholder {
-      color: var(--text-dim);
-    }
+    .search-pill input::placeholder { color: var(--text-dim); }
 
     .pill-go {
       flex-shrink: 0;
@@ -358,14 +318,7 @@
       padding: 5px 5px 5px 16px;
     }
 
-    .yt-tag {
-      font-size: 0.68rem;
-      font-weight: 700;
-      font-family: var(--font-mono);
-      color: #ffffff;
-      flex-shrink: 0;
-      opacity: 0.85;
-    }
+    .yt-tag { font-size: 0.68rem; font-weight: 700; font-family: var(--font-mono); color: #ffffff; opacity: 0.85; flex-shrink: 0; }
 
     .yt-bar input {
       flex: 1;
@@ -379,10 +332,7 @@
       padding: 6px 0;
     }
 
-    .yt-bar input::placeholder {
-      color: var(--text-dim);
-      font-family: var(--font-sans);
-    }
+    .yt-bar input::placeholder { color: var(--text-dim); font-family: var(--font-sans); }
 
     .yt-play {
       flex-shrink: 0;
@@ -426,15 +376,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.96rem;
+      font-size: 0.92rem;
       font-weight: 700;
       color: #ffffff;
     }
 
-    .shortcut:active .shortcut-icon {
-      transform: scale(0.94);
-      background: rgba(255, 255, 255, 0.16);
-    }
+    .shortcut:active .shortcut-icon { transform: scale(0.94); background: rgba(255, 255, 255, 0.16); }
 
     .shortcut-label {
       font-size: 0.74rem;
@@ -447,7 +394,7 @@
     }
 
     /* ======================================================================
-       HIDEABLE CIRCLE BUTTONS (WebRTC + Options) + HIDE/SHOW TOGGLE
+       HIDEABLE CIRCLE BUTTONS
        ====================================================================== */
     .fab {
       position: fixed;
@@ -470,18 +417,29 @@
       touch-action: manipulation;
     }
 
-    .fab.hidden-ui {
-      opacity: 0;
-      transform: scale(0.6);
-      pointer-events: none;
-    }
-
-    .fab.active {
-      border-color: #ffffff;
-    }
-
+    .fab.hidden-ui { opacity: 0; transform: scale(0.6); pointer-events: none; }
+    .fab.active { border-color: var(--ok); }
     #fabRtc { left: 18px; }
     #fabOptions { right: 18px; }
+
+    #guestCountBadge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--btn-white);
+      color: var(--btn-dark);
+      font-size: 0.65rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    #guestCountBadge.visible { display: flex; }
 
     #fabEye {
       position: fixed;
@@ -499,11 +457,7 @@
       cursor: pointer;
       z-index: 1600;
     }
-
-    #fabEye.dimmed {
-      opacity: 0.25;
-      bottom: 10px;
-    }
+    #fabEye.dimmed { opacity: 0.25; bottom: 10px; }
 
     #miniScroll {
       position: fixed;
@@ -515,10 +469,7 @@
       gap: 6px;
       z-index: 1300;
     }
-
-    #miniScroll.visible {
-      display: flex;
-    }
+    #miniScroll.visible { display: flex; }
 
     .scroll-pill {
       width: 42px;
@@ -538,7 +489,7 @@
       position: fixed;
       inset: 0;
       z-index: 1800;
-      background: rgba(0, 0, 0, 0.58);
+      background: rgba(0, 0, 0, 0.62);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
       display: none;
@@ -546,15 +497,12 @@
       justify-content: center;
       padding: 14px;
     }
-
-    .sheet-backdrop.visible {
-      display: flex;
-    }
+    .sheet-backdrop.visible { display: flex; }
 
     .sheet {
       width: 100%;
-      max-width: 420px;
-      max-height: calc(100dvh - 36px);
+      max-width: 450px;
+      max-height: calc(100dvh - 28px);
       overflow-y: auto;
       background: linear-gradient(180deg, #121c2d 0%, #070a10 100%);
       border: 1px solid var(--border-strong);
@@ -569,13 +517,7 @@
       justify-content: space-between;
       margin-bottom: 14px;
     }
-
-    .sheet-head h2 {
-      margin: 0;
-      font-size: 1rem;
-      font-weight: 700;
-      color: #ffffff;
-    }
+    .sheet-head h2 { margin: 0; font-size: 1rem; font-weight: 700; color: #ffffff; }
 
     .close-btn {
       width: 32px;
@@ -590,10 +532,10 @@
     }
 
     .group { margin-bottom: 14px; }
-
     .group-label {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       font-size: 0.7rem;
       font-family: var(--font-mono);
       text-transform: uppercase;
@@ -602,36 +544,25 @@
       margin-bottom: 8px;
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .input-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 
-    .input-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 8px;
-    }
-
-    .sheet input[type="text"] {
+    .sheet input[type="text"],
+    .sheet select {
       width: 100%;
       min-width: 0;
-      padding: 10px 12px;
-      border-radius: 12px;
+      padding: 9px 11px;
+      border-radius: 10px;
       border: 1px solid var(--border-strong);
       background: rgba(5, 8, 12, 0.9);
       color: #ffffff;
-      font-size: 0.86rem;
+      font-size: 0.82rem;
       font-family: var(--font-mono);
       outline: none;
     }
 
-    input[type="range"] {
-      width: 100%;
-      accent-color: #ffffff;
-      cursor: pointer;
-    }
+    input[type="range"] { width: 100%; accent-color: #ffffff; cursor: pointer; }
 
     .btn {
       padding: 10px 12px;
@@ -639,7 +570,7 @@
       border: 1px solid var(--border-strong);
       background: var(--surface-2);
       color: #ffffff;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       font-family: inherit;
       cursor: pointer;
@@ -647,42 +578,102 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .btn-sm { padding: 6px 8px; font-size: 0.72rem; border-radius: 8px; }
+    .btn.primary, .btn.active { background: var(--btn-white); border-color: var(--btn-white); color: var(--btn-dark); }
+    .btn.danger { background: #2a1418; border-color: #6e2b35; color: #ffb3bd; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .btn.primary,
-    .btn.active {
-      background: var(--btn-white);
-      border-color: var(--btn-white);
-      color: var(--btn-dark);
+    .note { margin: 8px 0 0 0; font-size: 0.74rem; line-height: 1.4; color: var(--text-dim); }
+
+    /* Interactive Visual 4x4 Grid Map */
+    .wall-map {
+      display: grid;
+      gap: 6px;
+      background: rgba(5, 8, 12, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      margin-top: 6px;
     }
 
-    .btn.danger {
-      background: #2a1418;
-      border-color: #6e2b35;
-      color: #ffb3bd;
-    }
-
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .note {
-      margin: 8px 0 0 0;
-      font-size: 0.74rem;
-      line-height: 1.4;
+    .wall-cell {
+      aspect-ratio: 4 / 3;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: rgba(24, 32, 46, 0.65);
       color: var(--text-dim);
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      overflow: hidden;
+      user-select: none;
     }
+
+    .wall-cell strong {
+      font-size: 0.7rem;
+      color: #ffffff;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wall-cell.is-host {
+      background: rgba(0, 119, 255, 0.25);
+      border-color: #3b82f6;
+    }
+
+    .wall-cell.is-occupied {
+      background: rgba(74, 222, 128, 0.14);
+      border-color: rgba(74, 222, 128, 0.5);
+    }
+
+    .wall-cell.is-target {
+      outline: 2px solid #ffffff;
+      outline-offset: -2px;
+    }
+
+    /* Guest list inside WebRTC sheet */
+    .guest-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+    .guest-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: rgba(5, 8, 12, 0.75);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .guest-row.selected {
+      border-color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .guest-meta { min-width: 0; flex: 1; }
+    .guest-name { font-size: 0.82rem; font-weight: 600; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .guest-sub { font-size: 0.68rem; font-family: var(--font-mono); color: var(--text-dim); margin-top: 2px; }
+    .guest-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .empty-guests { font-size: 0.76rem; color: var(--text-dim); padding: 10px; border-radius: 10px; border: 1px dashed var(--border); text-align: center; }
 
     @media (max-width: 380px) {
-      .shortcuts {
-        grid-template-columns: repeat(3, 1fr);
-      }
+      .shortcuts { grid-template-columns: repeat(3, 1fr); }
     }
   </style>
 </head>
 <body>
 
-  <div id="guide"></div>
+  <div id="guideRight"></div>
+  <div id="guideBottom"></div>
+  <div id="transferBar">Sending media...</div>
+
+  <input id="mediaFileInput" type="file" accept="image/*,video/*" style="display:none;" />
 
   <!-- Full-Screen Viewport -->
   <div id="viewport">
@@ -690,7 +681,7 @@
       id="browser"
       src="about:blank"
       title="DualView Browser"
-      allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+      allow="autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-read; clipboard-write"
       allowfullscreen
     ></iframe>
 
@@ -698,6 +689,13 @@
       <div id="wikiStage" class="duo-mode">
         <h1 id="wikiTitle">Wikipedia</h1>
         <div id="wikiContent"></div>
+      </div>
+    </div>
+
+    <div id="mediaLayer">
+      <div id="mediaStage">
+        <img id="mediaPhoto" alt="Synced media" />
+        <video id="mediaVideo" playsinline controls></video>
       </div>
     </div>
   </div>
@@ -713,26 +711,24 @@
        ====================================================================== -->
   <div id="homeScreen">
     <div class="home-top">
-      <div id="statusIndicator" class="status-pill">LOCAL | DUO SPLIT</div>
+      <div id="statusIndicator" class="status-pill">LOCAL | 2×1</div>
       <button id="resumeBtn" class="btn" type="button" style="display:none; padding:6px 14px; border-radius:999px; font-size:0.74rem;" onclick="hideHome()">Resume</button>
     </div>
 
     <div class="home-center">
       <h1 class="home-brand">Browse Fold</h1>
 
-      <!-- Search / URL Bar -->
       <div class="search-pill">
         <input
           type="text"
           id="urlInput"
-          placeholder="Search Wikipedia or enter URL"
+          placeholder="Search Wikipedia or enter website URL"
           autocomplete="off"
           onkeyup="if(event.key==='Enter') launchUrl(this.value, true)"
         />
         <button class="pill-go" type="button" onclick="launchUrl(document.getElementById('urlInput').value, true)">Go</button>
       </div>
 
-      <!-- YouTube Video Embed Row under URL -->
       <div class="yt-bar">
         <span class="yt-tag">YT</span>
         <input
@@ -745,8 +741,11 @@
         <button class="yt-play" type="button" onclick="openYouTube(document.getElementById('ytInput').value, true)">Play</button>
       </div>
 
-      <!-- Global Shortcut Links -->
       <div class="shortcuts">
+        <button class="shortcut" type="button" onclick="triggerMediaUpload()">
+          <div class="shortcut-icon">IMG</div>
+          <span class="shortcut-label">Media</span>
+        </button>
         <button class="shortcut" type="button" onclick="launchWiki('Wikipedia:Featured_articles', 'en', true)">
           <div class="shortcut-icon">W</div>
           <span class="shortcut-label">Wikipedia</span>
@@ -767,10 +766,6 @@
           <div class="shortcut-icon">A</div>
           <span class="shortcut-label">Archive</span>
         </button>
-        <button class="shortcut" type="button" onclick="launchUrl('https://www.example.com/', true)">
-          <div class="shortcut-icon">Ex</div>
-          <span class="shortcut-label">Example</span>
-        </button>
         <button class="shortcut" type="button" onclick="openSheet('rtcSheet')">
           <div class="shortcut-icon">RTC</div>
           <span class="shortcut-label">Connect</span>
@@ -785,6 +780,7 @@
 
   <!-- Hideable Circle Buttons -->
   <button id="fabRtc" class="fab" type="button" aria-label="WebRTC Connection" onclick="openSheet('rtcSheet')">
+    <span id="guestCountBadge">0</span>
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
       <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
@@ -807,7 +803,7 @@
   </button>
 
   <!-- ======================================================================
-       WEBRTC SHEET
+       WEBRTC SHEET (Interactive 4x4 Grid Map + Connected Guests)
        ====================================================================== -->
   <div id="rtcSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheets()">
     <div class="sheet">
@@ -828,19 +824,46 @@
       </div>
 
       <div class="group">
+        <div class="group-label"><span>Device Name</span></div>
+        <input id="deviceNameInput" type="text" placeholder="e.g. Tablet, Phone 2" maxlength="24" autocomplete="off" />
+      </div>
+
+      <div class="group">
         <div class="grid-2">
-          <button id="btnRtcHost" class="btn primary" type="button" onclick="connectRtc('left')">Host (Left)</button>
-          <button id="btnRtcGuest" class="btn" type="button" onclick="connectRtc('right')">Display (Right)</button>
+          <button id="btnRtcHost" class="btn primary" type="button" onclick="connectRtc('host')">Start Host</button>
+          <button id="btnRtcGuest" class="btn" type="button" onclick="connectRtc('guest')">Join as Guest</button>
         </div>
       </div>
 
-      <div class="group" style="margin-bottom: 0;">
+      <div class="group">
         <div class="grid-2">
-          <button id="btnCopyLeft" class="btn" type="button" onclick="copyShareLink('left')">Copy Host Link</button>
-          <button id="btnCopyRight" class="btn" type="button" onclick="copyShareLink('right')">Copy Guest Link</button>
+          <button id="btnCopyLeft" class="btn btn-sm" type="button" onclick="copyShareLink('host')">Copy Host Link</button>
+          <button id="btnCopyRight" class="btn btn-sm" type="button" onclick="copyShareLink('guest')">Copy Guest Link</button>
         </div>
-        <p class="note" id="rtcStatusText">Host controls both screens. Guest mirrors automatically.</p>
       </div>
+
+      <!-- Visual Grid Controller (visible on Host) -->
+      <div id="hostGuestsGroup" class="group" style="display:none;">
+        <div class="group-label">
+          <span>Visual Grid Map (Tap Device &rarr; Tap Tile)</span>
+          <span id="wallSelectedLabel" style="color:#fff;">Host selected</span>
+        </div>
+        <div id="wallMap" class="wall-map"></div>
+
+        <div class="group-label" style="margin-top: 12px;">
+          <span>Connected Guests</span>
+          <span id="hostGuestSummary">0</span>
+        </div>
+        <div id="guestList" class="guest-list">
+          <div class="empty-guests">No guests connected yet.</div>
+        </div>
+        <div class="grid-2" style="margin-top: 8px;">
+          <button class="btn btn-sm" type="button" onclick="pingAllGuests()">Ping All</button>
+          <button class="btn btn-sm" type="button" onclick="resyncAllGuests()">Resync All</button>
+        </div>
+      </div>
+
+      <p class="note" id="rtcStatusText">Host controls all screens up to 4×4 (16 devices). Tap a guest and tap any tile in the grid map to place it.</p>
     </div>
   </div>
 
@@ -856,39 +879,110 @@
 
       <div class="group">
         <div class="grid-2">
-          <button class="btn primary" type="button" onclick="showHome(); closeSheets();">Home Page</button>
+          <button class="btn primary" type="button" onclick="goHome(true); closeSheets();">Go Home</button>
           <button id="fsBtn" class="btn" type="button" onclick="toggleFullscreen()">Fullscreen</button>
         </div>
       </div>
 
+      <!-- Media Wall -->
       <div class="group">
-        <div class="group-label"><span>Display Mode</span></div>
+        <div class="group-label"><span>Media Wall (Photo / Video)</span></div>
         <div class="grid-2">
-          <button id="btnModeDuo" class="btn active" type="button" onclick="setLayoutMode('duo', true)">Duo Split (200vw)</button>
-          <button id="btnModeSync" class="btn" type="button" onclick="setLayoutMode('sync', true)">Sync Mirror (100vw)</button>
+          <button class="btn" type="button" onclick="triggerMediaUpload()">Upload Photo / Video</button>
+          <button id="btnMediaFit" class="btn" type="button" onclick="toggleMediaFit(true)">Fit: Fill (Cover)</button>
         </div>
-        <p class="note"><strong>Duo Split</strong> spans across both screens. <strong>Sync Mirror</strong> shows the exact same full page and synced scroll on both devices.</p>
       </div>
 
+      <!-- Site Render Mode -->
       <div class="group">
-        <div class="group-label"><span>Screen Side (Duo Split)</span></div>
+        <div class="group-label"><span>Site Render Mode</span></div>
         <div class="grid-2">
-          <button id="btnLeft" class="btn active" type="button" onclick="setSide('left', true)">Left Screen</button>
-          <button id="btnRight" class="btn" type="button" onclick="setSide('right', true)">Right Screen</button>
+          <button id="btnSiteFull" class="btn active" type="button" onclick="setSiteMode('full')">Full Site (JS)</button>
+          <button id="btnSiteSandbox" class="btn" type="button" onclick="setSiteMode('sandbox')">Sandboxed</button>
         </div>
+        <p class="note"><strong>Full Site (JS)</strong> allows full JavaScript, forms, and interactive web apps without stripping scripts.</p>
+      </div>
+
+      <!-- Layout Mode -->
+      <div class="group">
+        <div class="group-label"><span>Layout Mode</span></div>
+        <div class="grid-2">
+          <button id="btnModeGrid" class="btn active" type="button" onclick="setLayoutMode('grid', true)">Wall Grid</button>
+          <button id="btnModeSync" class="btn" type="button" onclick="setLayoutMode('sync', true)">Sync Mirror (1×1)</button>
+        </div>
+      </div>
+
+      <!-- Grid Size Presets + Dropdowns -->
+      <div class="group">
+        <div class="group-label">
+          <span>Grid Size (Cols × Rows)</span>
+          <span id="gridSizeLabel" style="color:#fff;">2 × 1</span>
+        </div>
+        <div class="grid-5" style="margin-bottom: 8px;">
+          <button class="btn btn-sm" type="button" onclick="setGridSize(1,1,true)">1×1</button>
+          <button class="btn btn-sm" type="button" onclick="setGridSize(2,1,true)">2×1</button>
+          <button class="btn btn-sm" type="button" onclick="setGridSize(2,2,true)">2×2</button>
+          <button class="btn btn-sm" type="button" onclick="setGridSize(3,3,true)">3×3</button>
+          <button class="btn btn-sm" type="button" onclick="setGridSize(4,4,true)">4×4</button>
+        </div>
+        <div class="grid-2">
+          <select id="gridColsSelect" onchange="setGridSize(this.value, document.getElementById('gridRowsSelect').value, true)">
+            <option value="1">1 Col</option>
+            <option value="2" selected>2 Cols</option>
+            <option value="3">3 Cols</option>
+            <option value="4">4 Cols</option>
+          </select>
+          <select id="gridRowsSelect" onchange="setGridSize(document.getElementById('gridColsSelect').value, this.value, true)">
+            <option value="1" selected>1 Row</option>
+            <option value="2">2 Rows</option>
+            <option value="3">3 Rows</option>
+            <option value="4">4 Rows</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- This Device's Tile Position -->
+      <div class="group">
+        <div class="group-label">
+          <span>This Screen Tile</span>
+          <span id="tilePosLabel" style="color:#fff;">Col 1, Row 1</span>
+        </div>
+        <div class="grid-2">
+          <select id="tileColSelect" onchange="setTilePosition(this.value, document.getElementById('tileRowSelect').value)">
+            <option value="0">Col 1</option>
+            <option value="1">Col 2</option>
+            <option value="2">Col 3</option>
+            <option value="3">Col 4</option>
+          </select>
+          <select id="tileRowSelect" onchange="setTilePosition(document.getElementById('tileColSelect').value, this.value)">
+            <option value="0">Row 1</option>
+            <option value="1">Row 2</option>
+            <option value="2">Row 3</option>
+            <option value="3">Row 4</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Bezel Gaps -->
+      <div class="group">
+        <div class="group-label">
+          <span>Horizontal Bezel Gap</span>
+          <span id="bezelXVal" style="color:#fff;">0px</span>
+        </div>
+        <input id="bezelXSlider" type="range" min="0" max="200" value="0" oninput="updateBezel(this.value, bezelY, true)" />
       </div>
 
       <div class="group">
         <div class="group-label">
-          <span>Bezel Gap Offset</span>
-          <span id="bezelVal" style="color: #ffffff;">0px</span>
+          <span>Vertical Bezel Gap</span>
+          <span id="bezelYVal" style="color:#fff;">0px</span>
         </div>
-        <input id="bezelSlider" type="range" min="0" max="200" value="0" oninput="updateBezel(this.value, true)" />
+        <input id="bezelYSlider" type="range" min="0" max="200" value="0" oninput="updateBezel(bezelX, this.value, true)" />
       </div>
 
       <div class="group" style="margin-bottom: 0;">
         <div class="grid-2">
-          <button id="guideBtn" class="btn" type="button" onclick="toggleGuide(true)">Seam Guide</button>
+          <button id="guideBtn" class="btn" type="button" onclick="toggleGuide(true)">Seam Guides</button>
           <button id="miniPadBtn" class="btn" type="button" onclick="toggleMiniScroll()">Scroll Pads</button>
         </div>
       </div>
@@ -899,9 +993,11 @@
     (function () {
       'use strict';
 
-      const PEER_PREFIX = 'blf-v6-';
+      const PEER_PREFIX = 'blf-v9-';
       const GUEST_RETRY_MS = 2000;
       const SCROLL_THROTTLE_MS = 24;
+      const VIDEO_CHUNK_SIZE = 65536;
+      const MEDIA_DRIFT_THRESHOLD = 0.25;
 
       const homeScreen = document.getElementById('homeScreen');
       const resumeBtn = document.getElementById('resumeBtn');
@@ -910,68 +1006,393 @@
       const wikiStage = document.getElementById('wikiStage');
       const wikiTitleEl = document.getElementById('wikiTitle');
       const wikiContentEl = document.getElementById('wikiContent');
+      const mediaLayer = document.getElementById('mediaLayer');
+      const mediaStage = document.getElementById('mediaStage');
+      const mediaPhoto = document.getElementById('mediaPhoto');
+      const mediaVideo = document.getElementById('mediaVideo');
+      const mediaFileInput = document.getElementById('mediaFileInput');
+      const transferBar = document.getElementById('transferBar');
+      const btnMediaFit = document.getElementById('btnMediaFit');
 
       const fabRtc = document.getElementById('fabRtc');
       const fabOptions = document.getElementById('fabOptions');
       const fabEye = document.getElementById('fabEye');
+      const guestCountBadge = document.getElementById('guestCountBadge');
       const miniScroll = document.getElementById('miniScroll');
       const miniPadBtn = document.getElementById('miniPadBtn');
-      const guide = document.getElementById('guide');
+      const guideRight = document.getElementById('guideRight');
+      const guideBottom = document.getElementById('guideBottom');
       const guideBtn = document.getElementById('guideBtn');
       const fsBtn = document.getElementById('fsBtn');
-      const bezelText = document.getElementById('bezelVal');
-      const bezelSlider = document.getElementById('bezelSlider');
+
+      const gridColsSelect = document.getElementById('gridColsSelect');
+      const gridRowsSelect = document.getElementById('gridRowsSelect');
+      const gridSizeLabel = document.getElementById('gridSizeLabel');
+      const tileColSelect = document.getElementById('tileColSelect');
+      const tileRowSelect = document.getElementById('tileRowSelect');
+      const tilePosLabel = document.getElementById('tilePosLabel');
+      const bezelXSlider = document.getElementById('bezelXSlider');
+      const bezelYSlider = document.getElementById('bezelYSlider');
+      const bezelXVal = document.getElementById('bezelXVal');
+      const bezelYVal = document.getElementById('bezelYVal');
+
       const urlInput = document.getElementById('urlInput');
       const ytInput = document.getElementById('ytInput');
       const statusIndicator = document.getElementById('statusIndicator');
-
       const roomInput = document.getElementById('roomInput');
+      const deviceNameInput = document.getElementById('deviceNameInput');
       const rtcBadge = document.getElementById('rtcBadge');
       const rtcStatusText = document.getElementById('rtcStatusText');
       const btnRtcHost = document.getElementById('btnRtcHost');
       const btnRtcGuest = document.getElementById('btnRtcGuest');
       const btnRtcDisconnect = document.getElementById('btnRtcDisconnect');
+      const hostGuestsGroup = document.getElementById('hostGuestsGroup');
+      const hostGuestSummary = document.getElementById('hostGuestSummary');
+      const guestListEl = document.getElementById('guestList');
+      const wallMapEl = document.getElementById('wallMap');
+      const wallSelectedLabel = document.getElementById('wallSelectedLabel');
 
-      let activeView = 'none';   // 'none' | 'iframe' | 'wiki'
-      let layoutMode = 'duo';    // 'duo' (200vw split) | 'sync' (100vw mirror)
-      let currentSide = 'left';  // 'left' | 'right'
+      let activeView = 'none';
+      let layoutMode = 'grid';
+      let siteMode = 'full';
+      let gridCols = 2;
+      let gridRows = 1;
+      let tileCol = 0;
+      let tileRow = 0;
+      let bezelX = 0;
+      let bezelY = 0;
+      let mediaFit = 'cover';
+
       let currentUrl = '';
-      let currentWiki = null;    // { title, lang }
-      let bezelShift = 0;
+      let currentWiki = null;
+      let currentPhotoDataUrl = '';
+      let currentVideoObjectUrl = '';
       let scrollY = 0;
       let guideVisible = false;
       let uiButtonsHidden = false;
+      let incomingVideo = null;
 
       let peer = null;
-      let conn = null;
+      let hostConn = null;
+      const guests = new Map();
+      let selectedTargetId = 'host'; // 'host' or a guest peerId
       let rtcRole = null;
       let room = 'fold-room-1';
       let manualDisconnect = false;
       let retryTimer = null;
       let isRemote = false;
       let lastScrollSentAt = 0;
+      let lastBezelSentAt = 0;
+
+      const ua = navigator.userAgent || '';
+      deviceNameInput.value = /iPad|Tablet/i.test(ua) ? 'Tablet' : 'Phone';
 
       // ======================================================================
-      // SAME-ORIGIN IFRAME SCROLL SYNC
+      // SITE RENDER MODE
       // ======================================================================
-      frame.addEventListener('load', () => {
-        try {
-          const win = frame.contentWindow;
-          if (!win) return;
-          win.addEventListener('scroll', () => {
-            if (isRemote || rtcRole !== 'left' || !conn || !conn.open) return;
-            const now = performance.now();
-            if (now - lastScrollSentAt < SCROLL_THROTTLE_MS) return;
-            lastScrollSentAt = now;
-            const doc = win.document.documentElement;
-            const maxScroll = Math.max(0, doc.scrollHeight - win.innerHeight);
-            const ratio = maxScroll > 0 ? win.scrollY / maxScroll : 0;
-            conn.send({ type: 'iframe-scroll-ratio', ratio: ratio });
-          }, { passive: true });
-        } catch (_) {
-          // Cross-origin websites block reading scrollY from inside an iframe.
+      window.setSiteMode = function (next) {
+        siteMode = next === 'sandbox' ? 'sandbox' : 'full';
+        document.getElementById('btnSiteFull').classList.toggle('active', siteMode === 'full');
+        document.getElementById('btnSiteSandbox').classList.toggle('active', siteMode === 'sandbox');
+        if (siteMode === 'full') {
+          frame.removeAttribute('sandbox');
+        } else {
+          frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-presentation');
+        }
+        if (activeView === 'iframe' && currentUrl) frame.src = currentUrl;
+      };
+
+      // ======================================================================
+      // MEDIA WALL (Photo & Video Upload + WebRTC Chunk Streaming)
+      // ======================================================================
+      window.triggerMediaUpload = function () {
+        mediaFileInput.value = '';
+        mediaFileInput.click();
+      };
+
+      mediaFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        closeSheets();
+        window.hideHome();
+
+        if (file.type.startsWith('image/')) {
+          showTransfer('Preparing photo...');
+          const dataUrl = await compressImageToDataUrl(file, 2000, 0.85);
+          displayPhoto(dataUrl);
+          if (rtcRole === 'host' && guests.size > 0) {
+            broadcastToGuests({ type: 'photo', dataUrl: dataUrl });
+          }
+          hideTransfer();
+        } else if (file.type.startsWith('video/')) {
+          if (currentVideoObjectUrl) URL.revokeObjectURL(currentVideoObjectUrl);
+          currentVideoObjectUrl = URL.createObjectURL(file);
+          displayVideo(currentVideoObjectUrl);
+          if (rtcRole === 'host' && guests.size > 0) {
+            await streamVideoToGuests(file);
+          }
         }
       });
+
+      function compressImageToDataUrl(file, maxDim, quality) {
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              let w = img.width, h = img.height;
+              if (w > maxDim || h > maxDim) {
+                const ratio = Math.min(maxDim / w, maxDim / h);
+                w = Math.round(w * ratio);
+                h = Math.round(h * ratio);
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.onerror = () => resolve(reader.result);
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function streamVideoToGuests(file) {
+        const mime = file.type || 'video/mp4';
+        const total = file.size;
+        showTransfer('Sending video (0%)...');
+        broadcastToGuests({ type: 'video-start', mime: mime, size: total });
+
+        let offset = 0;
+        while (offset < total) {
+          const slice = file.slice(offset, offset + VIDEO_CHUNK_SIZE);
+          const buf = await slice.arrayBuffer();
+          broadcastToGuests({ type: 'video-chunk', data: buf });
+          offset += buf.byteLength;
+          const pct = Math.min(100, Math.round((offset / total) * 100));
+          showTransfer(`Sending video (${pct}%)...`);
+          if (offset % (VIDEO_CHUNK_SIZE * 8) === 0) {
+            await new Promise((r) => setTimeout(r, 12));
+          }
+        }
+        broadcastToGuests({ type: 'video-end' });
+        setTimeout(hideTransfer, 800);
+      }
+
+      function showTransfer(msg) { transferBar.textContent = msg; transferBar.classList.add('visible'); }
+      function hideTransfer() { transferBar.classList.remove('visible'); }
+
+      function displayPhoto(dataUrl) {
+        activeView = 'photo';
+        currentPhotoDataUrl = dataUrl;
+        frame.classList.remove('visible');
+        wikiReader.classList.remove('visible');
+        mediaLayer.classList.add('visible');
+        mediaVideo.pause();
+        mediaVideo.classList.remove('visible');
+        mediaPhoto.src = dataUrl;
+        mediaPhoto.classList.add('visible');
+        applyMediaFit();
+        updateTransform();
+        refreshStatusLabel();
+      }
+
+      function displayVideo(objectUrl) {
+        activeView = 'video';
+        frame.classList.remove('visible');
+        wikiReader.classList.remove('visible');
+        mediaLayer.classList.add('visible');
+        mediaPhoto.classList.remove('visible');
+        mediaVideo.src = objectUrl;
+        mediaVideo.classList.add('visible');
+        applyMediaFit();
+        updateTransform();
+        refreshStatusLabel();
+      }
+
+      window.toggleMediaFit = function (broadcast) {
+        mediaFit = mediaFit === 'cover' ? 'contain' : 'cover';
+        applyMediaFit();
+        if (broadcast && isHostOrLocal()) broadcastToGuests({ type: 'media-fit', fit: mediaFit });
+      };
+
+      function applyMediaFit() {
+        const isContain = mediaFit === 'contain';
+        mediaPhoto.classList.toggle('contain', isContain);
+        mediaVideo.classList.toggle('contain', isContain);
+        btnMediaFit.textContent = isContain ? 'Fit: Whole (Contain)' : 'Fit: Fill (Cover)';
+      }
+
+      ['play', 'pause', 'seeked'].forEach((evt) => {
+        mediaVideo.addEventListener(evt, () => {
+          if (isRemote || rtcRole !== 'host' || guests.size === 0) return;
+          broadcastToGuests({ type: 'video-sync', action: evt, time: mediaVideo.currentTime });
+        });
+      });
+
+      // ======================================================================
+      // GRID TRANSFORM & BEZEL MATH
+      // ======================================================================
+      window.setLayoutMode = function (nextMode, broadcast) {
+        layoutMode = nextMode === 'sync' ? 'sync' : 'grid';
+        document.getElementById('btnModeGrid').classList.toggle('active', layoutMode === 'grid');
+        document.getElementById('btnModeSync').classList.toggle('active', layoutMode === 'sync');
+        updateTransform();
+        refreshStatusLabel();
+        if (broadcast && isHostOrLocal()) broadcastToGuests({ type: 'layout-mode', mode: layoutMode });
+      };
+
+      window.setGridSize = function (cols, rows, broadcast) {
+        gridCols = Math.max(1, Math.min(4, parseInt(cols, 10) || 1));
+        gridRows = Math.max(1, Math.min(4, parseInt(rows, 10) || 1));
+        gridColsSelect.value = String(gridCols);
+        gridRowsSelect.value = String(gridRows);
+        gridSizeLabel.textContent = `${gridCols} × ${gridRows}`;
+
+        if (tileCol >= gridCols) tileCol = gridCols - 1;
+        if (tileRow >= gridRows) tileRow = gridRows - 1;
+        syncTileUI();
+        updateTransform();
+        renderGuestList();
+
+        if (broadcast && isHostOrLocal()) {
+          broadcastToGuests({ type: 'grid-size', cols: gridCols, rows: gridRows });
+        }
+      };
+
+      window.setTilePosition = function (col, row) {
+        tileCol = Math.max(0, Math.min(3, parseInt(col, 10) || 0));
+        tileRow = Math.max(0, Math.min(3, parseInt(row, 10) || 0));
+        syncTileUI();
+        updateTransform();
+        renderGuestList();
+      };
+
+      function syncTileUI() {
+        tileColSelect.value = String(tileCol);
+        tileRowSelect.value = String(tileRow);
+        tilePosLabel.textContent = `Col ${tileCol + 1}, Row ${tileRow + 1}`;
+      }
+
+      window.updateBezel = function (bx, by, broadcast) {
+        bezelX = Math.max(0, Math.min(200, parseInt(bx, 10) || 0));
+        bezelY = Math.max(0, Math.min(200, parseInt(by, 10) || 0));
+        bezelXSlider.value = String(bezelX);
+        bezelYSlider.value = String(bezelY);
+        bezelXVal.textContent = `${bezelX}px`;
+        bezelYVal.textContent = `${bezelY}px`;
+        updateTransform();
+
+        if (broadcast && isHostOrLocal()) {
+          const now = performance.now();
+          if (now - lastBezelSentAt >= 16) {
+            lastBezelSentAt = now;
+            broadcastToGuests({ type: 'bezel', bx: bezelX, by: bezelY });
+          }
+        }
+      };
+
+      function updateTransform() {
+        const isSync = layoutMode === 'sync';
+        const c = isSync ? 1 : gridCols;
+        const r = isSync ? 1 : gridRows;
+        const col = isSync ? 0 : Math.min(tileCol, c - 1);
+        const row = isSync ? 0 : Math.min(tileRow, r - 1);
+        const bx = isSync ? 0 : bezelX;
+        const by = isSync ? 0 : bezelY;
+
+        const wCss = `calc(${c * 100}vw + ${(c - 1) * bx}px)`;
+        const hCss = `calc(${r * 100}vh + ${(r - 1) * by}px)`;
+        const tx = `calc(-${col * 100}vw - ${col * bx}px)`;
+        const ty = `calc(-${row * 100}vh - ${row * by}px)`;
+        const transformCss = `translate3d(${tx}, ${ty}, 0px)`;
+
+        frame.style.width = wCss;
+        frame.style.height = hCss;
+        frame.style.transform = transformCss;
+
+        mediaStage.style.width = wCss;
+        mediaStage.style.height = hCss;
+        mediaStage.style.transform = transformCss;
+
+        if (isSync) {
+          wikiStage.classList.remove('duo-mode');
+          wikiStage.classList.add('sync-mode');
+          wikiStage.style.width = '100vw';
+          wikiStage.style.transform = 'translate3d(0px, 0px, 0px)';
+        } else {
+          wikiStage.classList.remove('sync-mode');
+          wikiStage.classList.add('duo-mode');
+          wikiStage.style.width = wCss;
+          wikiStage.style.transform = `translate3d(${tx}, 0px, 0px)`;
+        }
+      }
+
+      // ======================================================================
+      // VISUAL 4x4 GRID CONTROLLER
+      // ======================================================================
+      function renderWallMap() {
+        wallMapEl.style.gridTemplateColumns = `repeat(${gridCols}, minmax(0, 1fr))`;
+        wallMapEl.innerHTML = '';
+
+        if (selectedTargetId !== 'host' && !guests.has(selectedTargetId)) {
+          selectedTargetId = 'host';
+        }
+        if (selectedTargetId === 'host') {
+          wallSelectedLabel.textContent = 'Placing: Host';
+        } else {
+          wallSelectedLabel.textContent = `Placing: ${guests.get(selectedTargetId).name}`;
+        }
+
+        for (let r = 0; r < gridRows; r++) {
+          for (let c = 0; c < gridCols; c++) {
+            const cell = document.createElement('button');
+            cell.type = 'button';
+            cell.className = 'wall-cell';
+
+            const occupants = [];
+            if (tileCol === c && tileRow === r) occupants.push('HOST');
+            guests.forEach((g) => {
+              if (g.col === c && g.row === r) occupants.push(g.name);
+            });
+
+            if (tileCol === c && tileRow === r) cell.classList.add('is-host');
+            else if (occupants.length > 0) cell.classList.add('is-occupied');
+
+            if (selectedTargetId === 'host' && tileCol === c && tileRow === r) {
+              cell.classList.add('is-target');
+            } else if (selectedTargetId !== 'host') {
+              const sel = guests.get(selectedTargetId);
+              if (sel && sel.col === c && sel.row === r) cell.classList.add('is-target');
+            }
+
+            const coord = document.createElement('div');
+            coord.textContent = `C${c + 1}R${r + 1}`;
+            const label = document.createElement('strong');
+            label.textContent = occupants.length ? occupants.join(', ') : '—';
+
+            cell.appendChild(coord);
+            cell.appendChild(label);
+
+            cell.onclick = () => {
+              if (selectedTargetId === 'host') {
+                setTilePosition(c, r);
+              } else {
+                const g = guests.get(selectedTargetId);
+                if (g) {
+                  g.col = c;
+                  g.row = r;
+                  if (g.conn && g.conn.open) g.conn.send({ type: 'set-tile', col: c, row: r });
+                  renderGuestList();
+                }
+              }
+            };
+            wallMapEl.appendChild(cell);
+          }
+        }
+      }
 
       // ======================================================================
       // UI & NAVIGATION
@@ -988,15 +1409,17 @@
         closeSheets();
         const el = document.getElementById(id);
         if (el) el.classList.add('visible');
+        if (id === 'rtcSheet') renderGuestList();
       };
 
       window.closeSheets = function () {
         document.querySelectorAll('.sheet-backdrop').forEach((s) => s.classList.remove('visible'));
       };
 
-      window.showHome = function () {
+      window.goHome = function (broadcast) {
         homeScreen.classList.remove('hidden');
         resumeBtn.style.display = activeView !== 'none' ? 'inline-block' : 'none';
+        if (broadcast && isHostOrLocal()) broadcastToGuests({ type: 'go-home' });
       };
 
       window.hideHome = function () {
@@ -1005,11 +1428,14 @@
       };
 
       function refreshStatusLabel() {
-        const modeLabel = layoutMode === 'sync' ? 'SYNC MIRROR' : 'DUO SPLIT';
-        const roleLabel = conn && conn.open
-          ? (rtcRole === 'left' ? `HOST: ${room}` : `GUEST: ${room}`)
-          : 'LOCAL';
-        statusIndicator.textContent = `${roleLabel} | ${modeLabel}`;
+        const gLabel = layoutMode === 'sync' ? 'SYNC 1×1' : `${gridCols}×${gridRows} (C${tileCol + 1}R${tileRow + 1})`;
+        if (rtcRole === 'host') {
+          statusIndicator.textContent = `HOST (${guests.size}) | ${gLabel}`;
+        } else if (rtcRole === 'guest' && hostConn && hostConn.open) {
+          statusIndicator.textContent = `GUEST | ${gLabel}`;
+        } else {
+          statusIndicator.textContent = `LOCAL | ${gLabel}`;
+        }
       }
 
       function setRtcStatus(text, badge) {
@@ -1019,36 +1445,50 @@
 
       function withRemoteGuard(fn) {
         isRemote = true;
-        try {
-          fn();
-        } finally {
-          window.requestAnimationFrame(() => { isRemote = false; });
+        try { fn(); } finally { window.requestAnimationFrame(() => { isRemote = false; }); }
+      }
+
+      function isHostOrLocal() { return rtcRole !== 'guest'; }
+
+      function broadcastToGuests(payload) {
+        if (rtcRole !== 'host') return;
+        guests.forEach((g) => {
+          if (g.conn && g.conn.open) {
+            try { g.conn.send(payload); } catch (_) {}
+          }
+        });
+      }
+
+      window.toggleMiniScroll = function () {
+        const shown = miniScroll.classList.toggle('visible');
+        miniPadBtn.classList.toggle('active', shown);
+        miniPadBtn.textContent = shown ? 'Hide Pads' : 'Scroll Pads';
+      };
+
+      window.toggleGuide = function (broadcast) {
+        guideVisible = !guideVisible;
+        guideRight.style.display = guideVisible ? 'block' : 'none';
+        guideBottom.style.display = guideVisible ? 'block' : 'none';
+        guideBtn.classList.toggle('active', guideVisible);
+        if (broadcast && isHostOrLocal()) broadcastToGuests({ type: 'guide', visible: guideVisible });
+      };
+
+      window.doScroll = function (offset) {
+        if (activeView === 'wiki') {
+          wikiReader.scrollTop = Math.max(0, wikiReader.scrollTop + offset);
+          return;
         }
-      }
+        scrollY = Math.max(0, scrollY + offset);
+        try { frame.contentWindow.scrollTo(0, scrollY); } catch (_) {}
+        if (isHostOrLocal()) broadcastToGuests({ type: 'scroll', scrollY: scrollY });
+      };
 
-      function isHostOrLocal() {
-        return rtcRole !== 'right';
-      }
-
-      function sendIfHost(payload) {
-        if (conn && conn.open && rtcRole === 'left') {
-          conn.send(payload);
-        }
-      }
-
-      // ======================================================================
-      // FULLSCREEN
-      // ======================================================================
-      function isFullscreen() {
-        return !!(document.fullscreenElement || document.webkitFullscreenElement);
-      }
-
+      function isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
       function syncFullscreenUI() {
         const fs = isFullscreen();
         fsBtn.textContent = fs ? 'Exit Fullscreen' : 'Fullscreen';
         fsBtn.classList.toggle('active', fs);
       }
-
       window.toggleFullscreen = function () {
         const el = document.documentElement;
         if (!isFullscreen()) {
@@ -1059,118 +1499,26 @@
           if (exit) Promise.resolve(exit.call(document)).catch(() => {});
         }
       };
-
       document.addEventListener('fullscreenchange', syncFullscreenUI);
       document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
 
       // ======================================================================
-      // LAYOUT MODE (DUO SPLIT vs SYNC MIRROR) & BEZEL
-      // ======================================================================
-      window.setLayoutMode = function (nextMode, broadcast) {
-        layoutMode = nextMode === 'sync' ? 'sync' : 'duo';
-        document.getElementById('btnModeDuo').classList.toggle('active', layoutMode === 'duo');
-        document.getElementById('btnModeSync').classList.toggle('active', layoutMode === 'sync');
-        updateTransform();
-        refreshStatusLabel();
-
-        if (broadcast && isHostOrLocal()) {
-          sendIfHost({ type: 'layout-mode', mode: layoutMode });
-        }
-      };
-
-      window.toggleMiniScroll = function () {
-        const shown = miniScroll.classList.toggle('visible');
-        miniPadBtn.classList.toggle('active', shown);
-        miniPadBtn.textContent = shown ? 'Hide Pads' : 'Scroll Pads';
-      };
-
-      window.setSide = function (side, broadcast) {
-        currentSide = side === 'right' ? 'right' : 'left';
-        document.getElementById('btnLeft').classList.toggle('active', currentSide === 'left');
-        document.getElementById('btnRight').classList.toggle('active', currentSide === 'right');
-
-        if (currentSide === 'left') {
-          guide.style.left = 'auto';
-          guide.style.right = '0';
-        } else {
-          guide.style.left = '0';
-          guide.style.right = 'auto';
-        }
-        updateTransform();
-
-        if (broadcast && isHostOrLocal()) {
-          sendIfHost({ type: 'side', side: currentSide === 'left' ? 'right' : 'left' });
-        }
-      };
-
-      window.updateBezel = function (val, broadcast) {
-        bezelShift = parseInt(val, 10) || 0;
-        bezelSlider.value = String(bezelShift);
-        bezelText.textContent = bezelShift + 'px';
-        updateTransform();
-
-        if (broadcast && isHostOrLocal()) {
-          sendIfHost({ type: 'bezel', value: bezelShift });
-        }
-      };
-
-      function updateTransform() {
-        if (layoutMode === 'sync') {
-          frame.style.width = '100vw';
-          frame.style.transform = 'translateX(0px)';
-          wikiStage.classList.remove('duo-mode');
-          wikiStage.classList.add('sync-mode');
-          wikiStage.style.width = '100vw';
-          wikiStage.style.transform = 'translateX(0px)';
-          return;
-        }
-
-        // Duo Split (200vw + bezelGap)
-        wikiStage.classList.remove('sync-mode');
-        wikiStage.classList.add('duo-mode');
-        frame.style.width = `calc(200vw + ${bezelShift}px)`;
-        wikiStage.style.width = `calc(200vw + ${bezelShift}px)`;
-
-        const offset = currentSide === 'left' ? '0px' : `calc(-100vw - ${bezelShift}px)`;
-        frame.style.transform = `translateX(${offset})`;
-        wikiStage.style.transform = `translateX(${offset})`;
-      }
-
-      window.toggleGuide = function (broadcast) {
-        guideVisible = !guideVisible;
-        guide.style.display = guideVisible ? 'block' : 'none';
-        guideBtn.classList.toggle('active', guideVisible);
-
-        if (broadcast && isHostOrLocal()) {
-          sendIfHost({ type: 'guide', visible: guideVisible });
-        }
-      };
-
-      window.doScroll = function (offset) {
-        if (activeView === 'wiki') {
-          wikiReader.scrollTop = Math.max(0, wikiReader.scrollTop + offset);
-          return;
-        }
-        scrollY = Math.max(0, scrollY + offset);
-        try { frame.contentWindow.scrollTo(0, scrollY); } catch (_) {}
-        if (isHostOrLocal()) sendIfHost({ type: 'scroll', scrollY: scrollY });
-      };
-
-      // ======================================================================
-      // SANITIZED WIKIPEDIA READER (Canonical Title Synced Across Devices)
+      // WIKIPEDIA READER
       // ======================================================================
       window.launchWiki = async function (rawTitle, lang, broadcast) {
         window.hideHome();
         await window.loadWiki(rawTitle, lang, broadcast);
       };
 
-      window.loadWiki = async function (rawTitle, lang, broadcast) {
+      window.loadWiki = async function (rawTitle, lang, broadcast, targetScrollRatio) {
         const cleanTitle = String(rawTitle || '').trim() || 'Wikipedia:Featured_articles';
         const wikiLang = (lang || 'en').toLowerCase();
 
         activeView = 'wiki';
-        wikiReader.classList.add('visible');
+        mediaLayer.classList.remove('visible');
+        mediaVideo.pause();
         frame.classList.remove('visible');
+        wikiReader.classList.add('visible');
         wikiTitleEl.textContent = `Loading ${cleanTitle.replace(/_/g, ' ')}...`;
         wikiContentEl.innerHTML = '';
         updateTransform();
@@ -1181,33 +1529,18 @@
           const data = await res.json();
           if (data.error || !data.parse) {
             wikiTitleEl.textContent = 'Article not found';
-            wikiContentEl.textContent = `Could not find "${cleanTitle}" on ${wikiLang}.wikipedia.org.`;
             return;
           }
 
-          // Canonical title so Host and Guest always load the exact same resolved article
           const canonicalTitle = data.parse.title || cleanTitle;
           currentWiki = { title: canonicalTitle, lang: wikiLang };
-
-          if (broadcast && isHostOrLocal()) {
-            sendIfHost({ type: 'wiki', title: canonicalTitle, lang: wikiLang });
-          }
+          if (broadcast && isHostOrLocal()) broadcastToGuests({ type: 'wiki', title: canonicalTitle, lang: wikiLang });
 
           wikiTitleEl.textContent = canonicalTitle;
-
-          // Parse into detached container and strip broken inline styles / clutter
           const temp = document.createElement('div');
           temp.innerHTML = data.parse.text['*'] || '';
-
-          temp.querySelectorAll('style, script, .mw-editsection, .navbox, .navbox-styles, .vertical-navbox, .metadata, .ambox, .hatnote, .shortdescription, .sistersitebox, .portal').forEach((el) => {
-            el.remove();
-          });
-
-          // Remove inline widths/floats that break phone layouts
-          temp.querySelectorAll('[style]').forEach((el) => {
-            el.removeAttribute('style');
-          });
-
+          temp.querySelectorAll('style, script, .mw-editsection, .navbox, .navbox-styles, .vertical-navbox, .metadata, .ambox, .hatnote, .shortdescription, .sistersitebox, .portal').forEach((el) => el.remove());
+          temp.querySelectorAll('[style]').forEach((el) => el.removeAttribute('style'));
           temp.querySelectorAll('img').forEach((img) => {
             const src = img.getAttribute('src') || '';
             if (src.startsWith('//')) img.setAttribute('src', 'https:' + src);
@@ -1215,7 +1548,6 @@
             img.removeAttribute('height');
             img.setAttribute('loading', 'lazy');
           });
-
           temp.querySelectorAll('a[href]').forEach((a) => {
             const href = a.getAttribute('href') || '';
             if (href.startsWith('/wiki/')) {
@@ -1223,9 +1555,7 @@
               a.setAttribute('href', '#');
               a.addEventListener('click', (e) => {
                 e.preventDefault();
-                if (isHostOrLocal()) {
-                  window.loadWiki(target, wikiLang, true);
-                }
+                if (isHostOrLocal()) window.loadWiki(target, wikiLang, true);
               });
             } else if (!href.startsWith('#')) {
               a.setAttribute('target', '_blank');
@@ -1234,30 +1564,33 @@
           });
 
           wikiContentEl.innerHTML = '';
-          while (temp.firstChild) {
-            wikiContentEl.appendChild(temp.firstChild);
-          }
+          while (temp.firstChild) wikiContentEl.appendChild(temp.firstChild);
 
-          wikiReader.scrollTop = 0;
+          if (typeof targetScrollRatio === 'number') {
+            window.requestAnimationFrame(() => {
+              const maxScroll = Math.max(0, wikiReader.scrollHeight - wikiReader.clientHeight);
+              wikiReader.scrollTop = Math.max(0, Math.min(1, targetScrollRatio)) * maxScroll;
+            });
+          } else {
+            wikiReader.scrollTop = 0;
+          }
           refreshStatusLabel();
         } catch (_) {
           wikiTitleEl.textContent = 'Failed to load Wikipedia';
-          wikiContentEl.textContent = 'Check your internet connection and try again.';
         }
       };
 
       wikiReader.addEventListener('scroll', () => {
-        if (isRemote || rtcRole !== 'left' || !conn || !conn.open) return;
+        if (isRemote || rtcRole !== 'host' || guests.size === 0) return;
         const now = performance.now();
         if (now - lastScrollSentAt < SCROLL_THROTTLE_MS) return;
         lastScrollSentAt = now;
         const maxScroll = Math.max(0, wikiReader.scrollHeight - wikiReader.clientHeight);
-        const ratio = maxScroll > 0 ? wikiReader.scrollTop / maxScroll : 0;
-        conn.send({ type: 'wiki-scroll', ratio: ratio });
+        broadcastToGuests({ type: 'wiki-scroll', ratio: maxScroll > 0 ? wikiReader.scrollTop / maxScroll : 0 });
       }, { passive: true });
 
       // ======================================================================
-      // YOUTUBE & URL LOADER
+      // URL & YOUTUBE LOADER
       // ======================================================================
       function extractYouTubeId(input) {
         const str = String(input || '').trim();
@@ -1275,10 +1608,9 @@
       };
 
       window.launchUrl = function (rawUrl, broadcast) {
-        const trimmed = String(rawUrl || '').trim();
-        if (!trimmed) return;
+        if (!String(rawUrl || '').trim()) return;
         window.hideHome();
-        window.loadUrl(trimmed, broadcast);
+        window.loadUrl(rawUrl, broadcast);
       };
 
       window.loadUrl = function (rawUrl, broadcast) {
@@ -1307,6 +1639,8 @@
 
         activeView = 'iframe';
         currentUrl = url;
+        mediaLayer.classList.remove('visible');
+        mediaVideo.pause();
         wikiReader.classList.remove('visible');
         frame.classList.add('visible');
         frame.src = url;
@@ -1314,49 +1648,129 @@
         scrollY = 0;
         updateTransform();
 
-        if (broadcast && isHostOrLocal()) {
-          sendIfHost({ type: 'url', url: url });
-        }
+        if (broadcast && isHostOrLocal()) broadcastToGuests({ type: 'url', url: url });
       };
 
       // ======================================================================
-      // WEBRTC / PEERJS
+      // WEBRTC / PEERJS MULTI-GUEST
       // ======================================================================
       function sanitizeRoom(raw) {
-        return String(raw || '')
-          .trim()
-          .toLowerCase()
-          .replace(/[^a-z0-9-_]/g, '-')
-          .replace(/-+/g, '-')
-          .replace(/^-|-$/g, '') || 'fold-room-1';
+        return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'fold-room-1';
       }
 
       function clearRetry() {
-        if (retryTimer) {
-          clearTimeout(retryTimer);
-          retryTimer = null;
-        }
+        if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
       }
 
-      function setRtcUI(connected) {
-        btnRtcHost.disabled = connected;
-        btnRtcGuest.disabled = connected;
-        btnRtcDisconnect.style.display = connected ? 'inline-block' : 'none';
-        fabRtc.classList.toggle('active', connected);
+      function setRtcUI(active) {
+        btnRtcHost.disabled = active;
+        btnRtcGuest.disabled = active;
+        btnRtcDisconnect.style.display = active ? 'inline-block' : 'none';
+        fabRtc.classList.toggle('active', active);
       }
+
+      function renderGuestList() {
+        const count = guests.size;
+        hostGuestSummary.textContent = String(count);
+        guestCountBadge.textContent = String(count);
+        guestCountBadge.classList.toggle('visible', rtcRole === 'host' && count > 0);
+        hostGuestsGroup.style.display = rtcRole === 'host' ? 'block' : 'none';
+        refreshStatusLabel();
+        renderWallMap();
+
+        guestListEl.innerHTML = '';
+
+        // Always include Host row so user can select & place Host on the visual grid
+        const hostRow = document.createElement('div');
+        hostRow.className = 'guest-row' + (selectedTargetId === 'host' ? ' selected' : '');
+        hostRow.onclick = () => { selectedTargetId = 'host'; renderGuestList(); };
+        hostRow.innerHTML = `<div class="guest-meta"><div class="guest-name">Host (This device)</div><div class="guest-sub">C${tileCol + 1} R${tileRow + 1} | LOCAL</div></div>`;
+        guestListEl.appendChild(hostRow);
+
+        if (count === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-guests';
+          empty.textContent = 'No guests connected yet.';
+          guestListEl.appendChild(empty);
+          return;
+        }
+
+        guests.forEach((g, id) => {
+          const row = document.createElement('div');
+          row.className = 'guest-row' + (selectedTargetId === id ? ' selected' : '');
+          row.onclick = () => { selectedTargetId = id; renderGuestList(); };
+
+          const meta = document.createElement('div');
+          meta.className = 'guest-meta';
+          const name = document.createElement('div');
+          name.className = 'guest-name';
+          name.textContent = g.name || 'Guest';
+          const sub = document.createElement('div');
+          sub.className = 'guest-sub';
+          sub.textContent = `C${g.col + 1} R${g.row + 1} | ${typeof g.latency === 'number' ? g.latency + 'ms' : '—'}`;
+          meta.appendChild(name);
+          meta.appendChild(sub);
+
+          const actions = document.createElement('div');
+          actions.className = 'guest-actions';
+
+          const kickBtn = document.createElement('button');
+          kickBtn.type = 'button';
+          kickBtn.className = 'btn btn-sm danger';
+          kickBtn.textContent = 'Kick';
+          kickBtn.onclick = (e) => {
+            e.stopPropagation();
+            try { g.conn.close(); } catch (_) {}
+            guests.delete(id);
+            renderGuestList();
+          };
+
+          actions.appendChild(kickBtn);
+          row.appendChild(meta);
+          row.appendChild(actions);
+          guestListEl.appendChild(row);
+        });
+      }
+
+      window.pingAllGuests = function () {
+        broadcastToGuests({ type: 'ping', ts: Date.now() });
+      };
+
+      window.resyncAllGuests = function () {
+        if (rtcRole !== 'host') return;
+        const maxWiki = Math.max(0, wikiReader.scrollHeight - wikiReader.clientHeight);
+        broadcastToGuests({
+          type: 'snapshot',
+          activeView: activeView,
+          layoutMode: layoutMode,
+          gridCols: gridCols,
+          gridRows: gridRows,
+          bx: bezelX,
+          by: bezelY,
+          mediaFit: mediaFit,
+          photo: activeView === 'photo' ? currentPhotoDataUrl : '',
+          url: currentUrl,
+          wiki: currentWiki,
+          wikiRatio: maxWiki > 0 ? wikiReader.scrollTop / maxWiki : 0,
+          guide: guideVisible
+        });
+      };
 
       window.disconnectRtc = function () {
         manualDisconnect = true;
         clearRetry();
-        if (conn) { try { conn.close(); } catch (_) {} conn = null; }
+        guests.forEach((g) => { try { g.conn.close(); } catch (_) {} });
+        guests.clear();
+        if (hostConn) { try { hostConn.close(); } catch (_) {} hostConn = null; }
         if (peer) { try { peer.destroy(); } catch (_) {} peer = null; }
         rtcRole = null;
+        selectedTargetId = 'host';
         setRtcUI(false);
+        renderGuestList();
         setRtcStatus('Disconnected.', 'OFFLINE');
-        refreshStatusLabel();
       };
 
-      window.connectRtc = function (side) {
+      window.connectRtc = function (role) {
         if (typeof Peer === 'undefined') {
           setRtcStatus('PeerJS failed to load.', 'ERROR');
           return;
@@ -1364,10 +1778,9 @@
 
         window.disconnectRtc();
         manualDisconnect = false;
-        rtcRole = side;
+        rtcRole = role;
         room = sanitizeRoom(roomInput.value);
         roomInput.value = room;
-        window.setSide(side, false);
 
         const hostId = `${PEER_PREFIX}${room}-host`;
         const guestId = `${PEER_PREFIX}${room}-guest-${Math.floor(Math.random() * 100000)}`;
@@ -1375,17 +1788,54 @@
         btnRtcHost.disabled = true;
         btnRtcGuest.disabled = true;
 
-        if (side === 'left') {
-          setRtcStatus(`Host ready in "${room}". Waiting for Guest...`, 'WAITING');
+        if (role === 'host') {
+          setTilePosition(0, 0);
+          setRtcStatus(`Host ready in "${room}". Waiting for guests...`, 'HOSTING');
           peer = new Peer(hostId);
-          peer.on('connection', (incoming) => {
-            if (conn && conn.open) { incoming.close(); return; }
-            bindChannel(incoming);
+
+          peer.on('open', () => {
+            setRtcUI(true);
+            renderGuestList();
           });
+
+          peer.on('connection', (incoming) => {
+            const id = incoming.peer;
+            const slotIdx = Math.min(gridCols * gridRows - 1, guests.size + 1);
+            const entry = {
+              conn: incoming,
+              name: 'Guest',
+              col: slotIdx % gridCols,
+              row: Math.floor(slotIdx / gridCols),
+              latency: null
+            };
+            guests.set(id, entry);
+
+            incoming.on('open', () => {
+              renderGuestList();
+              incoming.send({ type: 'set-tile', col: entry.col, row: entry.row });
+              window.resyncAllGuests();
+              setRtcStatus(`${guests.size} guest(s) connected in "${room}".`, 'LIVE');
+            });
+
+            incoming.on('data', (msg) => {
+              if (!msg || typeof msg !== 'object') return;
+              if (msg.type === 'hello') {
+                entry.name = String(msg.name || 'Guest').slice(0, 24);
+                renderGuestList();
+              } else if (msg.type === 'pong' && typeof msg.ts === 'number') {
+                entry.latency = Math.max(0, Date.now() - msg.ts);
+                renderGuestList();
+              }
+            });
+
+            incoming.on('close', () => {
+              guests.delete(id);
+              renderGuestList();
+            });
+          });
+
           peer.on('error', (err) => {
-            setRtcStatus(err && err.type === 'unavailable-id'
-              ? `Room "${room}" already has a Host.`
-              : `Error: ${err && err.message ? err.message : err}`, 'ERROR');
+            setRtcStatus(err && err.type === 'unavailable-id' ? `Room "${room}" already has a Host.` : `Error: ${err.message || err}`, 'ERROR');
             setRtcUI(false);
           });
         } else {
@@ -1396,7 +1846,7 @@
             if (err && err.type === 'peer-unavailable') {
               scheduleGuestRetry(hostId);
             } else {
-              setRtcStatus(`Error: ${err && err.message ? err.message : err}`, 'ERROR');
+              setRtcStatus(`Error: ${err.message || err}`, 'ERROR');
               setRtcUI(false);
             }
           });
@@ -1406,59 +1856,91 @@
       function attemptGuestConnect(hostId) {
         if (manualDisconnect || !peer || peer.destroyed) return;
         const c = peer.connect(hostId, { reliable: true });
-        bindChannel(c, hostId);
-      }
-
-      function scheduleGuestRetry(hostId) {
-        clearRetry();
-        if (manualDisconnect || rtcRole !== 'right') return;
-        setRtcStatus(`Waiting for Host in "${room}"...`, 'RETRYING');
-        retryTimer = setTimeout(() => attemptGuestConnect(hostId), GUEST_RETRY_MS);
-      }
-
-      function bindChannel(c, retryHostId) {
-        conn = c;
+        hostConn = c;
 
         c.on('open', () => {
           clearRetry();
           setRtcUI(true);
           refreshStatusLabel();
-
-          if (rtcRole === 'left') {
-            setRtcStatus(`Guest connected in "${room}".`, 'LIVE');
-            conn.send({
-              type: 'snapshot',
-              activeView: activeView,
-              layoutMode: layoutMode,
-              url: currentUrl,
-              wiki: currentWiki,
-              bezel: bezelShift,
-              guide: guideVisible
-            });
-          } else {
-            setRtcStatus(`Synced with Host in "${room}".`, 'LIVE');
-            window.hideHome();
-          }
+          setRtcStatus(`Connected to Host in "${room}".`, 'LIVE');
+          c.send({ type: 'hello', name: String(deviceNameInput.value || 'Guest').trim().slice(0, 24) });
         });
 
         c.on('data', (msg) => {
-          if (rtcRole !== 'right' || !msg || typeof msg !== 'object') return;
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.type === 'ping') { c.send({ type: 'pong', ts: msg.ts }); return; }
+
+          if (msg.type === 'video-start') {
+            incomingVideo = { mime: msg.mime || 'video/mp4', size: msg.size || 0, received: 0, chunks: [] };
+            showTransfer('Receiving video (0%)...');
+            return;
+          }
+          if (msg.type === 'video-chunk' && incomingVideo) {
+            incomingVideo.chunks.push(msg.data);
+            incomingVideo.received += msg.data.byteLength || 0;
+            const pct = incomingVideo.size > 0 ? Math.min(100, Math.round((incomingVideo.received / incomingVideo.size) * 100)) : 0;
+            showTransfer(`Receiving video (${pct}%)...`);
+            return;
+          }
+          if (msg.type === 'video-end' && incomingVideo) {
+            const blob = new Blob(incomingVideo.chunks, { type: incomingVideo.mime });
+            if (currentVideoObjectUrl) URL.revokeObjectURL(currentVideoObjectUrl);
+            currentVideoObjectUrl = URL.createObjectURL(blob);
+            incomingVideo = null;
+            hideTransfer();
+            displayVideo(currentVideoObjectUrl);
+            window.hideHome();
+            return;
+          }
+
           withRemoteGuard(() => {
             switch (msg.type) {
               case 'snapshot':
                 if (msg.layoutMode) window.setLayoutMode(msg.layoutMode, false);
-                if (typeof msg.bezel === 'number') window.updateBezel(msg.bezel, false);
+                if (typeof msg.gridCols === 'number') window.setGridSize(msg.gridCols, msg.gridRows, false);
+                if (typeof msg.bx === 'number') window.updateBezel(msg.bx, msg.by, false);
+                if (msg.mediaFit) { mediaFit = msg.mediaFit; applyMediaFit(); }
                 if (typeof msg.guide === 'boolean' && msg.guide !== guideVisible) window.toggleGuide(false);
-                if (msg.activeView === 'wiki' && msg.wiki) {
-                  window.loadWiki(msg.wiki.title, msg.wiki.lang, false);
+                if (msg.activeView === 'photo' && msg.photo) {
+                  displayPhoto(msg.photo);
                   window.hideHome();
-                } else if (msg.url) {
+                } else if (msg.activeView === 'wiki' && msg.wiki) {
+                  window.loadWiki(msg.wiki.title, msg.wiki.lang, false, msg.wikiRatio);
+                  window.hideHome();
+                } else if (msg.activeView === 'iframe' && msg.url) {
                   window.loadUrl(msg.url, false);
                   window.hideHome();
                 }
                 break;
+              case 'set-tile':
+                window.setTilePosition(msg.col, msg.row);
+                break;
+              case 'grid-size':
+                window.setGridSize(msg.cols, msg.rows, false);
+                break;
               case 'layout-mode':
                 window.setLayoutMode(msg.mode, false);
+                break;
+              case 'bezel':
+                window.updateBezel(msg.bx, msg.by, false);
+                break;
+              case 'media-fit':
+                mediaFit = msg.fit;
+                applyMediaFit();
+                break;
+              case 'photo':
+                displayPhoto(msg.dataUrl);
+                window.hideHome();
+                break;
+              case 'video-sync':
+                if (Math.abs(mediaVideo.currentTime - msg.time) > MEDIA_DRIFT_THRESHOLD) {
+                  mediaVideo.currentTime = msg.time;
+                }
+                if (msg.action === 'play') mediaVideo.play().catch(() => {});
+                if (msg.action === 'pause') mediaVideo.pause();
+                break;
+              case 'go-home':
+                window.goHome(false);
                 break;
               case 'wiki':
                 window.loadWiki(msg.title, msg.lang, false);
@@ -1469,21 +1951,9 @@
                 wikiReader.scrollTop = Math.max(0, Math.min(1, msg.ratio)) * maxScroll;
                 break;
               }
-              case 'iframe-scroll-ratio': {
-                try {
-                  const win = frame.contentWindow;
-                  const doc = win.document.documentElement;
-                  const maxScroll = Math.max(0, doc.scrollHeight - win.innerHeight);
-                  win.scrollTo(0, Math.max(0, Math.min(1, msg.ratio)) * maxScroll);
-                } catch (_) {}
-                break;
-              }
               case 'url':
                 window.loadUrl(msg.url, false);
                 window.hideHome();
-                break;
-              case 'bezel':
-                window.updateBezel(msg.value, false);
                 break;
               case 'guide':
                 if (typeof msg.visible === 'boolean' && msg.visible !== guideVisible) window.toggleGuide(false);
@@ -1500,22 +1970,25 @@
           setRtcUI(false);
           refreshStatusLabel();
           if (manualDisconnect) return;
-          if (rtcRole === 'right' && retryHostId) {
-            scheduleGuestRetry(retryHostId);
-          } else {
-            setRtcStatus('Guest disconnected. Waiting...', 'WAITING');
-          }
+          scheduleGuestRetry(hostId);
         });
       }
 
-      window.copyShareLink = function (side) {
+      function scheduleGuestRetry(hostId) {
+        clearRetry();
+        if (manualDisconnect || rtcRole !== 'guest') return;
+        setRtcStatus(`Waiting for Host in "${room}"...`, 'RETRYING');
+        retryTimer = setTimeout(() => attemptGuestConnect(hostId), GUEST_RETRY_MS);
+      }
+
+      window.copyShareLink = function (role) {
         const r = sanitizeRoom(roomInput.value);
         const url = new URL(window.location.href);
         url.searchParams.set('mode', 'webrtc');
         url.searchParams.set('room', r);
-        url.searchParams.set('side', side);
+        url.searchParams.set('role', role);
         const text = url.toString();
-        const btn = document.getElementById(side === 'left' ? 'btnCopyLeft' : 'btnCopyRight');
+        const btn = document.getElementById(role === 'host' ? 'btnCopyLeft' : 'btnCopyRight');
 
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(() => {
@@ -1528,21 +2001,19 @@
         }
       };
 
-      // ======================================================================
-      // URL QUERY AUTO-START
-      // ======================================================================
       const params = new URLSearchParams(window.location.search);
       const qMode = (params.get('mode') || '').toLowerCase();
       const qRoom = params.get('room');
-      const qSide = (params.get('side') || '').toLowerCase();
+      const qRole = (params.get('role') || params.get('side') || '').toLowerCase();
       const qUrl = params.get('url');
 
       if (qRoom) roomInput.value = sanitizeRoom(qRoom);
       if (qUrl) window.launchUrl(qUrl, false);
-      if (qSide === 'left' || qSide === 'right') window.setSide(qSide, false);
 
-      if (qMode === 'webrtc' && (qSide === 'left' || qSide === 'right')) {
-        window.connectRtc(qSide);
+      if (qMode === 'webrtc' && (qRole === 'host' || qRole === 'left')) {
+        window.connectRtc('host');
+      } else if (qMode === 'webrtc' && (qRole === 'guest' || qRole === 'right')) {
+        window.connectRtc('guest');
       }
     })();
   </script>
