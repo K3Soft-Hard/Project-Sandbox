@@ -39,12 +39,13 @@
     }
 
     /* ======================================================================
-       DISPLAY ENGINE (200vw + bezelGap Iframe Viewport)
+       DISPLAY ENGINE (200vw + bezelGap)
        ====================================================================== */
     #viewport {
       position: relative;
       width: 100vw;
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       z-index: 1;
       background: var(--bg);
@@ -55,7 +56,7 @@
       top: 0;
       left: 0;
       width: 200vw;
-      height: 100vh;
+      height: 100%;
       border: none;
       background: #ffffff;
       transform: translateX(0px);
@@ -63,7 +64,83 @@
       z-index: 1;
     }
 
-    /* Alignment Guide Line (never blocks clicks) */
+    /* Native Synced Wikipedia Reader (supports exact scroll sync across phones) */
+    #wikiReader {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      background: #0d0d0f;
+      color: #e4e4e7;
+      z-index: 2;
+      display: none;
+    }
+
+    #wikiReader.visible {
+      display: block;
+    }
+
+    #wikiStage {
+      width: 200vw;
+      min-height: 100%;
+      transform: translateX(0px);
+      transition: transform 0.25s cubic-bezier(0.2, 1, 0.3, 1);
+      padding: 28px 6vw 120px 6vw;
+      font-size: 1.05rem;
+      line-height: 1.68;
+      column-count: 2;
+      column-gap: 8vw;
+      column-rule: 1px solid #27272a;
+    }
+
+    #wikiStage.single-col {
+      width: 100vw;
+      column-count: 1;
+      padding: 24px 18px 120px 18px;
+    }
+
+    #wikiStage h1 {
+      column-span: all;
+      margin: 0 0 12px 0;
+      font-size: clamp(1.6rem, 5vw, 2.6rem);
+      line-height: 1.15;
+      color: #ffffff;
+      border-bottom: 1px solid #27272a;
+      padding-bottom: 10px;
+    }
+
+    #wikiStage h2, #wikiStage h3, #wikiStage h4 {
+      color: #ffffff;
+      margin-top: 1.3em;
+      margin-bottom: 0.4em;
+      break-after: avoid;
+    }
+
+    #wikiStage a {
+      color: #60a5fa;
+      text-decoration: none;
+      border-bottom: 1px dotted #3b82f6;
+    }
+
+    #wikiStage img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+    }
+
+    #wikiStage table, #wikiStage .infobox, #wikiStage .navbox {
+      max-width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-size: 0.88rem;
+      border-collapse: collapse;
+    }
+
+    /* Alignment Guide Line */
     #guide {
       position: fixed;
       top: 0;
@@ -77,20 +154,42 @@
       opacity: 0.85;
     }
 
+    /* Passive Guest Status Chip */
+    #guestHud {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 1600;
+      background: rgba(18, 18, 18, 0.9);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #guestHud.visible {
+      display: flex;
+    }
+
     /* ======================================================================
        DRAGGABLE SETTINGS BUTTON
        ====================================================================== */
     #masterToggle {
       position: fixed;
-      bottom: 24px;
-      right: 20px;
-      width: 52px;
-      height: 52px;
-      border-radius: 16px;
+      bottom: 20px;
+      right: 16px;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
       border: 1px solid var(--border-strong);
       background: var(--surface-elevated);
       color: var(--text);
-      font-size: 20px;
+      font-size: 19px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -111,14 +210,14 @@
        ====================================================================== */
     #miniScroll {
       position: fixed;
-      right: 16px;
+      right: 12px;
       top: 50%;
       transform: translateY(-50%);
       display: none;
       flex-direction: column;
-      gap: 8px;
-      padding: 8px;
-      border-radius: 18px;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 16px;
       background: var(--surface);
       border: 1px solid var(--border-strong);
       z-index: 1200;
@@ -127,13 +226,13 @@
     }
 
     .scroll-pill {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
       color: var(--text);
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 600;
       display: flex;
       align-items: center;
@@ -149,23 +248,26 @@
     }
 
     /* ======================================================================
-       MAIN CONTROL SHEET
+       MAIN CONTROL SHEET (Strict mobile-safe width & scrolling)
        ====================================================================== */
     #controls {
       position: fixed;
-      bottom: 20px;
+      bottom: 12px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(350px, calc(100vw - 24px));
-      max-height: calc(100vh - 48px);
+      width: calc(100vw - 16px);
+      max-width: 360px;
+      max-height: calc(100dvh - 24px);
       overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
       background: var(--surface);
       border: 1px solid var(--border-strong);
-      border-radius: 20px;
-      padding: 18px;
+      border-radius: 16px;
+      padding: 12px;
       z-index: 1500;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
       pointer-events: auto;
     }
 
@@ -179,25 +281,31 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 10px;
+      min-width: 0;
+    }
+
+    .panel-title {
+      min-width: 0;
+      flex: 1;
     }
 
     .panel-title h1 {
       margin: 0;
-      font-size: 1rem;
+      font-size: 0.94rem;
       font-weight: 700;
       letter-spacing: -0.01em;
     }
 
     .status-line {
       margin-top: 2px;
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-family: var(--font-mono);
       color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 240px;
     }
 
     .status-line.ok { color: #4ade80; }
@@ -205,9 +313,10 @@
     .status-line.err { color: #f87171; }
 
     .close-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
       color: var(--text-muted);
@@ -222,75 +331,92 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 4px;
-      padding: 4px;
+      padding: 3px;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 14px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      width: 100%;
     }
 
     .seg-btn {
-      padding: 9px 10px;
-      border: none;
-      border-radius: 8px;
+      padding: 7px 6px;
+      border: 1px solid transparent;
+      border-radius: 7px;
       background: transparent;
       color: var(--text-muted);
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       font-weight: 600;
       font-family: inherit;
       cursor: pointer;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .seg-btn.active {
       background: var(--surface-elevated);
       color: var(--text);
-      border: 1px solid var(--border-strong);
+      border-color: var(--border-strong);
     }
 
     .section-box {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
+      border-radius: 10px;
+      padding: 9px;
+      margin-bottom: 8px;
+      width: 100%;
+      min-width: 0;
     }
 
     .section-label {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.72rem;
+      gap: 6px;
+      font-size: 0.66rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--text-muted);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .btn-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 6px;
+      width: 100%;
+      min-width: 0;
     }
 
     .preset-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-top: 8px;
+      gap: 5px;
+      margin-top: 6px;
+      width: 100%;
+      min-width: 0;
     }
 
     .btn {
-      padding: 10px 12px;
-      border-radius: 10px;
+      padding: 8px 8px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
       color: var(--text);
-      font-size: 0.82rem;
+      font-size: 0.76rem;
       font-weight: 600;
       font-family: inherit;
       cursor: pointer;
       touch-action: manipulation;
+      min-width: 0;
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .btn:active {
@@ -298,8 +424,8 @@
     }
 
     .btn-sm {
-      padding: 7px 8px;
-      font-size: 0.74rem;
+      padding: 6px 6px;
+      font-size: 0.7rem;
       font-weight: 500;
     }
 
@@ -337,19 +463,28 @@
     }
 
     .input-row {
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
       gap: 6px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .input-row .btn {
+      width: auto;
+      padding-left: 12px;
+      padding-right: 12px;
     }
 
     input[type="text"] {
-      flex: 1;
       min-width: 0;
-      padding: 10px 12px;
-      border-radius: 10px;
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 0.84rem;
+      font-size: 0.78rem;
       font-family: var(--font-sans);
       outline: none;
     }
@@ -364,16 +499,17 @@
 
     input[type="range"] {
       width: 100%;
-      margin: 4px 0 0 0;
+      margin: 2px 0 0 0;
       accent-color: var(--primary);
       cursor: pointer;
     }
 
     .helper-text {
-      margin: 8px 0 0 0;
-      font-size: 0.74rem;
-      line-height: 1.4;
+      margin: 5px 0 0 0;
+      font-size: 0.68rem;
+      line-height: 1.35;
       color: var(--text-muted);
+      word-break: break-word;
     }
 
     .rtc-panel {
@@ -384,13 +520,6 @@
       display: block;
     }
 
-    .rtc-links {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
     .empty-state {
       position: absolute;
       inset: 0;
@@ -399,9 +528,9 @@
       justify-content: center;
       background: var(--bg);
       color: var(--text-muted);
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       text-align: center;
-      padding: 24px;
+      padding: 20px;
       z-index: 0;
     }
   </style>
@@ -410,9 +539,15 @@
 
   <div id="guide"></div>
 
+  <!-- Minimal Guest Status Chip (shown when Right Phone is acting as passive display) -->
+  <div id="guestHud">
+    <span id="guestHudText">DISPLAY MODE</span>
+    <button class="btn btn-sm" type="button" style="width:auto; padding:3px 7px;" onclick="toggleMainUI()">Menu</button>
+  </div>
+
   <div id="viewport">
     <div class="empty-state">
-      Enter a URL, a YouTube Video ID, or pick an embed-friendly preset in Controls.
+      Open Controls to load a URL, YouTube video, or Synced Wikipedia article.
     </div>
     <iframe
       id="browser"
@@ -421,6 +556,14 @@
       allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
       allowfullscreen
     ></iframe>
+
+    <!-- Native Synced Wikipedia Reader -->
+    <div id="wikiReader">
+      <div id="wikiStage">
+        <h1 id="wikiTitle">Wikipedia</h1>
+        <div id="wikiContent"></div>
+      </div>
+    </div>
   </div>
 
   <!-- Draggable Settings Button -->
@@ -430,10 +573,10 @@
   <div id="miniScroll">
     <button class="scroll-pill" type="button" onclick="doScroll(-400)" aria-label="Scroll Up">&#8593;</button>
     <button class="scroll-pill" type="button" onclick="doScroll(400)" aria-label="Scroll Down">&#8595;</button>
-    <button class="scroll-pill" type="button" onclick="toggleMainUI()" style="font-size: 12px;">UI</button>
+    <button class="scroll-pill" type="button" onclick="toggleMainUI()" style="font-size: 11px;">UI</button>
   </div>
 
-  <!-- Main Controls Panel -->
+  <!-- Main Controls Panel (Host / Server controls both phones) -->
   <div id="controls">
     <div class="panel-header">
       <div class="panel-title">
@@ -446,44 +589,68 @@
     <!-- Mode Switcher -->
     <div class="segmented" role="tablist" aria-label="Operating Mode">
       <button id="modeNormalBtn" class="seg-btn active" type="button" onclick="setMode('normal')">Normal Mode</button>
-      <button id="modeRtcBtn" class="seg-btn" type="button" onclick="setMode('webrtc')">WebRTC Sync</button>
+      <button id="modeRtcBtn" class="seg-btn" type="button" onclick="setMode('webrtc')">WebRTC Server</button>
     </div>
 
-    <!-- WebRTC Pairing Panel -->
+    <!-- WebRTC Server Panel -->
     <div id="rtcPanel" class="section-box rtc-panel">
       <div class="section-label">
         <span>Room Pairing (PeerJS)</span>
         <span id="rtcBadge">OFFLINE</span>
       </div>
-      <div class="input-row" style="margin-bottom: 8px;">
+      <div class="input-row" style="margin-bottom: 6px;">
         <input id="roomInput" class="mono" type="text" value="fold-room-1" placeholder="room-id" autocomplete="off" autocapitalize="none" spellcheck="false" />
         <button id="btnRtcDisconnect" class="btn danger" type="button" onclick="disconnectRtc()" style="display: none;">Stop</button>
       </div>
       <div class="btn-row">
-        <button id="btnRtcHost" class="btn primary" type="button" onclick="connectRtc('left')">Host (Left)</button>
-        <button id="btnRtcGuest" class="btn" type="button" onclick="connectRtc('right')">Guest (Right)</button>
+        <button id="btnRtcHost" class="btn primary" type="button" onclick="connectRtc('left')">Start Server (Left)</button>
+        <button id="btnRtcGuest" class="btn" type="button" onclick="connectRtc('right')">Join Display (Right)</button>
       </div>
-      <div class="rtc-links">
-        <button id="btnCopyLeft" class="btn btn-sm" type="button" onclick="copyShareLink('left')">Copy Left Link</button>
-        <button id="btnCopyRight" class="btn btn-sm" type="button" onclick="copyShareLink('right')">Copy Right Link</button>
+      <div class="preset-grid">
+        <button id="btnCopyLeft" class="btn btn-sm" type="button" onclick="copyShareLink('left')">Copy Server Link</button>
+        <button id="btnCopyRight" class="btn btn-sm" type="button" onclick="copyShareLink('right')">Copy Display Link</button>
       </div>
       <p class="helper-text" id="rtcStatusText">
-        Syncs URL, YouTube embed, side, bezel gap, seam guide, and scroll pad steps.
+        The Server (Left) controls both phones. The Display (Right) mirrors automatically.
       </p>
+    </div>
+
+    <!-- Simple Server View Mode (Full Page vs Dual Split) -->
+    <div class="section-box">
+      <div class="section-label"><span>Server Display View</span></div>
+      <div class="btn-row">
+        <button id="btnViewSplit" class="btn active" type="button" onclick="setViewMode('split')">Split (Dual)</button>
+        <button id="btnViewFull" class="btn" type="button" onclick="setViewMode('full')">Full Page (100vw)</button>
+      </div>
+      <p class="helper-text">Use <strong>Full Page</strong> on the server to read/control easily while the second phone displays the right half.</p>
+    </div>
+
+    <!-- Synced Wikipedia Reader -->
+    <div class="section-box">
+      <div class="section-label"><span>Synced Wikipedia Reader</span></div>
+      <div class="input-row">
+        <input id="wikiInput" type="text" placeholder="Article (e.g. Solar eclipse)" onkeyup="if(event.key==='Enter') loadWiki(this.value, 'en', true)" />
+        <button class="btn primary" type="button" onclick="loadWiki(document.getElementById('wikiInput').value, 'en', true)">Read</button>
+      </div>
+      <div class="preset-grid">
+        <button class="btn btn-sm" type="button" onclick="loadWiki('James Webb Space Telescope', 'en', true)">JWST (EN)</button>
+        <button class="btn btn-sm" type="button" onclick="loadWiki('Bratislava', 'sk', true)">Bratislava (SK)</button>
+      </div>
+      <p class="helper-text">Loads directly via Wikipedia API so vertical scrolling stays 100% synced on both phones.</p>
     </div>
 
     <!-- Address Bar + Presets -->
     <div class="section-box">
-      <div class="section-label"><span>URL or YouTube Link</span></div>
+      <div class="section-label"><span>URL or Iframe Preset</span></div>
       <div class="input-row">
-        <input type="text" id="urlInput" placeholder="example.com or YouTube link/ID" onkeyup="if(event.key==='Enter') loadUrl(this.value, true)" />
+        <input type="text" id="urlInput" placeholder="example.com or YT link" onkeyup="if(event.key==='Enter') loadUrl(this.value, true)" />
         <button class="btn primary" type="button" onclick="loadUrl(document.getElementById('urlInput').value, true)">GO</button>
       </div>
       <div class="preset-grid">
-        <button class="btn btn-sm" type="button" onclick="loadUrl('https://en.wikipedia.org/wiki/Main_Page', true)">Wikipedia</button>
         <button class="btn btn-sm" type="button" onclick="loadUrl('https://www.openstreetmap.org/export/embed.html?bbox=-180%2C-60%2C180%2C75&layer=mapnik', true)">OpenStreetMap</button>
         <button class="btn btn-sm" type="button" onclick="loadUrl('https://archive.org/', true)">Archive.org</button>
         <button class="btn btn-sm" type="button" onclick="loadUrl('https://www.example.com/', true)">Example.com</button>
+        <button class="btn btn-sm" type="button" onclick="loadWiki('Main_Page', 'en', true)">Wiki Home</button>
       </div>
     </div>
 
@@ -491,29 +658,22 @@
     <div class="section-box">
       <div class="section-label"><span>YouTube Embed Bypass</span></div>
       <div class="input-row">
-        <input type="text" id="ytInput" class="mono" placeholder="Video ID (e.g. jfKfPfyJRdk) or URL" onkeyup="if(event.key==='Enter') openYouTube(this.value, true)" />
+        <input type="text" id="ytInput" class="mono" placeholder="ID (jfKfPfyJRdk)" onkeyup="if(event.key==='Enter') openYouTube(this.value, true)" />
         <button class="btn primary" type="button" onclick="openYouTube(document.getElementById('ytInput').value, true)">Play</button>
       </div>
-      <p class="helper-text">Uses <code>youtube-nocookie.com/embed/ID</code> so it plays inside the iframe without being blocked.</p>
     </div>
 
-    <!-- Screen Side Selector -->
-    <div class="section-box">
-      <div class="section-label"><span>Screen Position</span></div>
-      <div class="btn-row">
-        <button id="btnLeft" class="btn active" type="button" onclick="setSide('left', true)">Left Screen</button>
-        <button id="btnRight" class="btn" type="button" onclick="setSide('right', true)">Right Screen</button>
-      </div>
-    </div>
-
-    <!-- Bezel Offset Slider -->
+    <!-- Screen Side & Bezel -->
     <div class="section-box">
       <div class="section-label">
         <span>Bezel Gap Offset</span>
         <span id="bezelVal" style="font-family: var(--font-mono); color: var(--text);">0px</span>
       </div>
       <input id="bezelSlider" type="range" min="0" max="200" value="0" oninput="updateBezel(this.value, true)" />
-      <p class="helper-text">Hides the pixels sitting behind the physical bezels between both phones.</p>
+      <div class="btn-row" style="margin-top: 8px;">
+        <button id="btnLeft" class="btn active" type="button" onclick="setSide('left', true)">Left Screen</button>
+        <button id="btnRight" class="btn" type="button" onclick="setSide('right', true)">Right Screen</button>
+      </div>
     </div>
 
     <!-- Bottom Utility Buttons -->
@@ -527,11 +687,19 @@
     (function () {
       'use strict';
 
-      const PEER_PREFIX = 'blf-v1-';
+      const PEER_PREFIX = 'blf-v2-';
       const GUEST_RETRY_MS = 2000;
+      const SCROLL_THROTTLE_MS = 24;
 
       const frame = document.getElementById('browser');
+      const wikiReader = document.getElementById('wikiReader');
+      const wikiStage = document.getElementById('wikiStage');
+      const wikiTitleEl = document.getElementById('wikiTitle');
+      const wikiContentEl = document.getElementById('wikiContent');
+
       const controls = document.getElementById('controls');
+      const guestHud = document.getElementById('guestHud');
+      const guestHudText = document.getElementById('guestHudText');
       const miniScroll = document.getElementById('miniScroll');
       const miniPadBtn = document.getElementById('miniPadBtn');
       const guide = document.getElementById('guide');
@@ -541,6 +709,7 @@
       const dragBtn = document.getElementById('masterToggle');
       const urlInput = document.getElementById('urlInput');
       const ytInput = document.getElementById('ytInput');
+      const wikiInput = document.getElementById('wikiInput');
       const statusIndicator = document.getElementById('statusIndicator');
 
       const modeNormalBtn = document.getElementById('modeNormalBtn');
@@ -553,9 +722,12 @@
       const btnRtcGuest = document.getElementById('btnRtcGuest');
       const btnRtcDisconnect = document.getElementById('btnRtcDisconnect');
 
-      let mode = 'normal';
-      let currentSide = 'left';
+      let mode = 'normal';          // 'normal' | 'webrtc'
+      let activeView = 'iframe';    // 'iframe' | 'wiki'
+      let viewMode = 'split';       // 'split' | 'full'
+      let currentSide = 'left';     // 'left' (Server) | 'right' (Display)
       let currentUrl = '';
+      let currentWiki = null;       // { title, lang }
       let bezelShift = 0;
       let scrollY = 0;
       let guideVisible = false;
@@ -567,12 +739,12 @@
       let manualDisconnect = false;
       let retryTimer = null;
       let isRemote = false;
+      let lastScrollSentAt = 0;
 
       // ======================================================================
       // DRAGGABLE TOGGLE BUTTON
       // ======================================================================
-      let isDragging = false;
-      let hasMoved = false;
+      let isDragging = false, hasMoved = false;
       let currentX = 0, currentY = 0, initialX = 0, initialY = 0, xOffset = 0, yOffset = 0;
 
       dragBtn.addEventListener('touchstart', dragStart, { passive: false });
@@ -635,6 +807,16 @@
         }
       }
 
+      function isHostOrNormal() {
+        return mode === 'normal' || rtcRole !== 'right';
+      }
+
+      function sendIfHost(payload) {
+        if (conn && conn.open && rtcRole === 'left') {
+          conn.send(payload);
+        }
+      }
+
       window.toggleMainUI = function () {
         controls.classList.toggle('hidden');
       };
@@ -655,13 +837,100 @@
 
         if (!isRtc) {
           disconnectRtc();
+          guestHud.classList.remove('visible');
           setStatus('NORMAL MODE | LOCAL', '');
         } else if (conn && conn.open) {
           setStatus(`WEBRTC LIVE | ${room}`, 'ok');
         } else {
-          setStatus('WEBRTC MODE | NOT CONNECTED', 'warn');
+          setStatus('WEBRTC SERVER | READY', 'warn');
         }
       };
+
+      window.setViewMode = function (nextViewMode) {
+        viewMode = nextViewMode === 'full' ? 'full' : 'split';
+        document.getElementById('btnViewSplit').classList.toggle('active', viewMode === 'split');
+        document.getElementById('btnViewFull').classList.toggle('active', viewMode === 'full');
+        updateTransform();
+      };
+
+      // ======================================================================
+      // SYNCED WIKIPEDIA READER (CORS-friendly MediaWiki API)
+      // ======================================================================
+      window.loadWiki = async function (rawTitle, lang, broadcast) {
+        const cleanTitle = String(rawTitle || '').trim() || 'Main_Page';
+        const wikiLang = lang || 'en';
+        activeView = 'wiki';
+        currentWiki = { title: cleanTitle, lang: wikiLang };
+        wikiInput.value = cleanTitle.replace(/_/g, ' ');
+        wikiReader.classList.add('visible');
+        frame.style.visibility = 'hidden';
+        wikiTitleEl.textContent = `Loading ${cleanTitle.replace(/_/g, ' ')}...`;
+        wikiContentEl.innerHTML = '';
+        updateTransform();
+
+        if (broadcast && isHostOrNormal()) {
+          sendIfHost({ type: 'wiki', title: cleanTitle, lang: wikiLang });
+        }
+
+        try {
+          const endpoint = `https://${wikiLang}.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(cleanTitle)}&prop=text|displaytitle&format=json&origin=*&redirects=1`;
+          const res = await fetch(endpoint);
+          const data = await res.json();
+          if (data.error || !data.parse) {
+            wikiTitleEl.textContent = 'Article not found';
+            wikiContentEl.textContent = `Could not find "${cleanTitle}" on ${wikiLang}.wikipedia.org.`;
+            setStatus('WIKI NOT FOUND', 'err');
+            return;
+          }
+
+          wikiTitleEl.innerHTML = data.parse.displaytitle || cleanTitle;
+          const html = data.parse.text['*'] || '';
+          wikiContentEl.innerHTML = html;
+
+          // Make relative Wikipedia links open inside the synced reader
+          wikiContentEl.querySelectorAll('a[href]').forEach((a) => {
+            const href = a.getAttribute('href') || '';
+            if (href.startsWith('/wiki/')) {
+              const targetTitle = decodeURIComponent(href.slice(6).split('#')[0]);
+              a.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (isHostOrNormal()) {
+                  window.loadWiki(targetTitle, wikiLang, true);
+                }
+              });
+            } else if (href.startsWith('#')) {
+              // allow local anchor
+            } else {
+              a.setAttribute('target', '_blank');
+              a.setAttribute('rel', 'noopener');
+            }
+          });
+
+          // Fix protocol-relative image URLs
+          wikiContentEl.querySelectorAll('img').forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (src.startsWith('//')) img.setAttribute('src', 'https:' + src);
+          });
+
+          wikiReader.scrollTop = 0;
+          setStatus(`WIKI SYNC | ${cleanTitle.slice(0, 18)}`, mode === 'webrtc' && conn && conn.open ? 'ok' : '');
+        } catch (err) {
+          wikiTitleEl.textContent = 'Failed to load Wikipedia';
+          wikiContentEl.textContent = 'Check your internet connection.';
+          setStatus('WIKI LOAD ERROR', 'err');
+        }
+      };
+
+      // Normalized scroll sync for Wikipedia reader (Host -> Display)
+      wikiReader.addEventListener('scroll', () => {
+        if (isRemote || rtcRole !== 'left' || !conn || !conn.open) return;
+        const now = performance.now();
+        if (now - lastScrollSentAt < SCROLL_THROTTLE_MS) return;
+        lastScrollSentAt = now;
+        const maxScroll = Math.max(0, wikiReader.scrollHeight - wikiReader.clientHeight);
+        const ratio = maxScroll > 0 ? wikiReader.scrollTop / maxScroll : 0;
+        conn.send({ type: 'wiki-scroll', ratio: ratio });
+      }, { passive: true });
 
       // ======================================================================
       // YOUTUBE ID PARSER & EMBED BYPASS
@@ -669,27 +938,15 @@
       function extractYouTubeId(input) {
         const str = String(input || '').trim();
         if (!str) return null;
-
-        // Raw 11-character YouTube Video ID
-        if (/^[a-zA-Z0-9_-]{11}$/.test(str)) {
-          return str;
-        }
-
-        // Standard watch?v=, youtu.be/, embed/, shorts/, live/
-        const patterns = [
-          /(?:youtube\.com\/watch\?.*v=|youtu\.be\/|youtube\.com\/embed\/|youtube-nocookie\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/
-        ];
-        for (const pattern of patterns) {
-          const match = str.match(pattern);
-          if (match && match[1]) return match[1];
-        }
-        return null;
+        if (/^[a-zA-Z0-9_-]{11}$/.test(str)) return str;
+        const match = str.match(/(?:youtube\.com\/watch\?.*v=|youtu\.be\/|youtube\.com\/embed\/|youtube-nocookie\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/);
+        return match && match[1] ? match[1] : null;
       }
 
       window.openYouTube = function (rawInput, broadcast) {
         const id = extractYouTubeId(rawInput);
         if (!id) {
-          setStatus('INVALID YOUTUBE ID / URL', 'err');
+          setStatus('INVALID YOUTUBE ID', 'err');
           return;
         }
         const embedUrl = `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1`;
@@ -698,25 +955,30 @@
       };
 
       // ======================================================================
-      // CORE BROWSER & BEZEL MATH
+      // CORE IFRAME & BEZEL MATH
       // ======================================================================
       window.loadUrl = function (rawUrl, broadcast) {
         const trimmed = String(rawUrl || '').trim();
         if (!trimmed) return;
 
-        // Automatically convert YouTube links or raw 11-char IDs into embed URLs
-        const ytId = extractYouTubeId(trimmed);
-        let url;
-        if (ytId) {
-          url = `https://www.youtube-nocookie.com/embed/${ytId}?rel=0&modestbranding=1&playsinline=1`;
-          ytInput.value = ytId;
-        } else if (!trimmed.startsWith('http://') && !trimmed.startsWith('https://')) {
-          url = 'https://' + trimmed;
-        } else {
-          url = trimmed;
+        // If user pastes a wikipedia.org URL, open in Synced Wikipedia Reader
+        const wikiMatch = trimmed.match(/https?:\/\/([a-z]{2,3})\.wikipedia\.org\/wiki\/([^#?]+)/i);
+        if (wikiMatch) {
+          window.loadWiki(decodeURIComponent(wikiMatch[2]), wikiMatch[1].toLowerCase(), broadcast);
+          return;
         }
 
+        const ytId = extractYouTubeId(trimmed);
+        const url = ytId
+          ? `https://www.youtube-nocookie.com/embed/${ytId}?rel=0&modestbranding=1&playsinline=1`
+          : (!trimmed.startsWith('http://') && !trimmed.startsWith('https://') ? 'https://' + trimmed : trimmed);
+
+        if (ytId) ytInput.value = ytId;
+
+        activeView = 'iframe';
         currentUrl = url;
+        wikiReader.classList.remove('visible');
+        frame.style.visibility = 'visible';
         frame.src = url;
         urlInput.value = url;
         scrollY = 0;
@@ -728,8 +990,8 @@
           setStatus('LOADED URL', '');
         }
 
-        if (broadcast && !isRemote && conn && conn.open) {
-          conn.send({ type: 'url', url: url });
+        if (broadcast && isHostOrNormal()) {
+          sendIfHost({ type: 'url', url: url });
         }
       };
 
@@ -747,9 +1009,8 @@
         }
         updateTransform();
 
-        if (broadcast && !isRemote && conn && conn.open) {
-          const opposite = currentSide === 'left' ? 'right' : 'left';
-          conn.send({ type: 'side', side: opposite });
+        if (broadcast && isHostOrNormal()) {
+          sendIfHost({ type: 'side', side: currentSide === 'left' ? 'right' : 'left' });
         }
       };
 
@@ -759,22 +1020,33 @@
         bezelText.textContent = bezelShift + 'px';
         updateTransform();
 
-        if (broadcast && !isRemote && conn && conn.open) {
-          conn.send({ type: 'bezel', value: bezelShift });
+        if (broadcast && isHostOrNormal()) {
+          sendIfHost({ type: 'bezel', value: bezelShift });
         }
       };
 
-      // FIXED BEZEL MATH:
-      // Canvas width = 200vw + bezelGap.
-      // Left screen shows:  [0 .. 100vw]
-      // Hidden under bezel: [100vw .. 100vw + bezelGap]
-      // Right screen shows: [100vw + bezelGap .. 200vw + bezelGap]
       function updateTransform() {
+        // Full Page view only applies to Left Phone / Server so Right Display stays right-half
+        const showFullOnThisPhone = (viewMode === 'full' && currentSide === 'left');
+
+        if (showFullOnThisPhone) {
+          frame.style.width = '100vw';
+          frame.style.transform = 'translateX(0px)';
+          wikiStage.classList.add('single-col');
+          wikiStage.style.transform = 'translateX(0px)';
+          return;
+        }
+
+        wikiStage.classList.remove('single-col');
         frame.style.width = `calc(200vw + ${bezelShift}px)`;
+        wikiStage.style.width = `calc(200vw + ${bezelShift}px)`;
+
         if (currentSide === 'left') {
           frame.style.transform = 'translateX(0px)';
+          wikiStage.style.transform = 'translateX(0px)';
         } else {
           frame.style.transform = `translateX(calc(-100vw - ${bezelShift}px))`;
+          wikiStage.style.transform = `translateX(calc(-100vw - ${bezelShift}px))`;
         }
       }
 
@@ -783,31 +1055,29 @@
         guide.style.display = guideVisible ? 'block' : 'none';
         guideBtn.classList.toggle('accent-active', guideVisible);
 
-        if (broadcast && !isRemote && conn && conn.open) {
-          conn.send({ type: 'guide', visible: guideVisible });
+        if (broadcast && isHostOrNormal()) {
+          sendIfHost({ type: 'guide', visible: guideVisible });
         }
       };
 
-      window.doScroll = function (offset, fromRemote) {
+      window.doScroll = function (offset) {
+        if (activeView === 'wiki') {
+          wikiReader.scrollTop = Math.max(0, wikiReader.scrollTop + offset);
+          return;
+        }
         scrollY = Math.max(0, scrollY + offset);
-        applyScrollY(scrollY);
-
-        if (!fromRemote && !isRemote && conn && conn.open) {
-          conn.send({ type: 'scroll', scrollY: scrollY });
-        }
-      };
-
-      function applyScrollY(y) {
-        scrollY = Math.max(0, Number(y) || 0);
         try {
           frame.contentWindow.scrollTo(0, scrollY);
         } catch (_) {
           setStatus('CROSS-ORIGIN SCROLL BLOCKED', 'warn');
         }
-      }
+        if (isHostOrNormal()) {
+          sendIfHost({ type: 'scroll', scrollY: scrollY });
+        }
+      };
 
       // ======================================================================
-      // WEBRTC / PEERJS SYNC ENGINE
+      // WEBRTC / PEERJS SERVER & PASSIVE DISPLAY
       // ======================================================================
       function sanitizeRoom(raw) {
         return String(raw || '')
@@ -843,16 +1113,13 @@
           peer = null;
         }
         setRtcConnectedUI(false);
+        guestHud.classList.remove('visible');
         setRtcStatus('Disconnected.', 'OFFLINE');
-        if (mode === 'webrtc') {
-          setStatus('WEBRTC MODE | DISCONNECTED', 'warn');
-        }
       };
 
       window.connectRtc = function (side) {
         if (typeof Peer === 'undefined') {
-          setRtcStatus('PeerJS failed to load. Check internet for signaling.', 'ERROR');
-          setStatus('PEERJS UNAVAILABLE', 'err');
+          setRtcStatus('PeerJS failed to load.', 'ERROR');
           return;
         }
 
@@ -870,12 +1137,12 @@
         btnRtcGuest.disabled = true;
 
         if (side === 'left') {
-          setRtcStatus(`Starting Host in "${room}"...`, 'HOSTING');
+          guestHud.classList.remove('visible');
+          setRtcStatus(`Server ready in "${room}". Waiting for Display...`, 'WAITING');
           peer = new Peer(hostId);
 
           peer.on('open', () => {
-            setRtcStatus(`Waiting for Guest to join "${room}"...`, 'WAITING');
-            setStatus(`WAITING FOR GUEST | ${room}`, 'warn');
+            setStatus(`SERVER WAITING | ${room}`, 'warn');
           });
 
           peer.on('connection', (incoming) => {
@@ -888,23 +1155,23 @@
 
           peer.on('error', (err) => {
             setRtcStatus(err && err.type === 'unavailable-id'
-              ? `Room "${room}" already has a Host.`
+              ? `Room "${room}" already has a Server.`
               : `Error: ${err && err.message ? err.message : err}`, 'ERROR');
             setRtcConnectedUI(false);
           });
         } else {
-          setRtcStatus(`Starting Guest for "${room}"...`, 'JOINING');
+          // Right Phone is a passive display
+          controls.classList.add('hidden');
+          guestHud.classList.add('visible');
+          guestHudText.textContent = `JOINING ${room}...`;
           peer = new Peer(guestId);
 
-          peer.on('open', () => {
-            attemptGuestConnect(hostId);
-          });
-
+          peer.on('open', () => attemptGuestConnect(hostId));
           peer.on('error', (err) => {
             if (err && err.type === 'peer-unavailable') {
               scheduleGuestRetry(hostId);
             } else {
-              setRtcStatus(`Error: ${err && err.message ? err.message : err}`, 'ERROR');
+              guestHudText.textContent = 'CONNECTION ERROR';
               setRtcConnectedUI(false);
             }
           });
@@ -913,7 +1180,7 @@
 
       function attemptGuestConnect(hostId) {
         if (manualDisconnect || !peer || peer.destroyed) return;
-        setRtcStatus(`Connecting to Host in "${room}"...`, 'CONNECTING');
+        guestHudText.textContent = `CONNECTING ${room}...`;
         const c = peer.connect(hostId, { reliable: true });
         bindChannel(c, hostId);
       }
@@ -921,7 +1188,7 @@
       function scheduleGuestRetry(hostId) {
         clearRetry();
         if (manualDisconnect || rtcRole !== 'right') return;
-        setRtcStatus(`Host not online in "${room}". Retrying...`, 'RETRYING');
+        guestHudText.textContent = `WAITING SERVER (${room})`;
         retryTimer = setTimeout(() => attemptGuestConnect(hostId), GUEST_RETRY_MS);
       }
 
@@ -931,46 +1198,57 @@
         c.on('open', () => {
           clearRetry();
           setRtcConnectedUI(true);
-          setRtcStatus(`Connected (${rtcRole.toUpperCase()}) in "${room}".`, 'LIVE');
-          setStatus(`WEBRTC LIVE | ${room}`, 'ok');
-
           if (rtcRole === 'left') {
+            setRtcStatus(`Display connected in "${room}".`, 'LIVE');
+            setStatus(`SERVER LIVE | ${room}`, 'ok');
             conn.send({
               type: 'snapshot',
+              activeView: activeView,
               url: currentUrl,
+              wiki: currentWiki,
               bezel: bezelShift,
-              guide: guideVisible,
-              scrollY: scrollY
+              guide: guideVisible
             });
+          } else {
+            guestHudText.textContent = `SYNCED: ${room}`;
+            controls.classList.add('hidden');
           }
         });
 
+        // Only the Right Phone (Display) listens to control commands from the Server
         c.on('data', (msg) => {
-          if (!msg || typeof msg !== 'object') return;
+          if (rtcRole !== 'right' || !msg || typeof msg !== 'object') return;
           withRemoteGuard(() => {
             switch (msg.type) {
               case 'snapshot':
-                if (msg.url) window.loadUrl(msg.url, false);
                 if (typeof msg.bezel === 'number') window.updateBezel(msg.bezel, false);
                 if (typeof msg.guide === 'boolean' && msg.guide !== guideVisible) window.toggleGuide(false);
-                if (typeof msg.scrollY === 'number') applyScrollY(msg.scrollY);
+                if (msg.activeView === 'wiki' && msg.wiki) {
+                  window.loadWiki(msg.wiki.title, msg.wiki.lang, false);
+                } else if (msg.url) {
+                  window.loadUrl(msg.url, false);
+                }
                 break;
+              case 'wiki':
+                window.loadWiki(msg.title, msg.lang, false);
+                break;
+              case 'wiki-scroll': {
+                const maxScroll = Math.max(0, wikiReader.scrollHeight - wikiReader.clientHeight);
+                wikiReader.scrollTop = Math.max(0, Math.min(1, msg.ratio)) * maxScroll;
+                break;
+              }
               case 'url':
                 window.loadUrl(msg.url, false);
-                break;
-              case 'side':
-                window.setSide(msg.side, false);
                 break;
               case 'bezel':
                 window.updateBezel(msg.value, false);
                 break;
               case 'guide':
-                if (typeof msg.visible === 'boolean' && msg.visible !== guideVisible) {
-                  window.toggleGuide(false);
-                }
+                if (typeof msg.visible === 'boolean' && msg.visible !== guideVisible) window.toggleGuide(false);
                 break;
               case 'scroll':
-                applyScrollY(msg.scrollY);
+                scrollY = Math.max(0, Number(msg.scrollY) || 0);
+                try { frame.contentWindow.scrollTo(0, scrollY); } catch (_) {}
                 break;
             }
           });
@@ -979,11 +1257,11 @@
         c.on('close', () => {
           setRtcConnectedUI(false);
           if (manualDisconnect) return;
-          setStatus('WEBRTC DROPPED', 'err');
           if (rtcRole === 'right' && retryHostId) {
             scheduleGuestRetry(retryHostId);
           } else {
-            setRtcStatus('Guest disconnected. Waiting...', 'WAITING');
+            setRtcStatus('Display disconnected. Waiting...', 'WAITING');
+            setStatus('DISPLAY DISCONNECTED', 'warn');
           }
         });
       }
