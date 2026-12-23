@@ -96,6 +96,7 @@
   <div class="row">
     <button id="saveRunBtn" type="button">Save &amp; Run</button>
     <button id="saveOnlyBtn" type="button">Save</button>
+    <button id="stripMdBtn" type="button">Strip MD</button>
     <span id="cached" hidden>
       <button id="runCachedBtn" type="button">Run Cached</button>
       <button id="clearCacheBtn" type="button">Clear</button>
@@ -111,6 +112,7 @@
     const codeArea = document.getElementById('codeArea');
     const saveRunBtn = document.getElementById('saveRunBtn');
     const saveOnlyBtn = document.getElementById('saveOnlyBtn');
+    const stripMdBtn = document.getElementById('stripMdBtn');
     const runCachedBtn = document.getElementById('runCachedBtn');
     const clearCacheBtn = document.getElementById('clearCacheBtn');
     const cached = document.getElementById('cached');
@@ -120,70 +122,4 @@
       status.textContent = msg;
     }
 
-    function updateCached() {
-      cached.hidden = !localStorage.getItem(CACHE_KEY);
-    }
-
-    function render(html) {
-      document.open();
-      document.write(html);
-      document.close();
-    }
-
-    fileInput.addEventListener('change', () => {
-      const file = fileInput.files && fileInput.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        codeArea.value = String(reader.result || '');
-        setStatus('Loaded: ' + file.name);
-      };
-      reader.readAsText(file);
-    });
-
-    saveOnlyBtn.addEventListener('click', () => {
-      const html = codeArea.value;
-      if (!html.trim()) return setStatus('Empty.');
-      try {
-        localStorage.setItem(CACHE_KEY, html);
-        updateCached();
-        setStatus('Saved.');
-      } catch {
-        setStatus('Save failed.');
-      }
-    });
-
-    saveRunBtn.addEventListener('click', () => {
-      const html = codeArea.value;
-      if (!html.trim()) return setStatus('Empty.');
-      try {
-        localStorage.setItem(CACHE_KEY, html);
-      } catch {}
-      render(html);
-    });
-
-    runCachedBtn.addEventListener('click', () => {
-      const html = localStorage.getItem(CACHE_KEY);
-      if (html) render(html);
-    });
-
-    clearCacheBtn.addEventListener('click', () => {
-      localStorage.removeItem(CACHE_KEY);
-      codeArea.value = '';
-      updateCached();
-      setStatus('Cleared.');
-    });
-
-    updateCached();
-    const params = new URLSearchParams(location.search);
-    const saved = localStorage.getItem(CACHE_KEY);
-    if (saved) {
-      if (params.get('autorun') === '1') {
-        render(saved);
-      } else {
-        codeArea.value = saved;
-      }
-    }
-  </script>
-</body>
-</html>
+    // Removes opening ```html / '''html / ``` fences and closing ``` / ''' / 
