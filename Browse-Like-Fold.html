@@ -69,7 +69,6 @@
     }
     #browser.visible { display: block; }
 
-    /* Uploaded Photo/Video Wall OR Live WebRTC Stream Receiver */
     #mediaLayer {
       position: fixed;
       inset: 0;
@@ -104,7 +103,6 @@
     #mediaPhoto.contain, #mediaVideo.contain, #streamVideo.contain { object-fit: contain; }
     #mediaPhoto.visible, #mediaVideo.visible, #streamVideo.visible { display: block; }
 
-    /* Live Stream Banner (shows briefly on Host/Guest while streaming) */
     #transferBar {
       position: fixed;
       top: 12px;
@@ -170,7 +168,7 @@
     #guideBottom { left: 0; right: 0; bottom: 0; height: 2px; }
 
     /* ======================================================================
-       HOMEPAGE (Media Upload placed directly on homepage, no overflow)
+       HOMEPAGE
        ====================================================================== */
     #homeScreen {
       position: fixed;
@@ -291,7 +289,6 @@
       cursor: pointer;
     }
 
-    /* Homepage Media Card */
     .home-media-card {
       width: 100%;
       margin-top: 12px;
@@ -436,7 +433,7 @@
     .scroll-pill { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border-strong); background: rgba(10, 14, 22, 0.9); color: #ffffff; font-size: 16px; cursor: pointer; }
 
     /* ======================================================================
-       MODAL SHEETS (Strict zero-overflow on mobile)
+       MODAL SHEETS
        ====================================================================== */
     .sheet-backdrop {
       position: fixed;
@@ -483,11 +480,14 @@
       margin-bottom: 7px;
     }
 
-    /* Hide advanced sections when Simple Mode is active */
+    /* Simple vs Advanced visibility */
+    .simple-only { display: block; }
     .adv-only { display: none; }
+    body.ui-advanced .simple-only { display: none; }
     body.ui-advanced .adv-only { display: block; }
 
     .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
     .input-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 
@@ -616,18 +616,17 @@
   </div>
 
   <!-- ======================================================================
-       HOMEPAGE (Search, YouTube, Media Upload, Shortcuts)
+       HOMEPAGE
        ====================================================================== -->
   <div id="homeScreen">
     <div class="home-top">
-      <div id="statusIndicator" class="status-pill">LOCAL | 2×1</div>
+      <div id="statusIndicator" class="status-pill">LOCAL | FIRST HALF</div>
       <button id="resumeBtn" class="btn" type="button" style="display:none; padding:6px 14px; border-radius:999px; font-size:0.74rem;" onclick="hideHome()">Resume</button>
     </div>
 
     <div class="home-center">
       <h1 class="home-brand">Browse Fold</h1>
 
-      <!-- Search / URL Bar -->
       <div class="search-pill">
         <input
           type="text"
@@ -639,7 +638,6 @@
         <button class="pill-go" type="button" onclick="launchUrl(document.getElementById('urlInput').value, true)">Go</button>
       </div>
 
-      <!-- YouTube Video Embed Row -->
       <div class="yt-bar">
         <span class="yt-tag">YT</span>
         <input
@@ -652,13 +650,11 @@
         <button class="yt-play" type="button" onclick="openYouTube(document.getElementById('ytInput').value, true)">Play</button>
       </div>
 
-      <!-- Media Upload & Live Stream directly on Homepage -->
       <div class="home-media-card">
         <button class="home-media-btn" type="button" onclick="triggerMediaUpload()">Upload Photo / Video</button>
         <button class="home-media-btn" id="homeStreamBtn" type="button" onclick="toggleHostScreenStream()">Live Stream Screen</button>
       </div>
 
-      <!-- Global Shortcuts -->
       <div class="shortcuts">
         <button class="shortcut" type="button" onclick="launchWiki('Wikipedia:Featured_articles', 'en', true)">
           <div class="shortcut-icon">W</div>
@@ -760,7 +756,6 @@
         </div>
       </div>
 
-      <!-- Visual 4x4 Grid Controller (Advanced Mode + Host) -->
       <div id="hostGuestsGroup" class="group adv-only" style="display:none;">
         <div class="group-label">
           <span>Grid Map (Tap Device &rarr; Tap Tile)</span>
@@ -781,12 +776,12 @@
         </div>
       </div>
 
-      <p class="note" id="rtcStatusText">Simple mode: enter the same Room ID, tap Start Host on one device and Join as Guest on the others.</p>
+      <p class="note" id="rtcStatusText">Enter the same Room ID, tap Start Host on one device and Join as Guest on the other.</p>
     </div>
   </div>
 
   <!-- ======================================================================
-       OPTIONS SHEET (Simple Mode vs Advanced Mode)
+       OPTIONS SHEET (Simple Mode: First Half / Second Half / Normal only)
        ====================================================================== -->
   <div id="optionsSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheets()">
     <div class="sheet">
@@ -811,31 +806,26 @@
         </div>
       </div>
 
-      <!-- Sync Mode: Load Page vs Live Stream from Host -->
+      <!-- SIMPLE MODE ONLY: First Half / Second Half / Normal -->
+      <div class="group simple-only">
+        <div class="group-label"><span>Screen View</span></div>
+        <div class="grid-3">
+          <button id="btnSimpleFirst" class="btn active" type="button" onclick="setSimpleView('first')">First Half</button>
+          <button id="btnSimpleSecond" class="btn" type="button" onclick="setSimpleView('second')">Second Half</button>
+          <button id="btnSimpleNormal" class="btn" type="button" onclick="setSimpleView('normal')">Normal</button>
+        </div>
+      </div>
+
+      <!-- Sync Mode (Always Visible) -->
       <div class="group">
         <div class="group-label"><span>How Guests Display Pages</span></div>
         <div class="grid-2">
           <button id="btnSyncLoad" class="btn active" type="button" onclick="setSyncMode('load', true)">Load Page</button>
           <button id="btnSyncStream" class="btn" type="button" onclick="setSyncMode('stream', true)">Stream from Host</button>
         </div>
-        <p class="note" id="syncModeNote"><strong>Load Page:</strong> each device opens the website or Wikipedia article. <strong>Stream from Host:</strong> captures and streams the Host screen directly over WebRTC so even blocked sites stay synced.</p>
       </div>
 
-      <!-- Quick Grid Size Presets -->
-      <div class="group">
-        <div class="group-label">
-          <span>Grid Size</span>
-          <span id="gridSizeLabel" style="color:#fff;">2 × 1</span>
-        </div>
-        <div class="grid-4">
-          <button class="btn btn-sm" type="button" onclick="setGridSize(2,1,true)">2×1</button>
-          <button class="btn btn-sm" type="button" onclick="setGridSize(2,2,true)">2×2</button>
-          <button class="btn btn-sm" type="button" onclick="setGridSize(3,3,true)">3×3</button>
-          <button class="btn btn-sm" type="button" onclick="setGridSize(4,4,true)">4×4</button>
-        </div>
-      </div>
-
-      <!-- Horizontal Bezel Gap -->
+      <!-- Horizontal Bezel Gap (Always Visible) -->
       <div class="group">
         <div class="group-label">
           <span>Bezel Gap</span>
@@ -854,7 +844,16 @@
       </div>
 
       <div class="group adv-only">
-        <div class="group-label"><span>Custom Grid (Cols × Rows)</span></div>
+        <div class="group-label">
+          <span>Grid Size (Cols × Rows)</span>
+          <span id="gridSizeLabel" style="color:#fff;">2 × 1</span>
+        </div>
+        <div class="grid-4" style="margin-bottom: 8px;">
+          <button class="btn btn-sm" type="button" onclick="setGridSize(2,1,true)">2×1</button>
+          <button class="btn btn-sm" type="button" onclick="setGridSize(2,2,true)">2×2</button>
+          <button class="btn btn-sm" type="button" onclick="setGridSize(3,3,true)">3×3</button>
+          <button class="btn btn-sm" type="button" onclick="setGridSize(4,4,true)">4×4</button>
+        </div>
         <div class="grid-2">
           <select id="gridColsSelect" onchange="setGridSize(this.value, document.getElementById('gridRowsSelect').value, true)">
             <option value="1">1 Col</option>
@@ -917,7 +916,7 @@
     (function () {
       'use strict';
 
-      const PEER_PREFIX = 'blf-v10-';
+      const PEER_PREFIX = 'blf-v11-';
       const GUEST_RETRY_MS = 2000;
       const SCROLL_THROTTLE_MS = 24;
       const VIDEO_CHUNK_SIZE = 65536;
@@ -1003,7 +1002,7 @@
       let peer = null;
       let hostConn = null;
       const guests = new Map();
-      const mediaCalls = new Map(); // guestId -> MediaConnection
+      const mediaCalls = new Map();
       let selectedTargetId = 'host';
       let rtcRole = null;
       let room = 'fold-room-1';
@@ -1017,6 +1016,54 @@
       deviceNameInput.value = /iPad|Tablet/i.test(ua) ? 'Tablet' : 'Phone';
 
       // ======================================================================
+      // SIMPLE MODE: FIRST HALF / SECOND HALF / NORMAL
+      // ======================================================================
+      window.setSimpleView = function (choice) {
+        if (choice === 'normal') {
+          layoutMode = 'sync';
+          gridCols = 1;
+          gridRows = 1;
+          tileCol = 0;
+          tileRow = 0;
+        } else if (choice === 'first') {
+          layoutMode = 'grid';
+          gridCols = 2;
+          gridRows = 1;
+          tileCol = 0;
+          tileRow = 0;
+        } else {
+          layoutMode = 'grid';
+          gridCols = 2;
+          gridRows = 1;
+          tileCol = 1;
+          tileRow = 0;
+        }
+
+        document.getElementById('btnSimpleFirst').classList.toggle('active', choice === 'first');
+        document.getElementById('btnSimpleSecond').classList.toggle('active', choice === 'second');
+        document.getElementById('btnSimpleNormal').classList.toggle('active', choice === 'normal');
+
+        document.getElementById('btnModeGrid').classList.toggle('active', layoutMode === 'grid');
+        document.getElementById('btnModeSync').classList.toggle('active', layoutMode === 'sync');
+        gridColsSelect.value = String(gridCols);
+        gridRowsSelect.value = String(gridRows);
+        gridSizeLabel.textContent = `${gridCols} × ${gridRows}`;
+        syncTileUI();
+        updateTransform();
+        refreshStatusLabel();
+        renderGuestList();
+      };
+
+      function syncSimpleViewButtons() {
+        const isNormal = layoutMode === 'sync';
+        const isFirst = !isNormal && gridCols === 2 && gridRows === 1 && tileCol === 0 && tileRow === 0;
+        const isSecond = !isNormal && gridCols === 2 && gridRows === 1 && tileCol === 1 && tileRow === 0;
+        document.getElementById('btnSimpleFirst').classList.toggle('active', isFirst);
+        document.getElementById('btnSimpleSecond').classList.toggle('active', isSecond);
+        document.getElementById('btnSimpleNormal').classList.toggle('active', isNormal);
+      }
+
+      // ======================================================================
       // SIMPLE / ADVANCED UI SEPARATION
       // ======================================================================
       window.setUiLevel = function (level) {
@@ -1024,6 +1071,7 @@
         document.body.classList.toggle('ui-advanced', uiLevel === 'advanced');
         document.getElementById('btnUiSimple').classList.toggle('active', uiLevel === 'simple');
         document.getElementById('btnUiAdvanced').classList.toggle('active', uiLevel === 'advanced');
+        syncSimpleViewButtons();
         renderGuestList();
       };
 
@@ -1036,24 +1084,17 @@
         document.getElementById('btnSyncStream').classList.toggle('active', syncMode === 'stream');
 
         if (syncMode === 'stream' && rtcRole === 'host') {
-          if (!localDisplayStream) {
-            window.startHostScreenStream();
-          }
+          if (!localDisplayStream) window.startHostScreenStream();
         } else if (syncMode === 'load' && localDisplayStream) {
           stopHostScreenStream();
         }
 
-        if (broadcast && isHostOrLocal()) {
-          broadcastToGuests({ type: 'sync-mode', mode: syncMode });
-        }
+        if (broadcast && isHostOrLocal()) broadcastToGuests({ type: 'sync-mode', mode: syncMode });
       };
 
       window.toggleHostScreenStream = function () {
-        if (localDisplayStream) {
-          stopHostScreenStream();
-        } else {
-          window.startHostScreenStream();
-        }
+        if (localDisplayStream) stopHostScreenStream();
+        else window.startHostScreenStream();
       };
 
       window.startHostScreenStream = async function () {
@@ -1073,15 +1114,10 @@
           showTransfer('Live streaming to guests...');
 
           const [track] = stream.getVideoTracks();
-          if (track) {
-            track.addEventListener('ended', () => stopHostScreenStream());
-          }
+          if (track) track.addEventListener('ended', () => stopHostScreenStream());
 
-          // Call every connected guest with the live MediaStream
           if (rtcRole === 'host' && peer) {
-            guests.forEach((g, id) => {
-              callGuestWithStream(id, stream);
-            });
+            guests.forEach((g, id) => callGuestWithStream(id, stream));
           }
         } catch (_) {
           showTransfer('Screen stream cancelled.');
@@ -1099,9 +1135,7 @@
         homeStreamBtn.textContent = 'Live Stream Screen';
         homeStreamBtn.classList.remove('live');
         hideTransfer();
-        if (rtcRole === 'host') {
-          broadcastToGuests({ type: 'stream-stopped' });
-        }
+        if (rtcRole === 'host') broadcastToGuests({ type: 'stream-stopped' });
       }
 
       function callGuestWithStream(guestId, stream) {
@@ -1147,17 +1181,13 @@
           showTransfer('Preparing photo...');
           const dataUrl = await compressImageToDataUrl(file, 2000, 0.85);
           displayPhoto(dataUrl);
-          if (rtcRole === 'host' && guests.size > 0) {
-            broadcastToGuests({ type: 'photo', dataUrl: dataUrl });
-          }
+          if (rtcRole === 'host' && guests.size > 0) broadcastToGuests({ type: 'photo', dataUrl: dataUrl });
           hideTransfer();
         } else if (file.type.startsWith('video/')) {
           if (currentVideoObjectUrl) URL.revokeObjectURL(currentVideoObjectUrl);
           currentVideoObjectUrl = URL.createObjectURL(file);
           displayVideo(currentVideoObjectUrl);
-          if (rtcRole === 'host' && guests.size > 0) {
-            await streamVideoToGuests(file);
-          }
+          if (rtcRole === 'host' && guests.size > 0) await streamVideoToGuests(file);
         }
       });
 
@@ -1267,6 +1297,7 @@
         layoutMode = nextMode === 'sync' ? 'sync' : 'grid';
         document.getElementById('btnModeGrid').classList.toggle('active', layoutMode === 'grid');
         document.getElementById('btnModeSync').classList.toggle('active', layoutMode === 'sync');
+        syncSimpleViewButtons();
         updateTransform();
         refreshStatusLabel();
         if (broadcast && isHostOrLocal()) broadcastToGuests({ type: 'layout-mode', mode: layoutMode });
@@ -1282,6 +1313,7 @@
         if (tileCol >= gridCols) tileCol = gridCols - 1;
         if (tileRow >= gridRows) tileRow = gridRows - 1;
         syncTileUI();
+        syncSimpleViewButtons();
         updateTransform();
         renderGuestList();
 
@@ -1294,6 +1326,7 @@
         tileCol = Math.max(0, Math.min(3, parseInt(col, 10) || 0));
         tileRow = Math.max(0, Math.min(3, parseInt(row, 10) || 0));
         syncTileUI();
+        syncSimpleViewButtons();
         updateTransform();
         renderGuestList();
       };
@@ -1359,7 +1392,7 @@
       }
 
       // ======================================================================
-      // VISUAL 4x4 GRID CONTROLLER
+      // VISUAL 4x4 GRID CONTROLLER (Advanced Mode)
       // ======================================================================
       function renderWallMap() {
         wallMapEl.style.gridTemplateColumns = `repeat(${gridCols}, minmax(0, 1fr))`;
@@ -1446,10 +1479,19 @@
       };
 
       function refreshStatusLabel() {
-        const gLabel = layoutMode === 'sync' ? 'SYNC 1×1' : `${gridCols}×${gridRows} (C${tileCol + 1}R${tileRow + 1})`;
-        if (rtcRole === 'host') statusIndicator.textContent = `HOST (${guests.size}) | ${gLabel}`;
-        else if (rtcRole === 'guest' && hostConn && hostConn.open) statusIndicator.textContent = `GUEST | ${gLabel}`;
-        else statusIndicator.textContent = `LOCAL | ${gLabel}`;
+        let viewLabel;
+        if (uiLevel === 'simple') {
+          if (layoutMode === 'sync') viewLabel = 'NORMAL';
+          else if (gridCols === 2 && gridRows === 1 && tileCol === 0) viewLabel = 'FIRST HALF';
+          else if (gridCols === 2 && gridRows === 1 && tileCol === 1) viewLabel = 'SECOND HALF';
+          else viewLabel = `${gridCols}×${gridRows}`;
+        } else {
+          viewLabel = layoutMode === 'sync' ? 'SYNC 1×1' : `${gridCols}×${gridRows} (C${tileCol + 1}R${tileRow + 1})`;
+        }
+
+        if (rtcRole === 'host') statusIndicator.textContent = `HOST (${guests.size}) | ${viewLabel}`;
+        else if (rtcRole === 'guest' && hostConn && hostConn.open) statusIndicator.textContent = `GUEST | ${viewLabel}`;
+        else statusIndicator.textContent = `LOCAL | ${viewLabel}`;
       }
 
       function setRtcStatus(text, badge) { rtcStatusText.textContent = text; if (badge) rtcBadge.textContent = badge; }
@@ -1634,7 +1676,7 @@
       };
 
       // ======================================================================
-      // WEBRTC / PEERJS MULTI-GUEST + MEDIA CALLS
+      // WEBRTC / PEERJS
       // ======================================================================
       function sanitizeRoom(raw) {
         return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'fold-room-1';
@@ -1807,12 +1849,9 @@
           peer = new Peer(guestId);
           peer.on('open', () => attemptGuestConnect(hostId));
 
-          // Answer incoming live MediaStream calls from Host
           peer.on('call', (call) => {
             call.answer();
-            call.on('stream', (remoteStream) => {
-              displayIncomingStream(remoteStream);
-            });
+            call.on('stream', (remoteStream) => displayIncomingStream(remoteStream));
             call.on('close', () => {
               streamVideo.srcObject = null;
               streamVideo.classList.remove('visible');
