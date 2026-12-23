@@ -1,335 +1,958 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Browse Like Fold</title>
-    <style>
-        :root {
-            --primary: #007AFF;
-            --accent: #FF2D55;
-            --bg: #0A0A0A;
-            --glass: rgba(28, 28, 30, 0.85);
-            --border: rgba(255, 255, 255, 0.15);
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Browse Like Fold</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #121212;
+      --surface-elevated: #1c1c1e;
+      --surface-hover: #27272a;
+      --border: #2c2c2e;
+      --border-strong: #3f3f46;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #e11d48;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
 
-        body, html {
-            margin: 0; padding: 0;
-            width: 100%; height: 100%;
-            overflow: hidden; background: var(--bg);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            color: white;
-            /* Allow vertical scrolling on the body if needed, but the iframe handles it */
-        }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
 
-        /* The Display Engine */
-        #viewport {
-            position: relative;
-            width: 100vw; height: 100vh;
-            overflow: hidden;
-            z-index: 1; /* Keep website at bottom */
-        }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
 
-        iframe {
-            position: absolute; top: 0;
-            width: 200vw; height: 100vh;
-            border: none;
-            transition: transform 0.4s cubic-bezier(0.2, 1, 0.3, 1);
-            background: white;
-            z-index: 1;
-        }
+    /* ======================================================================
+       DISPLAY ENGINE (200vw Iframe Viewport)
+       ====================================================================== */
+    #viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      z-index: 1;
+      background: var(--bg);
+    }
 
-        /* Draggable Settings Button */
-        #masterToggle {
-            position: fixed; 
-            bottom: 80px; right: 20px;
-            background: var(--primary); color: white;
-            border: none; border-radius: 50%;
-            width: 56px; height: 56px; 
-            z-index: 2000; /* Highest priority */
-            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 24px;
-            cursor: move;
-            touch-action: none;
-            pointer-events: auto; /* Always clickable */
-        }
+    #browser {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 200vw;
+      height: 100vh;
+      border: none;
+      background: #ffffff;
+      transform: translateX(0px);
+      transition: transform 0.35s cubic-bezier(0.2, 1, 0.3, 1);
+      z-index: 1;
+    }
 
-        /* Modern Glass UI */
-        #controls {
-            position: fixed; bottom: 20px; left: 50%;
-            transform: translateX(-50%);
-            width: 320px;
-            background: var(--glass);
-            backdrop-filter: blur(25px);
-            -webkit-backdrop-filter: blur(25px);
-            padding: 24px; border-radius: 28px;
-            border: 1px solid var(--border);
-            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
-            z-index: 1000;
-            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-            pointer-events: auto; /* Clickable */
-        }
+    /* Alignment Guide Line (never blocks clicks) */
+    #guide {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      width: 3px;
+      background: var(--accent);
+      display: none;
+      z-index: 500;
+      pointer-events: none;
+      opacity: 0.85;
+    }
 
-        #controls.hidden { 
-            transform: translate(-50%, 150%); 
-            opacity: 0; 
-            pointer-events: none; /* Let clicks pass through when hidden */
-        }
+    /* ======================================================================
+       DRAGGABLE SETTINGS BUTTON
+       ====================================================================== */
+    #masterToggle {
+      position: fixed;
+      bottom: 24px;
+      right: 20px;
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: move;
+      touch-action: none;
+      user-select: none;
+      z-index: 2000;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+      pointer-events: auto;
+    }
 
-        #miniScroll {
-            position: fixed;
-            right: 20px; top: 50%;
-            transform: translateY(-50%);
-            display: none;
-            flex-direction: column;
-            gap: 12px;
-            z-index: 999;
-            background: var(--glass);
-            padding: 8px;
-            border-radius: 30px;
-            border: 1px solid var(--border);
-            pointer-events: auto;
-        }
+    #masterToggle:active {
+      background: var(--surface-hover);
+    }
 
-        .scroll-pill {
-            background: rgba(255,255,255,0.1);
-            color: white;
-            width: 48px; height: 48px;
-            border-radius: 24px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 20px; cursor: pointer;
-            transition: background 0.2s;
-            pointer-events: auto;
-        }
-        .scroll-pill:active { background: var(--primary); }
+    /* ======================================================================
+       MINI SCROLL PADS
+       ====================================================================== */
+    #miniScroll {
+      position: fixed;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      z-index: 1200;
+      pointer-events: auto;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    }
 
-        .address-bar {
-            display: flex;
-            background: rgba(0,0,0,0.4);
-            border-radius: 14px;
-            padding: 4px;
-            margin-bottom: 8px;
-            border: 1px solid var(--border);
-        }
+    .scroll-pill {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+    }
 
-        input[type="text"] {
-            flex: 1; padding: 10px 14px; border: none;
-            background: transparent; color: white;
-            font-size: 14px; outline: none;
-            pointer-events: auto;
-        }
+    .scroll-pill:active {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
 
-        .go-btn {
-            background: var(--primary);
-            border: none; border-radius: 10px;
-            padding: 0 15px; color: white; font-weight: bold;
-            pointer-events: auto;
-        }
+    /* ======================================================================
+       MAIN CONTROL SHEET
+       ====================================================================== */
+    #controls {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(350px, calc(100vw - 24px));
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 18px;
+      z-index: 1500;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+      pointer-events: auto;
+    }
 
-        .btn-group { display: flex; gap: 10px; margin-bottom: 20px; }
-        
-        button.side-btn {
-            flex: 1; padding: 12px;
-            background: rgba(255,255,255,0.08);
-            border: 1px solid var(--border);
-            color: white; border-radius: 14px;
-            font-weight: 600; cursor: pointer;
-            pointer-events: auto;
-        }
+    #controls.hidden {
+      transform: translate(-50%, calc(100% + 40px));
+      opacity: 0;
+      pointer-events: none;
+    }
 
-        button.side-btn.active { background: var(--primary); border-color: transparent; }
-        
-        .slider-container {
-            background: rgba(255,255,255,0.05);
-            padding: 12px; border-radius: 16px; margin-bottom: 20px;
-        }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
 
-        /* Guide Line - CRITICAL: pointer-events none */
-        #guide {
-            position: fixed; top: 0; width: 4px; height: 100%;
-            background: var(--accent); display: none; z-index: 500;
-            pointer-events: none; /* Clicks MUST pass through this */
-            opacity: 0.6;
-        }
-    </style>
+    .panel-title h1 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .status-line {
+      margin-top: 2px;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 240px;
+    }
+
+    .status-line.ok { color: #4ade80; }
+    .status-line.warn { color: #fbbf24; }
+    .status-line.err { color: #f87171; }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text-muted);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Segmented Mode Switcher (Normal vs WebRTC) */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .seg-btn {
+      padding: 9px 10px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface-elevated);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    .section-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .btn:active {
+      background: var(--surface-hover);
+    }
+
+    .btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn.accent-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn.danger {
+      background: #2c1215;
+      border-color: #7f1d1d;
+      color: #fca5a5;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-family: var(--font-sans);
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    input[type="text"].mono {
+      font-family: var(--font-mono);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      margin: 4px 0 0 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .helper-text {
+      margin: 8px 0 0 0;
+      font-size: 0.74rem;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    .rtc-panel {
+      display: none;
+    }
+
+    .rtc-panel.visible {
+      display: block;
+    }
+
+    .rtc-links {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .rtc-links .btn {
+      font-size: 0.74rem;
+      padding: 8px 6px;
+    }
+
+    .empty-state {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 24px;
+      z-index: 0;
+    }
+  </style>
 </head>
 <body>
 
-    <div id="masterToggle">⚙️</div>
+  <div id="guide"></div>
 
-    <div id="miniScroll">
-        <div class="scroll-pill" onclick="doScroll(-400)">↑</div>
-        <div class="scroll-pill" onclick="doScroll(400)">↓</div>
-        <div class="scroll-pill" onclick="toggleMainUI()" style="font-size: 14px; font-weight: bold;">UI</div>
+  <div id="viewport">
+    <div class="empty-state">
+      Enter a URL in Browse Like Fold controls to start dual-screen browsing.
+    </div>
+    <iframe id="browser" src="about:blank" title="DualView Browser"></iframe>
+  </div>
+
+  <!-- Draggable Settings Button -->
+  <button id="masterToggle" type="button" aria-label="Toggle Controls">&#9881;</button>
+
+  <!-- Floating Mini Scroll Pads -->
+  <div id="miniScroll">
+    <button class="scroll-pill" type="button" onclick="doScroll(-400)" aria-label="Scroll Up">&#8593;</button>
+    <button class="scroll-pill" type="button" onclick="doScroll(400)" aria-label="Scroll Down">&#8595;</button>
+    <button class="scroll-pill" type="button" onclick="toggleMainUI()" style="font-size: 12px;">UI</button>
+  </div>
+
+  <!-- Main Controls Panel -->
+  <div id="controls">
+    <div class="panel-header">
+      <div class="panel-title">
+        <h1>Browse Like Fold</h1>
+        <div id="statusIndicator" class="status-line">NORMAL MODE | READY</div>
+      </div>
+      <button class="close-btn" type="button" onclick="toggleMainUI()" aria-label="Close panel">&times;</button>
     </div>
 
-    <!-- The guide is now set to pointer-events: none so it won't block clicks -->
-    <div id="guide"></div>
-
-    <div id="viewport">
-        <iframe id="browser" src="about:blank"></iframe>
+    <!-- Mode Switcher: Normal (Original) vs WebRTC Sync -->
+    <div class="segmented" role="tablist" aria-label="Operating Mode">
+      <button id="modeNormalBtn" class="seg-btn active" type="button" onclick="setMode('normal')">Normal Mode</button>
+      <button id="modeRtcBtn" class="seg-btn" type="button" onclick="setMode('webrtc')">WebRTC Sync</button>
     </div>
 
-    <div id="controls">
-        <div style="text-align: center; margin-bottom: 20px;">
-            <h3 style="margin:0; font-size: 18px; letter-spacing: -0.5px;">DualView Browser</h3>
-            <div id="statusIndicator" style="font-size: 9px; color: #666; margin-top: 4px;">INTERACTIVE MODE</div>
-        </div>
-
-        <div class="btn-group">
-            <button id="btnLeft" class="side-btn" onclick="setSide('left')">LEFT SCREEN</button>
-            <button id="btnRight" class="side-btn" onclick="setSide('right')">RIGHT SCREEN</button>
-        </div>
-
-        <div class="address-bar">
-            <input type="text" id="urlInput" placeholder="example.com or http://..." 
-                   onkeyup="if(event.key==='Enter') loadUrl(this.value)">
-            <button class="go-btn" onclick="loadUrl(document.getElementById('urlInput').value)">GO</button>
-        </div>
-        
-        <div class="slider-container">
-            <div class="slider-label" style="display:flex; justify-content:space-between; font-size:12px; color:#bbb; margin-bottom:10px;">
-                <span>Bezel Gap Offset</span><b id="bezelVal">0px</b>
-            </div>
-            <input type="range" min="0" max="250" value="0" style="width:100%; pointer-events:auto;" oninput="updateBezel(this.value)">
-        </div>
-
-        <div class="btn-group">
-            <button onclick="toggleMiniScroll()" style="font-size: 11px; pointer-events:auto;">MINI PADS</button>
-            <button onclick="toggleGuide()" id="guideBtn" style="font-size: 11px; color: var(--accent); pointer-events:auto;">GUIDE</button>
-        </div>
+    <!-- WebRTC Pairing Panel (only shown in WebRTC mode) -->
+    <div id="rtcPanel" class="section-box rtc-panel">
+      <div class="section-label">
+        <span>Room Pairing (PeerJS)</span>
+        <span id="rtcBadge">OFFLINE</span>
+      </div>
+      <div class="input-row" style="margin-bottom: 8px;">
+        <input id="roomInput" class="mono" type="text" value="fold-room-1" placeholder="room-id" autocomplete="off" autocapitalize="none" spellcheck="false" />
+        <button id="btnRtcDisconnect" class="btn danger" type="button" onclick="disconnectRtc()" style="display: none;">Stop</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnRtcHost" class="btn primary" type="button" onclick="connectRtc('left')">Host (Left)</button>
+        <button id="btnRtcGuest" class="btn" type="button" onclick="connectRtc('right')">Guest (Right)</button>
+      </div>
+      <div class="rtc-links">
+        <button id="btnCopyLeft" class="btn" type="button" onclick="copyShareLink('left')">Copy Left Link</button>
+        <button id="btnCopyRight" class="btn" type="button" onclick="copyShareLink('right')">Copy Right Link</button>
+      </div>
+      <p class="helper-text" id="rtcStatusText">
+        Syncs URL, side, bezel gap, guide line, and scroll pad steps between two phones.
+      </p>
     </div>
 
-    <script>
-        const frame = document.getElementById('browser');
-        const controls = document.getElementById('controls');
-        const miniScroll = document.getElementById('miniScroll');
-        const guide = document.getElementById('guide');
-        const bezelText = document.getElementById('bezelVal');
-        const dragBtn = document.getElementById('masterToggle');
-        
-        let currentSide = 'left';
-        let bezelShift = 0;
-        let scrollY = 0;
+    <!-- Address Bar -->
+    <div class="section-box">
+      <div class="section-label"><span>Website URL</span></div>
+      <div class="input-row">
+        <input type="text" id="urlInput" placeholder="example.com or https://..." onkeyup="if(event.key==='Enter') loadUrl(this.value, true)" />
+        <button class="btn primary" type="button" onclick="loadUrl(document.getElementById('urlInput').value, true)">GO</button>
+      </div>
+    </div>
 
-        // Draggable Logic
-        let isDragging = false;
-        let hasMoved = false;
-        let currentX = 0, currentY = 0, initialX, initialY, xOffset = 0, yOffset = 0;
+    <!-- Screen Side Selector -->
+    <div class="section-box">
+      <div class="section-label"><span>Screen Position</span></div>
+      <div class="btn-row">
+        <button id="btnLeft" class="btn active" type="button" onclick="setSide('left', true)">Left Screen</button>
+        <button id="btnRight" class="btn" type="button" onclick="setSide('right', true)">Right Screen</button>
+      </div>
+    </div>
 
-        dragBtn.addEventListener("touchstart", dragStart, {passive: false});
-        dragBtn.addEventListener("touchend", dragEnd, {passive: false});
-        dragBtn.addEventListener("touchmove", drag, {passive: false});
-        dragBtn.addEventListener("mousedown", dragStart);
-        document.addEventListener("mouseup", dragEnd);
-        document.addEventListener("mousemove", drag);
+    <!-- Bezel Offset Slider -->
+    <div class="section-box">
+      <div class="section-label">
+        <span>Bezel Gap Offset</span>
+        <span id="bezelVal" style="font-family: var(--font-mono); color: var(--text);">0px</span>
+      </div>
+      <input id="bezelSlider" type="range" min="0" max="250" value="0" oninput="updateBezel(this.value, true)" />
+    </div>
 
-        function dragStart(e) {
-            hasMoved = false;
-            if (e.type === "touchstart") {
-                initialX = e.touches[0].clientX - xOffset;
-                initialY = e.touches[0].clientY - yOffset;
+    <!-- Bottom Utility Buttons -->
+    <div class="btn-row">
+      <button id="miniPadBtn" class="btn" type="button" onclick="toggleMiniScroll()">Mini Pads</button>
+      <button id="guideBtn" class="btn" type="button" onclick="toggleGuide(true)">Seam Guide</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const PEER_PREFIX = 'blf-v1-';
+      const GUEST_RETRY_MS = 2000;
+
+      const frame = document.getElementById('browser');
+      const controls = document.getElementById('controls');
+      const miniScroll = document.getElementById('miniScroll');
+      const miniPadBtn = document.getElementById('miniPadBtn');
+      const guide = document.getElementById('guide');
+      const guideBtn = document.getElementById('guideBtn');
+      const bezelText = document.getElementById('bezelVal');
+      const bezelSlider = document.getElementById('bezelSlider');
+      const dragBtn = document.getElementById('masterToggle');
+      const urlInput = document.getElementById('urlInput');
+      const statusIndicator = document.getElementById('statusIndicator');
+
+      const modeNormalBtn = document.getElementById('modeNormalBtn');
+      const modeRtcBtn = document.getElementById('modeRtcBtn');
+      const rtcPanel = document.getElementById('rtcPanel');
+      const roomInput = document.getElementById('roomInput');
+      const rtcBadge = document.getElementById('rtcBadge');
+      const rtcStatusText = document.getElementById('rtcStatusText');
+      const btnRtcHost = document.getElementById('btnRtcHost');
+      const btnRtcGuest = document.getElementById('btnRtcGuest');
+      const btnRtcDisconnect = document.getElementById('btnRtcDisconnect');
+
+      let mode = 'normal'; // 'normal' | 'webrtc'
+      let currentSide = 'left';
+      let currentUrl = '';
+      let bezelShift = 0;
+      let scrollY = 0;
+      let guideVisible = false;
+
+      // WebRTC state
+      let peer = null;
+      let conn = null;
+      let rtcRole = null;
+      let room = 'fold-room-1';
+      let manualDisconnect = false;
+      let retryTimer = null;
+      let isRemote = false;
+
+      // ======================================================================
+      // DRAGGABLE TOGGLE BUTTON
+      // ======================================================================
+      let isDragging = false;
+      let hasMoved = false;
+      let currentX = 0, currentY = 0, initialX = 0, initialY = 0, xOffset = 0, yOffset = 0;
+
+      dragBtn.addEventListener('touchstart', dragStart, { passive: false });
+      dragBtn.addEventListener('touchend', dragEnd, { passive: false });
+      dragBtn.addEventListener('touchmove', drag, { passive: false });
+      dragBtn.addEventListener('mousedown', dragStart);
+      document.addEventListener('mouseup', dragEnd);
+      document.addEventListener('mousemove', drag);
+
+      function dragStart(e) {
+        hasMoved = false;
+        const point = e.type === 'touchstart' ? e.touches[0] : e;
+        initialX = point.clientX - xOffset;
+        initialY = point.clientY - yOffset;
+        if (e.target === dragBtn) isDragging = true;
+      }
+
+      function dragEnd() {
+        initialX = currentX;
+        initialY = currentY;
+        isDragging = false;
+      }
+
+      function drag(e) {
+        if (!isDragging) return;
+        e.preventDefault();
+        hasMoved = true;
+        const point = e.type === 'touchmove' ? e.touches[0] : e;
+        currentX = point.clientX - initialX;
+        currentY = point.clientY - initialY;
+        xOffset = currentX;
+        yOffset = currentY;
+        dragBtn.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
+      }
+
+      dragBtn.addEventListener('click', () => {
+        if (!hasMoved) toggleMainUI();
+      });
+
+      // ======================================================================
+      // UI STATUS & MODE SWITCHING
+      // ======================================================================
+      function setStatus(text, tone) {
+        statusIndicator.textContent = text;
+        statusIndicator.classList.remove('ok', 'warn', 'err');
+        if (tone) statusIndicator.classList.add(tone);
+      }
+
+      function setRtcStatus(text, badge) {
+        rtcStatusText.textContent = text;
+        if (badge) rtcBadge.textContent = badge;
+      }
+
+      function withRemoteGuard(fn) {
+        isRemote = true;
+        try {
+          fn();
+        } finally {
+          window.requestAnimationFrame(() => { isRemote = false; });
+        }
+      }
+
+      window.toggleMainUI = function () {
+        controls.classList.toggle('hidden');
+      };
+
+      window.toggleMiniScroll = function () {
+        const isVisible = miniScroll.style.display === 'flex';
+        miniScroll.style.display = isVisible ? 'none' : 'flex';
+        miniPadBtn.classList.toggle('active', !isVisible);
+        if (!isVisible) controls.classList.add('hidden');
+      };
+
+      window.setMode = function (nextMode) {
+        mode = nextMode;
+        const isRtc = nextMode === 'webrtc';
+        modeNormalBtn.classList.toggle('active', !isRtc);
+        modeRtcBtn.classList.toggle('active', isRtc);
+        rtcPanel.classList.toggle('visible', isRtc);
+
+        if (!isRtc) {
+          disconnectRtc();
+          setStatus('NORMAL MODE | LOCAL', '');
+        } else if (conn && conn.open) {
+          setStatus(`WEBRTC CONNECTED | ${room}`, 'ok');
+        } else {
+          setStatus('WEBRTC MODE | NOT CONNECTED', 'warn');
+        }
+      };
+
+      // ======================================================================
+      // CORE BROWSER & LAYOUT FUNCTIONS (Work in both Normal & WebRTC modes)
+      // ======================================================================
+      window.loadUrl = function (rawUrl, broadcast) {
+        const trimmed = String(rawUrl || '').trim();
+        if (!trimmed) return;
+        const url = (!trimmed.startsWith('http://') && !trimmed.startsWith('https://'))
+          ? 'https://' + trimmed
+          : trimmed;
+
+        currentUrl = url;
+        frame.src = url;
+        urlInput.value = url;
+        scrollY = 0;
+
+        try {
+          const host = new URL(url).hostname;
+          setStatus(`${mode === 'webrtc' ? 'SYNC' : 'LOADED'} | ${host}`, mode === 'webrtc' && conn && conn.open ? 'ok' : '');
+        } catch (_) {
+          setStatus('LOADED URL', '');
+        }
+
+        if (broadcast && !isRemote && conn && conn.open) {
+          conn.send({ type: 'url', url: url });
+        }
+      };
+
+      window.setSide = function (side, broadcast) {
+        currentSide = side === 'right' ? 'right' : 'left';
+        document.getElementById('btnLeft').classList.toggle('active', currentSide === 'left');
+        document.getElementById('btnRight').classList.toggle('active', currentSide === 'right');
+
+        if (currentSide === 'left') {
+          guide.style.left = 'auto';
+          guide.style.right = '0';
+        } else {
+          guide.style.left = '0';
+          guide.style.right = 'auto';
+        }
+        updateTransform();
+
+        if (broadcast && !isRemote && conn && conn.open) {
+          const opposite = currentSide === 'left' ? 'right' : 'left';
+          conn.send({ type: 'side', side: opposite });
+        }
+      };
+
+      window.updateBezel = function (val, broadcast) {
+        bezelShift = parseInt(val, 10) || 0;
+        bezelSlider.value = String(bezelShift);
+        bezelText.textContent = bezelShift + 'px';
+        updateTransform();
+
+        if (broadcast && !isRemote && conn && conn.open) {
+          conn.send({ type: 'bezel', value: bezelShift });
+        }
+      };
+
+      function updateTransform() {
+        if (currentSide === 'left') {
+          frame.style.transform = 'translateX(0px)';
+        } else {
+          frame.style.transform = `translateX(calc(-100vw + ${bezelShift}px))`;
+        }
+      }
+
+      window.toggleGuide = function (broadcast) {
+        guideVisible = !guideVisible;
+        guide.style.display = guideVisible ? 'block' : 'none';
+        guideBtn.classList.toggle('accent-active', guideVisible);
+
+        if (broadcast && !isRemote && conn && conn.open) {
+          conn.send({ type: 'guide', visible: guideVisible });
+        }
+      };
+
+      window.doScroll = function (offset, fromRemote) {
+        scrollY = Math.max(0, scrollY + offset);
+        applyScrollY(scrollY);
+
+        if (!fromRemote && !isRemote && conn && conn.open) {
+          conn.send({ type: 'scroll', scrollY: scrollY });
+        }
+      };
+
+      function applyScrollY(y) {
+        scrollY = Math.max(0, Number(y) || 0);
+        try {
+          frame.contentWindow.scrollTo(0, scrollY);
+        } catch (_) {
+          setStatus('CROSS-ORIGIN SCROLL BLOCKED', 'warn');
+        }
+      }
+
+      // ======================================================================
+      // WEBRTC / PEERJS SYNC ENGINE
+      // ======================================================================
+      function sanitizeRoom(raw) {
+        return String(raw || '')
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9-_]/g, '-')
+          .replace(/-+/g, '-')
+          .replace(/^-|-$/g, '') || 'fold-room-1';
+      }
+
+      function clearRetry() {
+        if (retryTimer) {
+          clearTimeout(retryTimer);
+          retryTimer = null;
+        }
+      }
+
+      function setRtcConnectedUI(isConnected) {
+        btnRtcHost.disabled = isConnected;
+        btnRtcGuest.disabled = isConnected;
+        btnRtcDisconnect.style.display = isConnected ? 'inline-flex' : 'none';
+      }
+
+      window.disconnectRtc = function () {
+        manualDisconnect = true;
+        clearRetry();
+        if (conn) {
+          try { conn.close(); } catch (_) {}
+          conn = null;
+        }
+        if (peer) {
+          try { peer.destroy(); } catch (_) {}
+          peer = null;
+        }
+        setRtcConnectedUI(false);
+        setRtcStatus('Disconnected.', 'OFFLINE');
+        if (mode === 'webrtc') {
+          setStatus('WEBRTC MODE | DISCONNECTED', 'warn');
+        }
+      };
+
+      window.connectRtc = function (side) {
+        if (typeof Peer === 'undefined') {
+          setRtcStatus('PeerJS failed to load. Check internet for signaling.', 'ERROR');
+          setStatus('PEERJS UNAVAILABLE', 'err');
+          return;
+        }
+
+        window.disconnectRtc();
+        manualDisconnect = false;
+        rtcRole = side;
+        room = sanitizeRoom(roomInput.value);
+        roomInput.value = room;
+        window.setSide(side, false);
+
+        const hostId = `${PEER_PREFIX}${room}-host`;
+        const guestId = `${PEER_PREFIX}${room}-guest-${Math.floor(Math.random() * 100000)}`;
+
+        btnRtcHost.disabled = true;
+        btnRtcGuest.disabled = true;
+
+        if (side === 'left') {
+          setRtcStatus(`Starting Host in "${room}"...`, 'HOSTING');
+          peer = new Peer(hostId);
+
+          peer.on('open', () => {
+            setRtcStatus(`Waiting for Guest to join "${room}"...`, 'WAITING');
+            setStatus(`WAITING FOR GUEST | ${room}`, 'warn');
+          });
+
+          peer.on('connection', (incoming) => {
+            if (conn && conn.open) {
+              incoming.close();
+              return;
+            }
+            bindChannel(incoming);
+          });
+
+          peer.on('error', (err) => {
+            setRtcStatus(err && err.type === 'unavailable-id'
+              ? `Room "${room}" already has a Host.`
+              : `Error: ${err && err.message ? err.message : err}`, 'ERROR');
+            setRtcConnectedUI(false);
+          });
+        } else {
+          setRtcStatus(`Starting Guest for "${room}"...`, 'JOINING');
+          peer = new Peer(guestId);
+
+          peer.on('open', () => {
+            attemptGuestConnect(hostId);
+          });
+
+          peer.on('error', (err) => {
+            if (err && err.type === 'peer-unavailable') {
+              scheduleGuestRetry(hostId);
             } else {
-                initialX = e.clientX - xOffset;
-                initialY = e.clientY - yOffset;
+              setRtcStatus(`Error: ${err && err.message ? err.message : err}`, 'ERROR');
+              setRtcConnectedUI(false);
             }
-            if (e.target === dragBtn) isDragging = true;
+          });
         }
+      };
 
-        function dragEnd(e) {
-            initialX = currentX;
-            initialY = currentY;
-            isDragging = false;
-        }
+      function attemptGuestConnect(hostId) {
+        if (manualDisconnect || !peer || peer.destroyed) return;
+        setRtcStatus(`Connecting to Host in "${room}"...`, 'CONNECTING');
+        const c = peer.connect(hostId, { reliable: true });
+        bindChannel(c, hostId);
+      }
 
-        function drag(e) {
-            if (isDragging) {
-                e.preventDefault();
-                hasMoved = true;
-                if (e.type === "touchmove") {
-                    currentX = e.touches[0].clientX - initialX;
-                    currentY = e.touches[0].clientY - initialY;
-                } else {
-                    currentX = e.clientX - initialX;
-                    currentY = e.clientY - initialY;
-                }
-                xOffset = currentX;
-                yOffset = currentY;
-                dragBtn.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
-            }
-        }
+      function scheduleGuestRetry(hostId) {
+        clearRetry();
+        if (manualDisconnect || rtcRole !== 'right') return;
+        setRtcStatus(`Host not online in "${room}". Retrying...`, 'RETRYING');
+        retryTimer = setTimeout(() => attemptGuestConnect(hostId), GUEST_RETRY_MS);
+      }
 
-        // Tap vs Drag detection
-        dragBtn.addEventListener('click', (e) => {
-            if (!hasMoved) toggleMainUI();
+      function bindChannel(c, retryHostId) {
+        conn = c;
+
+        c.on('open', () => {
+          clearRetry();
+          setRtcConnectedUI(true);
+          setRtcStatus(`Connected (${rtcRole.toUpperCase()}) in "${room}".`, 'LIVE');
+          setStatus(`WEBRTC LIVE | ${room}`, 'ok');
+
+          if (rtcRole === 'left') {
+            conn.send({
+              type: 'snapshot',
+              url: currentUrl,
+              bezel: bezelShift,
+              guide: guideVisible,
+              scrollY: scrollY
+            });
+          }
         });
 
-        function toggleMainUI() {
-            controls.classList.toggle('hidden');
-        }
-
-        function toggleMiniScroll() {
-            const isVisible = miniScroll.style.display === 'flex';
-            miniScroll.style.display = isVisible ? 'none' : 'flex';
-            if(!isVisible) controls.classList.add('hidden');
-        }
-
-        function loadUrl(url) {
-            if(!url) return;
-            if(!url.startsWith('http://') && !url.startsWith('https://')) {
-                url = 'https://' + url;
+        c.on('data', (msg) => {
+          if (!msg || typeof msg !== 'object') return;
+          withRemoteGuard(() => {
+            switch (msg.type) {
+              case 'snapshot':
+                if (msg.url) window.loadUrl(msg.url, false);
+                if (typeof msg.bezel === 'number') window.updateBezel(msg.bezel, false);
+                if (typeof msg.guide === 'boolean' && msg.guide !== guideVisible) window.toggleGuide(false);
+                if (typeof msg.scrollY === 'number') applyScrollY(msg.scrollY);
+                break;
+              case 'url':
+                window.loadUrl(msg.url, false);
+                break;
+              case 'side':
+                window.setSide(msg.side, false);
+                break;
+              case 'bezel':
+                window.updateBezel(msg.value, false);
+                break;
+              case 'guide':
+                if (typeof msg.visible === 'boolean' && msg.visible !== guideVisible) {
+                  window.toggleGuide(false);
+                }
+                break;
+              case 'scroll':
+                applyScrollY(msg.scrollY);
+                break;
             }
-            frame.src = url;
-            document.getElementById('statusIndicator').innerText = "LINKED: " + (url.startsWith('http://') ? '🔓 ' : '🔒 ') + url.split('//')[1].substring(0,15);
-            document.getElementById('urlInput').value = url;
-        }
+          });
+        });
 
-        function setSide(side) {
-            currentSide = side;
-            document.getElementById('btnLeft').classList.toggle('active', side === 'left');
-            document.getElementById('btnRight').classList.toggle('active', side === 'right');
-            
-            if(side === 'left') {
-                guide.style.left = 'auto'; guide.style.right = '0';
-            } else {
-                guide.style.left = '0'; guide.style.right = 'auto';
-            }
-            updateTransform();
-        }
+        c.on('close', () => {
+          setRtcConnectedUI(false);
+          if (manualDisconnect) return;
+          setStatus('WEBRTC DROPPED', 'err');
+          if (rtcRole === 'right' && retryHostId) {
+            scheduleGuestRetry(retryHostId);
+          } else {
+            setRtcStatus('Guest disconnected. Waiting...', 'WAITING');
+          }
+        });
+      }
 
-        function updateBezel(val) {
-            bezelShift = parseInt(val);
-            bezelText.innerText = val + 'px';
-            updateTransform();
-        }
+      window.copyShareLink = function (side) {
+        const r = sanitizeRoom(roomInput.value);
+        const url = new URL(window.location.href);
+        url.searchParams.set('mode', 'webrtc');
+        url.searchParams.set('room', r);
+        url.searchParams.set('side', side);
+        const text = url.toString();
+        const btn = document.getElementById(side === 'left' ? 'btnCopyLeft' : 'btnCopyRight');
 
-        function updateTransform() {
-            if (currentSide === 'left') {
-                frame.style.transform = `translateX(0px)`;
-            } else {
-                frame.style.transform = `translateX(calc(-100vw + ${bezelShift}px))`;
-            }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            const old = btn.textContent;
+            btn.textContent = 'Copied';
+            setTimeout(() => { btn.textContent = old; }, 1200);
+          }).catch(() => window.prompt('Copy link:', text));
+        } else {
+          window.prompt('Copy link:', text);
         }
+      };
 
-        function toggleGuide() {
-            const isVisible = guide.style.display === 'block';
-            guide.style.display = isVisible ? 'none' : 'block';
-            document.getElementById('guideBtn').style.background = isVisible ? 'rgba(255,255,255,0.08)' : 'var(--accent)';
-        }
+      // ======================================================================
+      // URL QUERY AUTO-START
+      // ======================================================================
+      const params = new URLSearchParams(window.location.search);
+      const qMode = (params.get('mode') || '').toLowerCase();
+      const qRoom = params.get('room');
+      const qSide = (params.get('side') || '').toLowerCase();
+      const qUrl = params.get('url');
 
-        function doScroll(offset) {
-            scrollY += offset;
-            if(scrollY < 0) scrollY = 0;
-            try {
-                // This scrolls the window inside the iframe
-                frame.contentWindow.scrollTo(0, scrollY);
-            } catch(e) {
-                // Browsers block this for different domains. 
-                // The status indicator helps debug.
-                document.getElementById('statusIndicator').innerText = "SYNC BLOCKED - USE WEBVIEW APP";
-            }
+      if (qRoom) roomInput.value = sanitizeRoom(qRoom);
+      if (qUrl) window.loadUrl(qUrl, false);
+      if (qSide === 'left' || qSide === 'right') window.setSide(qSide, false);
+
+      if (qMode === 'webrtc') {
+        window.setMode('webrtc');
+        if (qSide === 'left' || qSide === 'right') {
+          window.connectRtc(qSide);
         }
-    </script>
+      }
+    })();
+  </script>
 </body>
 </html>
