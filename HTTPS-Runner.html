@@ -164,10 +164,9 @@
     }
 
     function render(html) {
-      const cleaned = stripMarkdownFrame(html);
       try {
         document.open();
-        document.write(cleaned);
+        document.write(String(html || ''));
         document.close();
       } catch (err) {
         setStatus('Render failed: ' + (err && err.message ? err.message : 'unknown error'));
@@ -179,7 +178,7 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        codeArea.value = stripMarkdownFrame(String(reader.result || ''));
+        codeArea.value = String(reader.result || '');
         setStatus('Loaded: ' + file.name);
       };
       reader.onerror = () => setStatus('Could not read file.');
@@ -193,9 +192,8 @@
     });
 
     saveOnlyBtn.addEventListener('click', () => {
-      const html = stripMarkdownFrame(codeArea.value);
-      codeArea.value = html;
-      if (!html) return setStatus('Empty.');
+      const html = String(codeArea.value || '');
+      if (!html.trim()) return setStatus('Empty.');
       try {
         localStorage.setItem(CACHE_KEY, html);
         updateCached();
@@ -206,8 +204,8 @@
     });
 
     saveRunBtn.addEventListener('click', () => {
-      const html = stripMarkdownFrame(codeArea.value);
-      if (!html) return setStatus('Empty.');
+      const html = String(codeArea.value || '');
+      if (!html.trim()) return setStatus('Empty.');
       try {
         localStorage.setItem(CACHE_KEY, html);
       } catch {}
@@ -238,11 +236,10 @@
       const params = new URLSearchParams(location.search);
       const saved = localStorage.getItem(CACHE_KEY);
       if (saved) {
-        const cleanedSaved = stripMarkdownFrame(saved);
         if (params.get('autorun') === '1') {
-          render(cleanedSaved);
+          render(saved);
         } else {
-          codeArea.value = cleanedSaved;
+          codeArea.value = saved;
         }
       }
     } catch {}
