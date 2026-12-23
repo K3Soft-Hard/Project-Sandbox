@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Browse Like Fold</title>
+  <title>Browse Fold</title>
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
   <style>
     :root {
       --bg-top: #0077ff;
       --bg-mid: #0b1930;
       --bg-bot: #05070a;
-      --surface: rgba(12, 16, 24, 0.88);
-      --surface-2: rgba(24, 32, 46, 0.92);
+      --surface: rgba(12, 16, 24, 0.9);
+      --surface-2: rgba(24, 32, 46, 0.94);
       --border: rgba(255, 255, 255, 0.14);
       --border-strong: rgba(255, 255, 255, 0.24);
       --text: #f5f7fa;
@@ -40,7 +40,7 @@
     }
 
     /* ======================================================================
-       FULL VIEWPORT (200vw + bezelGap, no top bar, no frame)
+       FULL VIEWPORT (No top bar, no outer frame)
        ====================================================================== */
     #viewport {
       position: fixed;
@@ -66,17 +66,24 @@
       transform: translateX(0px);
       transition: transform 0.2s ease-out;
       z-index: 1;
+      display: none;
     }
 
-    /* Synced Wikipedia Reader */
+    #browser.visible {
+      display: block;
+    }
+
+    /* ======================================================================
+       CLEAN FULL-WIDTH WIKIPEDIA READER (Sanitized, no broken CSS)
+       ====================================================================== */
     #wikiReader {
       position: absolute;
       inset: 0;
       overflow-y: auto;
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
-      background: linear-gradient(180deg, #0b1628 0%, #05070a 100%);
-      color: var(--text);
+      background: #0d1117;
+      color: #e6edf3;
       z-index: 2;
       display: none;
     }
@@ -86,59 +93,145 @@
     }
 
     #wikiStage {
-      width: 200vw;
+      width: 100vw;
       min-height: 100%;
       transform: translateX(0px);
       transition: transform 0.2s ease-out;
-      padding: 28px 6vw 100px 6vw;
-      font-size: 1.02rem;
-      line-height: 1.65;
-      column-count: 2;
-      column-gap: 8vw;
-      column-rule: 1px solid var(--border);
+      padding: 28px 20px 110px 20px;
+      margin: 0 auto;
     }
 
-    #wikiStage.single-col {
+    #wikiStage.duo-mode {
+      width: 200vw;
+      max-width: none;
+      padding: 28px 6vw 110px 6vw;
+    }
+
+    #wikiStage.sync-mode {
       width: 100vw;
-      column-count: 1;
-      padding: 24px 18px 100px 18px;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 28px 18px 110px 18px;
     }
 
-    #wikiStage h1 {
-      column-span: all;
-      margin: 0 0 14px 0;
-      font-size: clamp(1.5rem, 5vw, 2.4rem);
+    #wikiTitle {
+      margin: 0 0 16px 0;
+      font-size: clamp(1.6rem, 5vw, 2.3rem);
+      font-weight: 700;
       line-height: 1.2;
       color: #ffffff;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
+      border-bottom: 1px solid #30363d;
+      padding-bottom: 12px;
+      word-break: break-word;
     }
 
-    #wikiStage h2, #wikiStage h3, #wikiStage h4 {
+    #wikiContent {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: #e6edf3;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    #wikiContent p {
+      margin: 0 0 14px 0;
+    }
+
+    #wikiContent h2 {
+      font-size: 1.35rem;
+      margin: 28px 0 10px 0;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #21262d;
       color: #ffffff;
-      margin-top: 1.3em;
-      margin-bottom: 0.4em;
-      break-after: avoid;
     }
 
-    #wikiStage a {
-      color: #e6ecf5;
+    #wikiContent h3, #wikiContent h4 {
+      font-size: 1.12rem;
+      margin: 20px 0 8px 0;
+      color: #ffffff;
+    }
+
+    #wikiContent a {
+      color: #79b8ff;
+      text-decoration: none;
+    }
+
+    #wikiContent a:hover {
       text-decoration: underline;
-      text-underline-offset: 2px;
     }
 
-    #wikiStage img {
+    #wikiContent ul, #wikiContent ol {
+      padding-left: 22px;
+      margin: 0 0 14px 0;
+    }
+
+    #wikiContent li {
+      margin-bottom: 6px;
+    }
+
+    #wikiContent img {
       max-width: 100%;
       height: auto;
       border-radius: 6px;
+      display: block;
+      margin: 12px 0;
+      background: #161b22;
     }
 
-    #wikiStage table, #wikiStage .infobox, #wikiStage .navbox {
+    #wikiContent figure, #wikiContent .thumb {
+      margin: 14px 0;
+      padding: 8px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
       max-width: 100%;
-      overflow-x: auto;
+    }
+
+    #wikiContent figcaption, #wikiContent .thumbcaption {
+      font-size: 0.85rem;
+      color: #9aa7b8;
+      margin-top: 6px;
+    }
+
+    #wikiContent table {
+      width: 100%;
+      max-width: 100%;
       display: block;
-      font-size: 0.86rem;
+      overflow-x: auto;
       border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 0.88rem;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+    }
+
+    #wikiContent th, #wikiContent td {
+      padding: 8px 10px;
+      border: 1px solid #21262d;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    #wikiContent th {
+      background: #1f2633;
+      color: #ffffff;
+    }
+
+    /* Hide Wikipedia clutter that breaks responsive rendering */
+    #wikiContent .mw-editsection,
+    #wikiContent .navbox,
+    #wikiContent .navbox-styles,
+    #wikiContent .vertical-navbox,
+    #wikiContent .metadata,
+    #wikiContent .ambox,
+    #wikiContent .hatnote,
+    #wikiContent .shortdescription,
+    #wikiContent .sistersitebox,
+    #wikiContent .portal,
+    #wikiContent style,
+    #wikiContent script {
+      display: none !important;
     }
 
     /* Seam Alignment Guide */
@@ -195,7 +288,7 @@
     .home-center {
       width: 100%;
       max-width: 500px;
-      margin-top: clamp(48px, 14vh, 130px);
+      margin-top: clamp(44px, 13vh, 120px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -205,17 +298,16 @@
       font-size: clamp(2rem, 7vw, 2.7rem);
       font-weight: 700;
       letter-spacing: -0.03em;
-      margin: 0 0 28px 0;
+      margin: 0 0 26px 0;
       color: #ffffff;
     }
 
-    /* Pill Search / URL Bar */
     .search-pill {
       width: 100%;
       display: flex;
       align-items: center;
       gap: 8px;
-      background: rgba(8, 12, 20, 0.72);
+      background: rgba(8, 12, 20, 0.74);
       border: 1px solid var(--border-strong);
       border-radius: 999px;
       padding: 6px 6px 6px 18px;
@@ -254,11 +346,6 @@
       cursor: pointer;
     }
 
-    .pill-go:active {
-      opacity: 0.85;
-    }
-
-    /* YouTube Video Embed Row under URL */
     .yt-bar {
       width: 100%;
       display: flex;
@@ -271,16 +358,11 @@
       padding: 5px 5px 5px 16px;
     }
 
-    .yt-bar:focus-within {
-      border-color: var(--border-strong);
-    }
-
     .yt-tag {
       font-size: 0.68rem;
       font-weight: 700;
       font-family: var(--font-mono);
       color: #ffffff;
-      letter-spacing: 0.04em;
       flex-shrink: 0;
       opacity: 0.85;
     }
@@ -314,14 +396,9 @@
       cursor: pointer;
     }
 
-    .yt-play:active {
-      background: rgba(255, 255, 255, 0.22);
-    }
-
-    /* Shortcut Links Grid */
     .shortcuts {
       width: 100%;
-      margin-top: 30px;
+      margin-top: 28px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 16px 10px;
@@ -344,7 +421,7 @@
       width: 54px;
       height: 54px;
       border-radius: 18px;
-      background: rgba(12, 18, 28, 0.75);
+      background: rgba(12, 18, 28, 0.78);
       border: 1px solid var(--border-strong);
       display: flex;
       align-items: center;
@@ -352,7 +429,6 @@
       font-size: 0.96rem;
       font-weight: 700;
       color: #ffffff;
-      transition: transform 0.12s ease, background 0.15s ease;
     }
 
     .shortcut:active .shortcut-icon {
@@ -363,7 +439,7 @@
     .shortcut-label {
       font-size: 0.74rem;
       color: var(--text);
-      opacity: 0.85;
+      opacity: 0.88;
       max-width: 100%;
       white-space: nowrap;
       overflow: hidden;
@@ -371,7 +447,7 @@
     }
 
     /* ======================================================================
-       HIDEABLE CIRCLE BUTTONS (WebRTC + Options) + TINY SHOW/HIDE TOGGLE
+       HIDEABLE CIRCLE BUTTONS (WebRTC + Options) + HIDE/SHOW TOGGLE
        ====================================================================== */
     .fab {
       position: fixed;
@@ -380,7 +456,7 @@
       height: 52px;
       border-radius: 50%;
       border: 1px solid var(--border-strong);
-      background: rgba(10, 14, 22, 0.9);
+      background: rgba(10, 14, 22, 0.92);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       color: #ffffff;
@@ -400,23 +476,13 @@
       pointer-events: none;
     }
 
-    .fab:active {
-      transform: scale(0.92);
-    }
-
     .fab.active {
       border-color: #ffffff;
     }
 
-    #fabRtc {
-      left: 18px;
-    }
+    #fabRtc { left: 18px; }
+    #fabOptions { right: 18px; }
 
-    #fabOptions {
-      right: 18px;
-    }
-
-    /* Subtle bottom-center pill to hide/show the WebRTC & Options buttons */
     #fabEye {
       position: fixed;
       bottom: 24px;
@@ -425,16 +491,13 @@
       height: 30px;
       padding: 0 12px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(10, 14, 22, 0.65);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      color: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(10, 14, 22, 0.68);
+      color: rgba(255, 255, 255, 0.8);
       font-size: 0.7rem;
       font-family: var(--font-mono);
       cursor: pointer;
       z-index: 1600;
-      touch-action: manipulation;
     }
 
     #fabEye.dimmed {
@@ -442,7 +505,6 @@
       bottom: 10px;
     }
 
-    /* Optional Scroll Pads */
     #miniScroll {
       position: fixed;
       right: 14px;
@@ -463,14 +525,14 @@
       height: 42px;
       border-radius: 50%;
       border: 1px solid var(--border-strong);
-      background: rgba(10, 14, 22, 0.88);
+      background: rgba(10, 14, 22, 0.9);
       color: #ffffff;
       font-size: 16px;
       cursor: pointer;
     }
 
     /* ======================================================================
-       MODAL SHEETS (Options & WebRTC)
+       MODAL SHEETS
        ====================================================================== */
     .sheet-backdrop {
       position: fixed;
@@ -527,9 +589,7 @@
       cursor: pointer;
     }
 
-    .group {
-      margin-bottom: 14px;
-    }
+    .group { margin-bottom: 14px; }
 
     .group-label {
       display: flex;
@@ -567,10 +627,6 @@
       outline: none;
     }
 
-    .sheet input[type="text"]:focus {
-      border-color: #ffffff;
-    }
-
     input[type="range"] {
       width: 100%;
       accent-color: #ffffff;
@@ -590,10 +646,6 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-
-    .btn:active {
-      background: rgba(255, 255, 255, 0.16);
     }
 
     .btn.primary,
@@ -632,7 +684,7 @@
 
   <div id="guide"></div>
 
-  <!-- Full-Screen Viewport (No top bar, no frame) -->
+  <!-- Full-Screen Viewport -->
   <div id="viewport">
     <iframe
       id="browser"
@@ -643,7 +695,7 @@
     ></iframe>
 
     <div id="wikiReader">
-      <div id="wikiStage">
+      <div id="wikiStage" class="duo-mode">
         <h1 id="wikiTitle">Wikipedia</h1>
         <div id="wikiContent"></div>
       </div>
@@ -661,7 +713,7 @@
        ====================================================================== -->
   <div id="homeScreen">
     <div class="home-top">
-      <div id="statusIndicator" class="status-pill">LOCAL</div>
+      <div id="statusIndicator" class="status-pill">LOCAL | DUO SPLIT</div>
       <button id="resumeBtn" class="btn" type="button" style="display:none; padding:6px 14px; border-radius:999px; font-size:0.74rem;" onclick="hideHome()">Resume</button>
     </div>
 
@@ -673,7 +725,7 @@
         <input
           type="text"
           id="urlInput"
-          placeholder="Search or enter website URL"
+          placeholder="Search Wikipedia or enter URL"
           autocomplete="off"
           onkeyup="if(event.key==='Enter') launchUrl(this.value, true)"
         />
@@ -693,23 +745,23 @@
         <button class="yt-play" type="button" onclick="openYouTube(document.getElementById('ytInput').value, true)">Play</button>
       </div>
 
-      <!-- Shortcut Links -->
+      <!-- Global Shortcut Links -->
       <div class="shortcuts">
-        <button class="shortcut" type="button" onclick="launchWiki('Main_Page', 'en', true)">
+        <button class="shortcut" type="button" onclick="launchWiki('Wikipedia:Featured_articles', 'en', true)">
           <div class="shortcut-icon">W</div>
           <span class="shortcut-label">Wikipedia</span>
         </button>
-        <button class="shortcut" type="button" onclick="launchWiki('James Webb Space Telescope', 'en', true)">
-          <div class="shortcut-icon">JW</div>
-          <span class="shortcut-label">JWST (EN)</span>
+        <button class="shortcut" type="button" onclick="launchWiki('Solar System', 'en', true)">
+          <div class="shortcut-icon">SS</div>
+          <span class="shortcut-label">Solar System</span>
         </button>
-        <button class="shortcut" type="button" onclick="launchWiki('Bratislava', 'sk', true)">
-          <div class="shortcut-icon">BA</div>
-          <span class="shortcut-label">Bratislava</span>
+        <button class="shortcut" type="button" onclick="launchWiki('Earth', 'en', true)">
+          <div class="shortcut-icon">E</div>
+          <span class="shortcut-label">Earth</span>
         </button>
         <button class="shortcut" type="button" onclick="launchUrl('https://www.openstreetmap.org/export/embed.html?bbox=-180%2C-60%2C180%2C75&layer=mapnik', true)">
           <div class="shortcut-icon">M</div>
-          <span class="shortcut-label">Maps</span>
+          <span class="shortcut-label">World Map</span>
         </button>
         <button class="shortcut" type="button" onclick="launchUrl('https://archive.org/', true)">
           <div class="shortcut-icon">A</div>
@@ -784,10 +836,10 @@
 
       <div class="group" style="margin-bottom: 0;">
         <div class="grid-2">
-          <button id="btnCopyLeft" class="btn" type="button" onclick="copyShareLink('left')">Copy Server Link</button>
-          <button id="btnCopyRight" class="btn" type="button" onclick="copyShareLink('right')">Copy Display Link</button>
+          <button id="btnCopyLeft" class="btn" type="button" onclick="copyShareLink('left')">Copy Host Link</button>
+          <button id="btnCopyRight" class="btn" type="button" onclick="copyShareLink('right')">Copy Guest Link</button>
         </div>
-        <p class="note" id="rtcStatusText">Host (Left) controls both screens. Display (Right) mirrors automatically.</p>
+        <p class="note" id="rtcStatusText">Host controls both screens. Guest mirrors automatically.</p>
       </div>
     </div>
   </div>
@@ -810,18 +862,19 @@
       </div>
 
       <div class="group">
-        <div class="group-label"><span>Screen Side</span></div>
+        <div class="group-label"><span>Display Mode</span></div>
         <div class="grid-2">
-          <button id="btnLeft" class="btn active" type="button" onclick="setSide('left', true)">Left Screen</button>
-          <button id="btnRight" class="btn" type="button" onclick="setSide('right', true)">Right Screen</button>
+          <button id="btnModeDuo" class="btn active" type="button" onclick="setLayoutMode('duo', true)">Duo Split (200vw)</button>
+          <button id="btnModeSync" class="btn" type="button" onclick="setLayoutMode('sync', true)">Sync Mirror (100vw)</button>
         </div>
+        <p class="note"><strong>Duo Split</strong> spans across both screens. <strong>Sync Mirror</strong> shows the exact same full page and synced scroll on both devices.</p>
       </div>
 
       <div class="group">
-        <div class="group-label"><span>Server View</span></div>
+        <div class="group-label"><span>Screen Side (Duo Split)</span></div>
         <div class="grid-2">
-          <button id="btnViewSplit" class="btn active" type="button" onclick="setViewMode('split')">Split (200vw)</button>
-          <button id="btnViewFull" class="btn" type="button" onclick="setViewMode('full')">Full Page (100vw)</button>
+          <button id="btnLeft" class="btn active" type="button" onclick="setSide('left', true)">Left Screen</button>
+          <button id="btnRight" class="btn" type="button" onclick="setSide('right', true)">Right Screen</button>
         </div>
       </div>
 
@@ -846,7 +899,7 @@
     (function () {
       'use strict';
 
-      const PEER_PREFIX = 'blf-v5-';
+      const PEER_PREFIX = 'blf-v6-';
       const GUEST_RETRY_MS = 2000;
       const SCROLL_THROTTLE_MS = 24;
 
@@ -880,10 +933,10 @@
       const btnRtcDisconnect = document.getElementById('btnRtcDisconnect');
 
       let activeView = 'none';   // 'none' | 'iframe' | 'wiki'
-      let viewMode = 'split';    // 'split' | 'full'
+      let layoutMode = 'duo';    // 'duo' (200vw split) | 'sync' (100vw mirror)
       let currentSide = 'left';  // 'left' | 'right'
       let currentUrl = '';
-      let currentWiki = null;
+      let currentWiki = null;    // { title, lang }
       let bezelShift = 0;
       let scrollY = 0;
       let guideVisible = false;
@@ -916,13 +969,12 @@
             conn.send({ type: 'iframe-scroll-ratio', ratio: ratio });
           }, { passive: true });
         } catch (_) {
-          // Cross-origin websites block reading scrollY from inside an iframe;
-          // use Scroll Pads or the Synced Wikipedia Reader for those.
+          // Cross-origin websites block reading scrollY from inside an iframe.
         }
       });
 
       // ======================================================================
-      // SHEETS, BUTTONS & NAVIGATION
+      // UI & NAVIGATION
       // ======================================================================
       window.toggleCornerButtons = function () {
         uiButtonsHidden = !uiButtonsHidden;
@@ -952,8 +1004,12 @@
         closeSheets();
       };
 
-      function setStatus(text) {
-        statusIndicator.textContent = text;
+      function refreshStatusLabel() {
+        const modeLabel = layoutMode === 'sync' ? 'SYNC MIRROR' : 'DUO SPLIT';
+        const roleLabel = conn && conn.open
+          ? (rtcRole === 'left' ? `HOST: ${room}` : `GUEST: ${room}`)
+          : 'LOCAL';
+        statusIndicator.textContent = `${roleLabel} | ${modeLabel}`;
       }
 
       function setRtcStatus(text, badge) {
@@ -997,7 +1053,7 @@
         const el = document.documentElement;
         if (!isFullscreen()) {
           const req = el.requestFullscreen || el.webkitRequestFullscreen;
-          if (req) Promise.resolve(req.call(el)).catch(() => setStatus('FULLSCREEN BLOCKED'));
+          if (req) Promise.resolve(req.call(el)).catch(() => {});
         } else {
           const exit = document.exitFullscreen || document.webkitExitFullscreen;
           if (exit) Promise.resolve(exit.call(document)).catch(() => {});
@@ -1008,19 +1064,24 @@
       document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
 
       // ======================================================================
-      // VIEW & DISPLAY CONTROLS
+      // LAYOUT MODE (DUO SPLIT vs SYNC MIRROR) & BEZEL
       // ======================================================================
+      window.setLayoutMode = function (nextMode, broadcast) {
+        layoutMode = nextMode === 'sync' ? 'sync' : 'duo';
+        document.getElementById('btnModeDuo').classList.toggle('active', layoutMode === 'duo');
+        document.getElementById('btnModeSync').classList.toggle('active', layoutMode === 'sync');
+        updateTransform();
+        refreshStatusLabel();
+
+        if (broadcast && isHostOrLocal()) {
+          sendIfHost({ type: 'layout-mode', mode: layoutMode });
+        }
+      };
+
       window.toggleMiniScroll = function () {
         const shown = miniScroll.classList.toggle('visible');
         miniPadBtn.classList.toggle('active', shown);
         miniPadBtn.textContent = shown ? 'Hide Pads' : 'Scroll Pads';
-      };
-
-      window.setViewMode = function (nextViewMode) {
-        viewMode = nextViewMode === 'full' ? 'full' : 'split';
-        document.getElementById('btnViewSplit').classList.toggle('active', viewMode === 'split');
-        document.getElementById('btnViewFull').classList.toggle('active', viewMode === 'full');
-        updateTransform();
       };
 
       window.setSide = function (side, broadcast) {
@@ -1054,17 +1115,19 @@
       };
 
       function updateTransform() {
-        const showFull = (viewMode === 'full' && currentSide === 'left');
-        if (showFull) {
+        if (layoutMode === 'sync') {
           frame.style.width = '100vw';
           frame.style.transform = 'translateX(0px)';
-          wikiStage.classList.add('single-col');
+          wikiStage.classList.remove('duo-mode');
+          wikiStage.classList.add('sync-mode');
           wikiStage.style.width = '100vw';
           wikiStage.style.transform = 'translateX(0px)';
           return;
         }
 
-        wikiStage.classList.remove('single-col');
+        // Duo Split (200vw + bezelGap)
+        wikiStage.classList.remove('sync-mode');
+        wikiStage.classList.add('duo-mode');
         frame.style.width = `calc(200vw + ${bezelShift}px)`;
         wikiStage.style.width = `calc(200vw + ${bezelShift}px)`;
 
@@ -1094,27 +1157,23 @@
       };
 
       // ======================================================================
-      // SYNCED WIKIPEDIA READER
+      // SANITIZED WIKIPEDIA READER (Canonical Title Synced Across Devices)
       // ======================================================================
       window.launchWiki = async function (rawTitle, lang, broadcast) {
-        await window.loadWiki(rawTitle, lang, broadcast);
         window.hideHome();
+        await window.loadWiki(rawTitle, lang, broadcast);
       };
 
       window.loadWiki = async function (rawTitle, lang, broadcast) {
-        const cleanTitle = String(rawTitle || '').trim() || 'Main_Page';
-        const wikiLang = lang || 'en';
+        const cleanTitle = String(rawTitle || '').trim() || 'Wikipedia:Featured_articles';
+        const wikiLang = (lang || 'en').toLowerCase();
+
         activeView = 'wiki';
-        currentWiki = { title: cleanTitle, lang: wikiLang };
         wikiReader.classList.add('visible');
-        frame.style.visibility = 'hidden';
+        frame.classList.remove('visible');
         wikiTitleEl.textContent = `Loading ${cleanTitle.replace(/_/g, ' ')}...`;
         wikiContentEl.innerHTML = '';
         updateTransform();
-
-        if (broadcast && isHostOrLocal()) {
-          sendIfHost({ type: 'wiki', title: cleanTitle, lang: wikiLang });
-        }
 
         try {
           const endpoint = `https://${wikiLang}.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(cleanTitle)}&prop=text|displaytitle&format=json&origin=*&redirects=1`;
@@ -1122,20 +1181,51 @@
           const data = await res.json();
           if (data.error || !data.parse) {
             wikiTitleEl.textContent = 'Article not found';
-            wikiContentEl.textContent = `Could not find "${cleanTitle}".`;
+            wikiContentEl.textContent = `Could not find "${cleanTitle}" on ${wikiLang}.wikipedia.org.`;
             return;
           }
 
-          wikiTitleEl.innerHTML = data.parse.displaytitle || cleanTitle;
-          wikiContentEl.innerHTML = data.parse.text['*'] || '';
+          // Canonical title so Host and Guest always load the exact same resolved article
+          const canonicalTitle = data.parse.title || cleanTitle;
+          currentWiki = { title: canonicalTitle, lang: wikiLang };
 
-          wikiContentEl.querySelectorAll('a[href]').forEach((a) => {
+          if (broadcast && isHostOrLocal()) {
+            sendIfHost({ type: 'wiki', title: canonicalTitle, lang: wikiLang });
+          }
+
+          wikiTitleEl.textContent = canonicalTitle;
+
+          // Parse into detached container and strip broken inline styles / clutter
+          const temp = document.createElement('div');
+          temp.innerHTML = data.parse.text['*'] || '';
+
+          temp.querySelectorAll('style, script, .mw-editsection, .navbox, .navbox-styles, .vertical-navbox, .metadata, .ambox, .hatnote, .shortdescription, .sistersitebox, .portal').forEach((el) => {
+            el.remove();
+          });
+
+          // Remove inline widths/floats that break phone layouts
+          temp.querySelectorAll('[style]').forEach((el) => {
+            el.removeAttribute('style');
+          });
+
+          temp.querySelectorAll('img').forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (src.startsWith('//')) img.setAttribute('src', 'https:' + src);
+            img.removeAttribute('width');
+            img.removeAttribute('height');
+            img.setAttribute('loading', 'lazy');
+          });
+
+          temp.querySelectorAll('a[href]').forEach((a) => {
             const href = a.getAttribute('href') || '';
             if (href.startsWith('/wiki/')) {
-              const targetTitle = decodeURIComponent(href.slice(6).split('#')[0]);
+              const target = decodeURIComponent(href.slice(6).split('#')[0]);
+              a.setAttribute('href', '#');
               a.addEventListener('click', (e) => {
                 e.preventDefault();
-                if (isHostOrLocal()) window.loadWiki(targetTitle, wikiLang, true);
+                if (isHostOrLocal()) {
+                  window.loadWiki(target, wikiLang, true);
+                }
               });
             } else if (!href.startsWith('#')) {
               a.setAttribute('target', '_blank');
@@ -1143,14 +1233,16 @@
             }
           });
 
-          wikiContentEl.querySelectorAll('img').forEach((img) => {
-            const src = img.getAttribute('src') || '';
-            if (src.startsWith('//')) img.setAttribute('src', 'https:' + src);
-          });
+          wikiContentEl.innerHTML = '';
+          while (temp.firstChild) {
+            wikiContentEl.appendChild(temp.firstChild);
+          }
 
           wikiReader.scrollTop = 0;
+          refreshStatusLabel();
         } catch (_) {
           wikiTitleEl.textContent = 'Failed to load Wikipedia';
+          wikiContentEl.textContent = 'Check your internet connection and try again.';
         }
       };
 
@@ -1177,10 +1269,7 @@
 
       window.openYouTube = function (rawInput, broadcast) {
         const id = extractYouTubeId(rawInput);
-        if (!id) {
-          setStatus('INVALID YOUTUBE ID');
-          return;
-        }
+        if (!id) return;
         ytInput.value = id;
         window.launchUrl(`https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1`, broadcast);
       };
@@ -1188,8 +1277,8 @@
       window.launchUrl = function (rawUrl, broadcast) {
         const trimmed = String(rawUrl || '').trim();
         if (!trimmed) return;
-        window.loadUrl(trimmed, broadcast);
         window.hideHome();
+        window.loadUrl(trimmed, broadcast);
       };
 
       window.loadUrl = function (rawUrl, broadcast) {
@@ -1219,10 +1308,11 @@
         activeView = 'iframe';
         currentUrl = url;
         wikiReader.classList.remove('visible');
-        frame.style.visibility = 'visible';
+        frame.classList.add('visible');
         frame.src = url;
         urlInput.value = url;
         scrollY = 0;
+        updateTransform();
 
         if (broadcast && isHostOrLocal()) {
           sendIfHost({ type: 'url', url: url });
@@ -1263,7 +1353,7 @@
         rtcRole = null;
         setRtcUI(false);
         setRtcStatus('Disconnected.', 'OFFLINE');
-        setStatus('LOCAL');
+        refreshStatusLabel();
       };
 
       window.connectRtc = function (side) {
@@ -1286,8 +1376,7 @@
         btnRtcGuest.disabled = true;
 
         if (side === 'left') {
-          setRtcStatus(`Server ready in "${room}". Waiting...`, 'WAITING');
-          setStatus(`WAITING: ${room}`);
+          setRtcStatus(`Host ready in "${room}". Waiting for Guest...`, 'WAITING');
           peer = new Peer(hostId);
           peer.on('connection', (incoming) => {
             if (conn && conn.open) { incoming.close(); return; }
@@ -1301,7 +1390,6 @@
           });
         } else {
           setRtcStatus(`Joining "${room}"...`, 'JOINING');
-          setStatus(`JOINING: ${room}`);
           peer = new Peer(guestId);
           peer.on('open', () => attemptGuestConnect(hostId));
           peer.on('error', (err) => {
@@ -1334,12 +1422,14 @@
         c.on('open', () => {
           clearRetry();
           setRtcUI(true);
+          refreshStatusLabel();
+
           if (rtcRole === 'left') {
-            setRtcStatus(`Display connected in "${room}".`, 'LIVE');
-            setStatus(`LIVE: ${room}`);
+            setRtcStatus(`Guest connected in "${room}".`, 'LIVE');
             conn.send({
               type: 'snapshot',
               activeView: activeView,
+              layoutMode: layoutMode,
               url: currentUrl,
               wiki: currentWiki,
               bezel: bezelShift,
@@ -1347,7 +1437,6 @@
             });
           } else {
             setRtcStatus(`Synced with Host in "${room}".`, 'LIVE');
-            setStatus(`SYNCED: ${room}`);
             window.hideHome();
           }
         });
@@ -1357,6 +1446,7 @@
           withRemoteGuard(() => {
             switch (msg.type) {
               case 'snapshot':
+                if (msg.layoutMode) window.setLayoutMode(msg.layoutMode, false);
                 if (typeof msg.bezel === 'number') window.updateBezel(msg.bezel, false);
                 if (typeof msg.guide === 'boolean' && msg.guide !== guideVisible) window.toggleGuide(false);
                 if (msg.activeView === 'wiki' && msg.wiki) {
@@ -1366,6 +1456,9 @@
                   window.loadUrl(msg.url, false);
                   window.hideHome();
                 }
+                break;
+              case 'layout-mode':
+                window.setLayoutMode(msg.mode, false);
                 break;
               case 'wiki':
                 window.loadWiki(msg.title, msg.lang, false);
@@ -1405,12 +1498,12 @@
 
         c.on('close', () => {
           setRtcUI(false);
+          refreshStatusLabel();
           if (manualDisconnect) return;
-          setStatus('DISCONNECTED');
           if (rtcRole === 'right' && retryHostId) {
             scheduleGuestRetry(retryHostId);
           } else {
-            setRtcStatus('Display disconnected. Waiting...', 'WAITING');
+            setRtcStatus('Guest disconnected. Waiting...', 'WAITING');
           }
         });
       }
