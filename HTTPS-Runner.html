@@ -116,10 +116,136 @@
     const runCachedBtn = document.getElementById('runCachedBtn');
     const clearCacheBtn = document.getElementById('clearCacheBtn');
     const cached = document.getElementById('cached');
-    const status = document.getElementById('status');
+    const statusEl = document.getElementById('status');
+
+    // ASCII helpers so no fence characters appear in source
+    const BT = String.fromCharCode(96);
+    const SQ = String.fromCharCode(39);
+    const FENCE_BT = BT + BT + BT;
+    const FENCE_SQ = SQ + SQ + SQ;
 
     function setStatus(msg) {
-      status.textContent = msg;
+      statusEl.textContent = msg;
     }
 
-    // Removes opening ```html / '''html / ``` fences and closing ``` / ''' / 
+    function isFenceLine(line) {
+      const t = line.trim();
+      if (!t) return false;
+      if (t.startsWith(FENCE_BT) || t.startsWith(FENCE_SQ)) return true;
+      return false;
+    }
+
+    function stripMarkdownFrame(raw) {
+      let text = String(raw || '').replace(/\r\n/g, '\n').trim();
+      if (!text) return '';
+
+      const lines = text.split('\n');
+      if (lines.length > 0 && isFenceLine(lines[0])) {
+        lines.shift();
+      }
+      while (lines.length > 0 && !lines[lines.length - 1].trim()) {
+        lines.pop();
+      }
+      if (lines.length > 0) {
+        const last = lines[lines.length - 1].trim().toLowerCase();
+        if (isFenceLine(last) || last === FENCE_BT + 'eof' || last === FENCE_SQ + 'eof' || last === 'eof') {
+          lines.pop();
+        }
+      }
+      return lines.join('\n').trim();
+    }
+
+    function updateCached() {
+      try {
+        cached.hidden = !localStorage.getItem(CACHE_KEY);
+      } catch {
+        cached.hidden = true;
+      }
+    }
+
+    function render(html) {
+      const cleaned = stripMarkdownFrame(html);
+      try {
+        document.open();
+        document.write(cleaned);
+        document.close();
+      } catch (err) {
+        setStatus('Render failed: ' + (err && err.message ? err.message : 'unknown error'));
+      }
+    }
+
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        codeArea.value = stripMarkdownFrame(String(reader.result || ''));
+        setStatus('Loaded: ' + file.name);
+      };
+      reader.onerror = () => setStatus('Could not read file.');
+      reader.readAsText(file);
+    });
+
+    stripMdBtn.addEventListener('click', () => {
+      const cleaned = stripMarkdownFrame(codeArea.value);
+      codeArea.value = cleaned;
+      setStatus(cleaned ? 'Markdown frame removed.' : 'Empty.');
+    });
+
+    saveOnlyBtn.addEventListener('click', () => {
+      const html = stripMarkdownFrame(codeArea.value);
+      codeArea.value = html;
+      if (!html) return setStatus('Empty.');
+      try {
+        localStorage.setItem(CACHE_KEY, html);
+        updateCached();
+        setStatus('Saved.');
+      } catch {
+        setStatus('Save failed.');
+      }
+    });
+
+    saveRunBtn.addEventListener('click', () => {
+      const html = stripMarkdownFrame(codeArea.value);
+      if (!html) return setStatus('Empty.');
+      try {
+        localStorage.setItem(CACHE_KEY, html);
+      } catch {}
+      render(html);
+    });
+
+    runCachedBtn.addEventListener('click', () => {
+      try {
+        const html = localStorage.getItem(CACHE_KEY);
+        if (html) render(html);
+        else setStatus('Nothing cached.');
+      } catch {
+        setStatus('Cache unavailable.');
+      }
+    });
+
+    clearCacheBtn.addEventListener('click', () => {
+      try {
+        localStorage.removeItem(CACHE_KEY);
+      } catch {}
+      codeArea.value = '';
+      updateCached();
+      setStatus('Cleared.');
+    });
+
+    updateCached();
+    try {
+      const params = new URLSearchParams(location.search);
+      const saved = localStorage.getItem(CACHE_KEY);
+      if (saved) {
+        const cleanedSaved = stripMarkdownFrame(saved);
+        if (params.get('autorun') === '1') {
+          render(cleanedSaved);
+        } else {
+          codeArea.value = cleanedSaved;
+        }
+      }
+    } catch {}
+  </script>
+</body>
+</html>
