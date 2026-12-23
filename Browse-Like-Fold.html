@@ -18,8 +18,6 @@
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
       --accent: #e11d48;
-      --ok: #16a34a;
-      --warn: #d97706;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
@@ -41,7 +39,7 @@
     }
 
     /* ======================================================================
-       DISPLAY ENGINE (200vw Iframe Viewport)
+       DISPLAY ENGINE (200vw + bezelGap Iframe Viewport)
        ====================================================================== */
     #viewport {
       position: relative;
@@ -61,7 +59,7 @@
       border: none;
       background: #ffffff;
       transform: translateX(0px);
-      transition: transform 0.35s cubic-bezier(0.2, 1, 0.3, 1);
+      transition: transform 0.25s cubic-bezier(0.2, 1, 0.3, 1);
       z-index: 1;
     }
 
@@ -220,7 +218,6 @@
       justify-content: center;
     }
 
-    /* Segmented Mode Switcher (Normal vs WebRTC) */
     .segmented {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -242,7 +239,6 @@
       font-weight: 600;
       font-family: inherit;
       cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
     }
 
     .seg-btn.active {
@@ -277,6 +273,13 @@
       gap: 8px;
     }
 
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
     .btn {
       padding: 10px 12px;
       border-radius: 10px;
@@ -287,12 +290,17 @@
       font-weight: 600;
       font-family: inherit;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
       touch-action: manipulation;
     }
 
     .btn:active {
       background: var(--surface-hover);
+    }
+
+    .btn-sm {
+      padding: 7px 8px;
+      font-size: 0.74rem;
+      font-weight: 500;
     }
 
     .btn.active {
@@ -383,11 +391,6 @@
       margin-top: 8px;
     }
 
-    .rtc-links .btn {
-      font-size: 0.74rem;
-      padding: 8px 6px;
-    }
-
     .empty-state {
       position: absolute;
       inset: 0;
@@ -409,9 +412,15 @@
 
   <div id="viewport">
     <div class="empty-state">
-      Enter a URL in Browse Like Fold controls to start dual-screen browsing.
+      Enter a URL, a YouTube Video ID, or pick an embed-friendly preset in Controls.
     </div>
-    <iframe id="browser" src="about:blank" title="DualView Browser"></iframe>
+    <iframe
+      id="browser"
+      src="about:blank"
+      title="DualView Browser"
+      allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+      allowfullscreen
+    ></iframe>
   </div>
 
   <!-- Draggable Settings Button -->
@@ -434,13 +443,13 @@
       <button class="close-btn" type="button" onclick="toggleMainUI()" aria-label="Close panel">&times;</button>
     </div>
 
-    <!-- Mode Switcher: Normal (Original) vs WebRTC Sync -->
+    <!-- Mode Switcher -->
     <div class="segmented" role="tablist" aria-label="Operating Mode">
       <button id="modeNormalBtn" class="seg-btn active" type="button" onclick="setMode('normal')">Normal Mode</button>
       <button id="modeRtcBtn" class="seg-btn" type="button" onclick="setMode('webrtc')">WebRTC Sync</button>
     </div>
 
-    <!-- WebRTC Pairing Panel (only shown in WebRTC mode) -->
+    <!-- WebRTC Pairing Panel -->
     <div id="rtcPanel" class="section-box rtc-panel">
       <div class="section-label">
         <span>Room Pairing (PeerJS)</span>
@@ -455,21 +464,37 @@
         <button id="btnRtcGuest" class="btn" type="button" onclick="connectRtc('right')">Guest (Right)</button>
       </div>
       <div class="rtc-links">
-        <button id="btnCopyLeft" class="btn" type="button" onclick="copyShareLink('left')">Copy Left Link</button>
-        <button id="btnCopyRight" class="btn" type="button" onclick="copyShareLink('right')">Copy Right Link</button>
+        <button id="btnCopyLeft" class="btn btn-sm" type="button" onclick="copyShareLink('left')">Copy Left Link</button>
+        <button id="btnCopyRight" class="btn btn-sm" type="button" onclick="copyShareLink('right')">Copy Right Link</button>
       </div>
       <p class="helper-text" id="rtcStatusText">
-        Syncs URL, side, bezel gap, guide line, and scroll pad steps between two phones.
+        Syncs URL, YouTube embed, side, bezel gap, seam guide, and scroll pad steps.
       </p>
     </div>
 
-    <!-- Address Bar -->
+    <!-- Address Bar + Presets -->
     <div class="section-box">
-      <div class="section-label"><span>Website URL</span></div>
+      <div class="section-label"><span>URL or YouTube Link</span></div>
       <div class="input-row">
-        <input type="text" id="urlInput" placeholder="example.com or https://..." onkeyup="if(event.key==='Enter') loadUrl(this.value, true)" />
+        <input type="text" id="urlInput" placeholder="example.com or YouTube link/ID" onkeyup="if(event.key==='Enter') loadUrl(this.value, true)" />
         <button class="btn primary" type="button" onclick="loadUrl(document.getElementById('urlInput').value, true)">GO</button>
       </div>
+      <div class="preset-grid">
+        <button class="btn btn-sm" type="button" onclick="loadUrl('https://en.wikipedia.org/wiki/Main_Page', true)">Wikipedia</button>
+        <button class="btn btn-sm" type="button" onclick="loadUrl('https://www.openstreetmap.org/export/embed.html?bbox=-180%2C-60%2C180%2C75&layer=mapnik', true)">OpenStreetMap</button>
+        <button class="btn btn-sm" type="button" onclick="loadUrl('https://archive.org/', true)">Archive.org</button>
+        <button class="btn btn-sm" type="button" onclick="loadUrl('https://www.example.com/', true)">Example.com</button>
+      </div>
+    </div>
+
+    <!-- Dedicated YouTube Embed Opener -->
+    <div class="section-box">
+      <div class="section-label"><span>YouTube Embed Bypass</span></div>
+      <div class="input-row">
+        <input type="text" id="ytInput" class="mono" placeholder="Video ID (e.g. jfKfPfyJRdk) or URL" onkeyup="if(event.key==='Enter') openYouTube(this.value, true)" />
+        <button class="btn primary" type="button" onclick="openYouTube(document.getElementById('ytInput').value, true)">Play</button>
+      </div>
+      <p class="helper-text">Uses <code>youtube-nocookie.com/embed/ID</code> so it plays inside the iframe without being blocked.</p>
     </div>
 
     <!-- Screen Side Selector -->
@@ -487,7 +512,8 @@
         <span>Bezel Gap Offset</span>
         <span id="bezelVal" style="font-family: var(--font-mono); color: var(--text);">0px</span>
       </div>
-      <input id="bezelSlider" type="range" min="0" max="250" value="0" oninput="updateBezel(this.value, true)" />
+      <input id="bezelSlider" type="range" min="0" max="200" value="0" oninput="updateBezel(this.value, true)" />
+      <p class="helper-text">Hides the pixels sitting behind the physical bezels between both phones.</p>
     </div>
 
     <!-- Bottom Utility Buttons -->
@@ -514,6 +540,7 @@
       const bezelSlider = document.getElementById('bezelSlider');
       const dragBtn = document.getElementById('masterToggle');
       const urlInput = document.getElementById('urlInput');
+      const ytInput = document.getElementById('ytInput');
       const statusIndicator = document.getElementById('statusIndicator');
 
       const modeNormalBtn = document.getElementById('modeNormalBtn');
@@ -526,14 +553,13 @@
       const btnRtcGuest = document.getElementById('btnRtcGuest');
       const btnRtcDisconnect = document.getElementById('btnRtcDisconnect');
 
-      let mode = 'normal'; // 'normal' | 'webrtc'
+      let mode = 'normal';
       let currentSide = 'left';
       let currentUrl = '';
       let bezelShift = 0;
       let scrollY = 0;
       let guideVisible = false;
 
-      // WebRTC state
       let peer = null;
       let conn = null;
       let rtcRole = null;
@@ -587,7 +613,7 @@
       });
 
       // ======================================================================
-      // UI STATUS & MODE SWITCHING
+      // UI HELPERS
       // ======================================================================
       function setStatus(text, tone) {
         statusIndicator.textContent = text;
@@ -631,21 +657,64 @@
           disconnectRtc();
           setStatus('NORMAL MODE | LOCAL', '');
         } else if (conn && conn.open) {
-          setStatus(`WEBRTC CONNECTED | ${room}`, 'ok');
+          setStatus(`WEBRTC LIVE | ${room}`, 'ok');
         } else {
           setStatus('WEBRTC MODE | NOT CONNECTED', 'warn');
         }
       };
 
       // ======================================================================
-      // CORE BROWSER & LAYOUT FUNCTIONS (Work in both Normal & WebRTC modes)
+      // YOUTUBE ID PARSER & EMBED BYPASS
+      // ======================================================================
+      function extractYouTubeId(input) {
+        const str = String(input || '').trim();
+        if (!str) return null;
+
+        // Raw 11-character YouTube Video ID
+        if (/^[a-zA-Z0-9_-]{11}$/.test(str)) {
+          return str;
+        }
+
+        // Standard watch?v=, youtu.be/, embed/, shorts/, live/
+        const patterns = [
+          /(?:youtube\.com\/watch\?.*v=|youtu\.be\/|youtube\.com\/embed\/|youtube-nocookie\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/
+        ];
+        for (const pattern of patterns) {
+          const match = str.match(pattern);
+          if (match && match[1]) return match[1];
+        }
+        return null;
+      }
+
+      window.openYouTube = function (rawInput, broadcast) {
+        const id = extractYouTubeId(rawInput);
+        if (!id) {
+          setStatus('INVALID YOUTUBE ID / URL', 'err');
+          return;
+        }
+        const embedUrl = `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1`;
+        ytInput.value = id;
+        window.loadUrl(embedUrl, broadcast);
+      };
+
+      // ======================================================================
+      // CORE BROWSER & BEZEL MATH
       // ======================================================================
       window.loadUrl = function (rawUrl, broadcast) {
         const trimmed = String(rawUrl || '').trim();
         if (!trimmed) return;
-        const url = (!trimmed.startsWith('http://') && !trimmed.startsWith('https://'))
-          ? 'https://' + trimmed
-          : trimmed;
+
+        // Automatically convert YouTube links or raw 11-char IDs into embed URLs
+        const ytId = extractYouTubeId(trimmed);
+        let url;
+        if (ytId) {
+          url = `https://www.youtube-nocookie.com/embed/${ytId}?rel=0&modestbranding=1&playsinline=1`;
+          ytInput.value = ytId;
+        } else if (!trimmed.startsWith('http://') && !trimmed.startsWith('https://')) {
+          url = 'https://' + trimmed;
+        } else {
+          url = trimmed;
+        }
 
         currentUrl = url;
         frame.src = url;
@@ -653,7 +722,7 @@
         scrollY = 0;
 
         try {
-          const host = new URL(url).hostname;
+          const host = new URL(url).hostname.replace('www.', '');
           setStatus(`${mode === 'webrtc' ? 'SYNC' : 'LOADED'} | ${host}`, mode === 'webrtc' && conn && conn.open ? 'ok' : '');
         } catch (_) {
           setStatus('LOADED URL', '');
@@ -695,11 +764,17 @@
         }
       };
 
+      // FIXED BEZEL MATH:
+      // Canvas width = 200vw + bezelGap.
+      // Left screen shows:  [0 .. 100vw]
+      // Hidden under bezel: [100vw .. 100vw + bezelGap]
+      // Right screen shows: [100vw + bezelGap .. 200vw + bezelGap]
       function updateTransform() {
+        frame.style.width = `calc(200vw + ${bezelShift}px)`;
         if (currentSide === 'left') {
           frame.style.transform = 'translateX(0px)';
         } else {
-          frame.style.transform = `translateX(calc(-100vw + ${bezelShift}px))`;
+          frame.style.transform = `translateX(calc(-100vw - ${bezelShift}px))`;
         }
       }
 
