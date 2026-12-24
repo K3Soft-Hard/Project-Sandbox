@@ -300,7 +300,7 @@
 
   <script>
     const STORAGE_KEYS = {
-      cache: "project_sandbox_tree_v4",
+      cache: "project_sandbox_tree_v5",
       pins: "project_sandbox_pins_v2",
       theme: "project_sandbox_theme_v1"
     };
@@ -356,7 +356,6 @@
       return FALLBACK_REPO;
     }
 
-    // Converts "--" to a literal single "-", and single "-" or "_" to a space
     function toTitle(slug) {
       const PLACEHOLDER = "\u0000";
       return slug
@@ -395,7 +394,6 @@
         const parts = item.path.split("/");
         if (parts.some((p) => p.startsWith(".") || p.startsWith("_"))) continue;
 
-        // 1. Root HTML file: name-name.html (excluding root index.html)
         if (parts.length === 1 && /\.html?$/i.test(parts[0]) && !/^index\.html?$/i.test(parts[0])) {
           list.push({
             id: parts[0],
@@ -408,7 +406,6 @@
           continue;
         }
 
-        // 2. Folder with index.html: folder/index.html (ignores folder/anythingelse.html)
         if (parts.length === 2 && /^index\.html?$/i.test(parts[1])) {
           const folder = parts[0];
           list.push({
@@ -655,7 +652,7 @@
     };
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch((err) => {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch((err) => {
         console.warn("SW registration failed:", err);
       });
     }
