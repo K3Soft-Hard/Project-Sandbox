@@ -1,7 +1,7 @@
-// sw.js — Uses icon-192.jpg & icon-512.jpg (image/jpeg), leaves the static hub manifest
+// sw.js — Uses icon-192.png & icon-512.png (image/png), leaves the static hub manifest
 // untouched, caches core hub files, and injects unique per-tool manifests.
 
-const HUB_CACHE = "project-sandbox-hub-v6";
+const HUB_CACHE = "project-sandbox-hub-v7";
 
 function toTitle(slug) {
   const PLACEHOLDER = "\u0000";
@@ -41,15 +41,15 @@ function buildToolManifest(name, startUrl, scopeUrl) {
     theme_color: "#000000",
     icons: [
       {
-        src: new URL("icon-192.jpg", scopeUrl).href,
+        src: new URL("icon-192.png", scopeUrl).href,
         sizes: "192x192",
-        type: "image/jpeg",
+        type: "image/png",
         purpose: "any"
       },
       {
-        src: new URL("icon-512.jpg", scopeUrl).href,
+        src: new URL("icon-512.png", scopeUrl).href,
         sizes: "512x512",
-        type: "image/jpeg",
+        type: "image/png",
         purpose: "any"
       }
     ]
@@ -63,8 +63,8 @@ self.addEventListener("install", (event) => {
         "./",
         "./index.html",
         "./manifest.webmanifest",
-        "./icon-192.jpg",
-        "./icon-512.jpg"
+        "./icon-192.png",
+        "./icon-512.png"
       ]).catch(() => {})
     )
   );
@@ -93,8 +93,8 @@ self.addEventListener("fetch", (event) => {
   // 1. Never intercept the static hub manifest or icon files
   if (
     url.pathname.endsWith("/manifest.webmanifest") ||
-    url.pathname.endsWith("/icon-192.jpg") ||
-    url.pathname.endsWith("/icon-512.jpg")
+    url.pathname.endsWith("/icon-192.png") ||
+    url.pathname.endsWith("/icon-512.png")
   ) {
     return;
   }
@@ -139,7 +139,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 4. Inject icon-192.jpg + unique per-tool manifest into each tool
+  // 4. Inject icon-192.png + unique per-tool manifest into each tool
   event.respondWith(
     (async () => {
       try {
@@ -156,11 +156,11 @@ self.addEventListener("fetch", (event) => {
           });
         }
 
-        const iconHref = `${scopePath}icon-192.jpg`;
+        const iconHref = `${scopePath}icon-192.png`;
         const name = getProjectName(url.pathname, scopePath);
         const manifestHref = `${scopePath}__sandbox_manifest__.webmanifest?target=${encodeURIComponent(url.pathname)}&name=${encodeURIComponent(name)}`;
         const tag = [
-          `<link rel="icon" href="${iconHref}" sizes="192x192" type="image/jpeg" />`,
+          `<link rel="icon" href="${iconHref}" sizes="192x192" type="image/png" />`,
           `<link rel="apple-touch-icon" href="${iconHref}" />`,
           `<link rel="manifest" href="${manifestHref}" />`,
           `<meta name="apple-mobile-web-app-title" content="${name}" />`,
