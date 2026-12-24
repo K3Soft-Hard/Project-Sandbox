@@ -24,27 +24,10 @@
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
-    /* Status-driven top-down gradients */
-    body.state-disconnected {
-      --bg-top: #0077ff;
-      --bg-mid: #0b1930;
-      --bg-bot: #05070a;
-    }
-    body.state-hosting {
-      --bg-top: #d92626;
-      --bg-mid: #2b0c0c;
-      --bg-bot: #05070a;
-    }
-    body.state-connected {
-      --bg-top: #16a34a;
-      --bg-mid: #0b2416;
-      --bg-bot: #05070a;
-    }
-    body.state-warning {
-      --bg-top: #eab308;
-      --bg-mid: #261f08;
-      --bg-bot: #05070a;
-    }
+    body.state-disconnected { --bg-top: #0077ff; --bg-mid: #0b1930; --bg-bot: #05070a; }
+    body.state-hosting      { --bg-top: #d92626; --bg-mid: #2b0c0c; --bg-bot: #05070a; }
+    body.state-connected    { --bg-top: #16a34a; --bg-mid: #0b2416; --bg-bot: #05070a; }
+    body.state-warning      { --bg-top: #eab308; --bg-mid: #261f08; --bg-bot: #05070a; }
 
     *, *::before, *::after { box-sizing: border-box; }
 
@@ -62,7 +45,7 @@
     }
 
     /* ======================================================================
-       VIEWPORT LAYERS (Iframe / Wikipedia / Uploaded Media / Live Stream)
+       VIEWPORT LAYERS
        ====================================================================== */
     #viewport {
       position: fixed;
@@ -75,7 +58,7 @@
       z-index: 1;
     }
 
-    #browser {
+    #browser, #domMirrorFrame {
       position: absolute;
       top: 0;
       left: 0;
@@ -91,7 +74,8 @@
       z-index: 1;
       display: none;
     }
-    #browser.visible { display: block; }
+    #browser.visible, #domMirrorFrame.visible { display: block; }
+    #domMirrorFrame { z-index: 2; pointer-events: none; }
 
     #mediaLayer {
       position: fixed;
@@ -100,6 +84,7 @@
       background: #000000;
       overflow: hidden;
       display: none;
+      touch-action: none;
     }
     #mediaLayer.visible { display: block; }
 
@@ -111,21 +96,34 @@
       height: 100vh;
       transform-origin: 0 0;
       transform: translate3d(0px, 0px, 0px);
-      transition: transform 0.14s ease-out;
       display: flex;
       align-items: center;
       justify-content: center;
       background: #000000;
+      touch-action: none;
+    }
+
+    #mediaZoomWrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center center;
+      transform: translate3d(0px, 0px, 0px) scale(1);
+      will-change: transform;
     }
 
     #mediaPhoto, #mediaVideo, #streamVideo {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: none;
       background: #000000;
+      user-select: none;
+      -webkit-user-drag: none;
     }
-    #mediaPhoto.contain, #mediaVideo.contain, #streamVideo.contain { object-fit: contain; }
+    #mediaPhoto.cover, #mediaVideo.cover, #streamVideo.cover { object-fit: cover; }
     #mediaPhoto.visible, #mediaVideo.visible, #streamVideo.visible { display: block; }
 
     #transferBar {
@@ -162,9 +160,7 @@
       display: none;
     }
     #wikiReader.visible { display: block; }
-    #wikiReader.canvas-locked {
-      overflow: hidden;
-    }
+    #wikiReader.canvas-locked { overflow: hidden; }
 
     #wikiStage {
       position: absolute;
@@ -178,17 +174,8 @@
       padding: 28px 20px 110px 20px;
       margin: 0;
     }
-    #wikiStage.duo-mode {
-      max-width: none;
-      padding: 28px 6vw 110px 6vw;
-    }
-    #wikiStage.sync-mode {
-      position: relative;
-      width: 100vw;
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 28px 18px 110px 18px;
-    }
+    #wikiStage.duo-mode { max-width: none; padding: 28px 6vw 110px 6vw; }
+    #wikiStage.sync-mode { position: relative; width: 100vw; max-width: 820px; margin: 0 auto; padding: 28px 18px 110px 18px; }
 
     #wikiTitle { margin: 0 0 16px 0; font-size: clamp(1.5rem, 5vw, 2.2rem); font-weight: 700; line-height: 1.2; color: #ffffff; border-bottom: 1px solid #30363d; padding-bottom: 12px; word-break: break-word; }
     #wikiContent { font-size: 1rem; line-height: 1.7; color: #e6edf3; word-wrap: break-word; overflow-wrap: break-word; }
@@ -203,7 +190,6 @@
     #wikiContent th { background: #1f2633; color: #ffffff; }
     #wikiContent .mw-editsection, #wikiContent .navbox, #wikiContent .navbox-styles, #wikiContent .vertical-navbox, #wikiContent .metadata, #wikiContent .ambox, #wikiContent .hatnote, #wikiContent .shortdescription, #wikiContent .sistersitebox, #wikiContent .portal, #wikiContent style, #wikiContent script { display: none !important; }
 
-    /* Seam Guides */
     #guideRight, #guideBottom { position: fixed; background: var(--guide); display: none; z-index: 900; pointer-events: none; }
     #guideRight { top: 0; bottom: 0; right: 0; width: 2px; }
     #guideBottom { left: 0; right: 0; bottom: 0; height: 2px; }
@@ -227,137 +213,40 @@
     }
     #homeScreen.hidden { display: none; }
 
-    .home-top {
-      width: 100%;
-      max-width: 500px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 16px 2px 0 2px;
-      min-width: 0;
-    }
-
-    .status-pill {
-      font-size: 0.7rem;
-      font-family: var(--font-mono);
-      color: var(--text);
-      opacity: 0.9;
-      letter-spacing: 0.03em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-width: 0;
-    }
-
-    .home-center {
-      width: 100%;
-      max-width: 500px;
-      margin-top: clamp(30px, 10vh, 96px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-width: 0;
-    }
-
-    .home-brand {
-      font-size: clamp(1.9rem, 7vw, 2.6rem);
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      margin: 0 0 22px 0;
-      color: #ffffff;
-    }
+    .home-top { width: 100%; max-width: 500px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 2px 0 2px; min-width: 0; }
+    .status-pill { font-size: 0.7rem; font-family: var(--font-mono); color: var(--text); opacity: 0.9; letter-spacing: 0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .home-center { width: 100%; max-width: 500px; margin-top: clamp(30px, 10vh, 96px); display: flex; flex-direction: column; align-items: center; min-width: 0; }
+    .home-brand { font-size: clamp(1.9rem, 7vw, 2.6rem); font-weight: 700; letter-spacing: -0.03em; margin: 0 0 22px 0; color: #ffffff; }
 
     .search-pill, .yt-bar {
-      width: 100%;
-      max-width: 100%;
-      min-width: 0;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      width: 100%; max-width: 100%; min-width: 0;
+      display: flex; align-items: center; gap: 6px;
       background: rgba(8, 12, 20, 0.74);
       border: 1px solid var(--border-strong);
       border-radius: 999px;
       padding: 5px 5px 5px 16px;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     }
-
     .yt-bar { margin-top: 10px; background: rgba(8, 12, 20, 0.62); border-color: var(--border); }
     .search-pill:focus-within, .yt-bar:focus-within { border-color: #ffffff; }
-
-    .search-pill input, .yt-bar input {
-      flex: 1 1 auto;
-      min-width: 0;
-      width: 100%;
-      border: none;
-      background: transparent;
-      color: #ffffff;
-      font-size: 0.9rem;
-      outline: none;
-      padding: 7px 0;
-    }
+    .search-pill input, .yt-bar input { flex: 1 1 auto; min-width: 0; width: 100%; border: none; background: transparent; color: #ffffff; font-size: 0.9rem; outline: none; padding: 7px 0; }
     .yt-bar input { font-size: 0.82rem; font-family: var(--font-mono); }
     .search-pill input::placeholder, .yt-bar input::placeholder { color: var(--text-dim); font-family: var(--font-sans); }
-
     .yt-tag { font-size: 0.66rem; font-weight: 700; font-family: var(--font-mono); color: #ffffff; opacity: 0.85; flex-shrink: 0; }
-
-    .pill-go {
-      flex-shrink: 0;
-      border: none;
-      border-radius: 999px;
-      padding: 9px 16px;
-      background: var(--btn-white);
-      color: var(--btn-dark);
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .yt-play {
-      flex-shrink: 0;
-      border: 1px solid var(--border-strong);
-      border-radius: 999px;
-      padding: 7px 14px;
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .pill-go { flex-shrink: 0; border: none; border-radius: 999px; padding: 9px 16px; background: var(--btn-white); color: var(--btn-dark); font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    .yt-play { flex-shrink: 0; border: 1px solid var(--border-strong); border-radius: 999px; padding: 7px 14px; background: rgba(255, 255, 255, 0.12); color: #ffffff; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
 
     .home-media-card { width: 100%; margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .home-media-btn {
-      padding: 11px 12px;
-      border-radius: 14px;
-      border: 1px solid var(--border-strong);
-      background: rgba(12, 18, 28, 0.72);
-      color: #ffffff;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-width: 0;
+      padding: 11px 12px; border-radius: 14px; border: 1px solid var(--border-strong);
+      background: rgba(12, 18, 28, 0.72); color: #ffffff; font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
     }
     .home-media-btn.live { background: var(--btn-white); border-color: var(--btn-white); color: var(--btn-dark); }
 
     .shortcuts { width: 100%; margin-top: 24px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 8px; }
     .shortcut { display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: none; color: var(--text); cursor: pointer; padding: 2px; min-width: 0; }
-    .shortcut-icon {
-      width: 50px;
-      height: 50px;
-      border-radius: 16px;
-      background: rgba(12, 18, 28, 0.78);
-      border: 1px solid var(--border-strong);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: #ffffff;
-    }
+    .shortcut-icon { width: 50px; height: 50px; border-radius: 16px; background: rgba(12, 18, 28, 0.78); border: 1px solid var(--border-strong); display: flex; align-items: center; justify-content: center; font-size: 0.86rem; font-weight: 700; color: #ffffff; }
     .shortcut:active .shortcut-icon { transform: scale(0.94); background: rgba(255, 255, 255, 0.16); }
     .shortcut-label { font-size: 0.72rem; color: var(--text); opacity: 0.88; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -365,65 +254,20 @@
        HIDEABLE CIRCLE BUTTONS
        ====================================================================== */
     .fab {
-      position: fixed;
-      bottom: 20px;
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
-      border: 1px solid var(--border-strong);
-      background: rgba(10, 14, 22, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      z-index: 1600;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-      transition: transform 0.18s ease, opacity 0.18s ease;
-      touch-action: manipulation;
+      position: fixed; bottom: 20px; width: 50px; height: 50px; border-radius: 50%;
+      border: 1px solid var(--border-strong); background: rgba(10, 14, 22, 0.92);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: #ffffff;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 1600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55); transition: transform 0.18s ease, opacity 0.18s ease; touch-action: manipulation;
     }
     .fab.hidden-ui { opacity: 0; transform: scale(0.6); pointer-events: none; }
     .fab.active { border-color: var(--ok); }
     #fabRtc { left: 16px; }
     #fabOptions { right: 16px; }
-
-    #guestCountBadge {
-      position: absolute;
-      top: -4px;
-      right: -4px;
-      min-width: 18px;
-      height: 18px;
-      padding: 0 5px;
-      border-radius: 999px;
-      background: var(--btn-white);
-      color: var(--btn-dark);
-      font-size: 0.65rem;
-      font-weight: 700;
-      font-family: var(--font-mono);
-      display: none;
-      align-items: center;
-      justify-content: center;
-    }
+    #guestCountBadge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--btn-white); color: var(--btn-dark); font-size: 0.65rem; font-weight: 700; font-family: var(--font-mono); display: none; align-items: center; justify-content: center; }
     #guestCountBadge.visible { display: flex; }
 
-    #fabEye {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      height: 30px;
-      padding: 0 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(10, 14, 22, 0.68);
-      color: rgba(255, 255, 255, 0.8);
-      font-size: 0.7rem;
-      font-family: var(--font-mono);
-      cursor: pointer;
-      z-index: 1600;
-    }
+    #fabEye { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(10, 14, 22, 0.68); color: rgba(255, 255, 255, 0.8); font-size: 0.7rem; font-family: var(--font-mono); cursor: pointer; z-index: 1600; }
     #fabEye.dimmed { opacity: 0.25; bottom: 10px; }
 
     #miniScroll { position: fixed; right: 14px; top: 50%; transform: translateY(-50%); display: none; flex-direction: column; gap: 6px; z-index: 1300; }
@@ -433,50 +277,14 @@
     /* ======================================================================
        MODAL SHEETS
        ====================================================================== */
-    .sheet-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 1800;
-      background: rgba(0, 0, 0, 0.62);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 10px;
-    }
+    .sheet-backdrop { position: fixed; inset: 0; z-index: 1800; background: rgba(0, 0, 0, 0.62); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: none; align-items: flex-end; justify-content: center; padding: 10px; }
     .sheet-backdrop.visible { display: flex; }
-
-    .sheet {
-      width: 100%;
-      max-width: 460px;
-      max-height: calc(100dvh - 20px);
-      overflow-y: auto;
-      overflow-x: hidden;
-      background: linear-gradient(180deg, #121c2d 0%, #070a10 100%);
-      border: 1px solid var(--border-strong);
-      border-radius: 20px;
-      padding: 16px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
-    }
-
+    .sheet { width: 100%; max-width: 460px; max-height: calc(100dvh - 20px); overflow-y: auto; overflow-x: hidden; background: linear-gradient(180deg, #121c2d 0%, #070a10 100%); border: 1px solid var(--border-strong); border-radius: 20px; padding: 16px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75); }
     .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
     .sheet-head h2 { margin: 0; font-size: 0.98rem; font-weight: 700; color: #ffffff; }
     .close-btn { flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text-dim); font-size: 18px; line-height: 1; cursor: pointer; }
-
     .group { margin-bottom: 13px; min-width: 0; }
-    .group-label {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.68rem;
-      font-family: var(--font-mono);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-dim);
-      margin-bottom: 7px;
-    }
+    .group-label { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.68rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim); margin-bottom: 7px; }
 
     .simple-only { display: block; }
     .adv-only { display: none; }
@@ -487,86 +295,40 @@
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     .input-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 
-    .sheet input[type="text"], .sheet select {
-      width: 100%;
-      min-width: 0;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background: rgba(5, 8, 12, 0.9);
-      color: #ffffff;
-      font-size: 0.82rem;
-      font-family: var(--font-mono);
-      outline: none;
-    }
-
+    .sheet input[type="text"], .sheet select { width: 100%; min-width: 0; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border-strong); background: rgba(5, 8, 12, 0.9); color: #ffffff; font-size: 0.82rem; font-family: var(--font-mono); outline: none; }
     input[type="range"] { width: 100%; accent-color: #ffffff; cursor: pointer; }
-
-    .btn {
-      padding: 9px 10px;
-      border-radius: 11px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-2);
-      color: #ffffff;
-      font-size: 0.78rem;
-      font-weight: 600;
-      font-family: inherit;
-      cursor: pointer;
-      min-width: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .btn { padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border-strong); background: var(--surface-2); color: #ffffff; font-size: 0.78rem; font-weight: 600; font-family: inherit; cursor: pointer; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .btn-sm { padding: 6px 8px; font-size: 0.72rem; border-radius: 8px; }
     .btn.primary, .btn.active { background: var(--btn-white); border-color: var(--btn-white); color: var(--btn-dark); }
     .btn.danger { background: #2a1418; border-color: #6e2b35; color: #ffb3bd; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
     .note { margin: 6px 0 0 0; font-size: 0.72rem; line-height: 1.38; color: var(--text-dim); word-break: break-word; }
 
-    /* ======================================================================
-       FREE-FORM HOLD & MOVE DISPLAY CANVAS
-       ====================================================================== */
     .stage-canvas {
-      position: relative;
-      width: 100%;
-      height: 220px;
-      background:
-        linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px),
-        rgba(4, 7, 12, 0.9);
+      position: relative; width: 100%; height: 220px;
+      background: linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
+                  linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px),
+                  rgba(4, 7, 12, 0.9);
       background-size: 24px 24px;
-      border: 1px solid var(--border-strong);
-      border-radius: 14px;
-      overflow: hidden;
-      touch-action: none;
-      user-select: none;
-      margin-top: 6px;
+      border: 1px solid var(--border-strong); border-radius: 14px;
+      overflow: hidden; touch-action: none; user-select: none; margin-top: 6px;
     }
-
     .device-box {
-      position: absolute;
-      border-radius: 8px;
-      border: 2px solid var(--border-strong);
-      background: rgba(24, 34, 52, 0.92);
-      color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 4px;
-      text-align: center;
-      cursor: grab;
-      touch-action: none;
-      user-select: none;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
-      overflow: hidden;
+      position: absolute; border-radius: 8px; border: 2px solid var(--border-strong);
+      background: rgba(24, 34, 52, 0.92); color: #ffffff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 4px; text-align: center; cursor: grab; touch-action: none; user-select: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45); overflow: hidden;
     }
     .device-box:active, .device-box.dragging { cursor: grabbing; z-index: 20; border-color: #ffffff; box-shadow: 0 8px 20px rgba(0,0,0,0.7); }
     .device-box.is-host { border-color: #3b82f6; background: rgba(0, 119, 255, 0.25); }
     .device-box.is-guest { border-color: var(--ok); background: rgba(74, 222, 128, 0.16); }
     .device-box-name { font-size: 0.68rem; font-weight: 700; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
     .device-box-res { font-size: 0.56rem; font-family: var(--font-mono); color: var(--text-dim); margin-top: 2px; pointer-events: none; }
+
+    .seam-list { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+    .seam-row { padding: 8px 10px; border-radius: 10px; background: rgba(5, 8, 12, 0.72); border: 1px solid var(--border); }
+    .seam-head { display: flex; justify-content: space-between; font-size: 0.7rem; font-family: var(--font-mono); color: var(--text-dim); margin-bottom: 4px; }
 
     .guest-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
     .guest-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(5, 8, 12, 0.75); border: 1px solid var(--border); min-width: 0; }
@@ -576,9 +338,7 @@
     .guest-actions { display: flex; gap: 4px; flex-shrink: 0; }
     .empty-guests { font-size: 0.74rem; color: var(--text-dim); padding: 10px; border-radius: 10px; border: 1px dashed var(--border); text-align: center; }
 
-    @media (max-width: 360px) {
-      .shortcuts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
+    @media (max-width: 360px) { .shortcuts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   </style>
 </head>
 <body class="state-disconnected">
@@ -589,7 +349,6 @@
 
   <input id="mediaFileInput" type="file" accept="image/*,video/*" style="display:none;" />
 
-  <!-- Full-Screen Viewport -->
   <div id="viewport">
     <iframe
       id="browser"
@@ -597,6 +356,13 @@
       title="DualView Browser"
       allow="autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-read; clipboard-write"
       allowfullscreen
+    ></iframe>
+
+    <!-- Read-only DOM Mirror Frame (receives rendered HTML from Host without JS) -->
+    <iframe
+      id="domMirrorFrame"
+      title="Live DOM Mirror"
+      sandbox="allow-same-origin"
     ></iframe>
 
     <div id="wikiReader">
@@ -608,22 +374,20 @@
 
     <div id="mediaLayer">
       <div id="mediaStage">
-        <img id="mediaPhoto" alt="Synced media" />
-        <video id="mediaVideo" playsinline controls></video>
-        <video id="streamVideo" playsinline autoplay muted></video>
+        <div id="mediaZoomWrap">
+          <img id="mediaPhoto" alt="Synced media" />
+          <video id="mediaVideo" playsinline controls></video>
+          <video id="streamVideo" playsinline autoplay muted></video>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Optional Scroll Pads -->
   <div id="miniScroll">
     <button class="scroll-pill" type="button" onclick="doScroll(-400)" aria-label="Scroll Up">&#8593;</button>
     <button class="scroll-pill" type="button" onclick="doScroll(400)" aria-label="Scroll Down">&#8595;</button>
   </div>
 
-  <!-- ======================================================================
-       HOMEPAGE
-       ====================================================================== -->
   <div id="homeScreen">
     <div class="home-top">
       <div id="statusIndicator" class="status-pill">LOCAL | FIRST HALF</div>
@@ -698,7 +462,6 @@
     </div>
   </div>
 
-  <!-- Hideable Circle Buttons -->
   <button id="fabRtc" class="fab" type="button" aria-label="WebRTC Connection" onclick="openSheet('rtcSheet')">
     <span id="guestCountBadge">0</span>
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -722,9 +485,7 @@
     </svg>
   </button>
 
-  <!-- ======================================================================
-       WEBRTC CONNECT SHEET
-       ====================================================================== -->
+  <!-- WebRTC Sheet -->
   <div id="rtcSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheets()">
     <div class="sheet">
       <div class="sheet-head">
@@ -733,10 +494,7 @@
       </div>
 
       <div class="group">
-        <div class="group-label">
-          <span>Room ID</span>
-          <span id="rtcBadge">OFFLINE</span>
-        </div>
+        <div class="group-label"><span>Room ID</span><span id="rtcBadge">OFFLINE</span></div>
         <div class="input-row">
           <input id="roomInput" type="text" value="fold-room-1" autocomplete="off" autocapitalize="none" spellcheck="false" />
           <button id="btnRtcDisconnect" class="btn danger" type="button" onclick="disconnectRtc()" style="display:none;">Stop</button>
@@ -764,8 +522,8 @@
 
       <div id="hostCanvasGroup" class="group adv-only" style="display:none;">
         <div class="group-label">
-          <span>Hold &amp; Move Screens (True Size &amp; Rotation)</span>
-          <span id="canvasScaleLabel" style="color:#fff;">LIVE</span>
+          <span>Hold &amp; Move Screens</span>
+          <button id="btnSnapToggle" class="btn btn-sm active" type="button" onclick="toggleSnap()">Snap: ON</button>
         </div>
         <div id="stageCanvas" class="stage-canvas"></div>
         <div class="grid-3" style="margin-top: 8px;">
@@ -774,10 +532,12 @@
           <button class="btn btn-sm" type="button" onclick="resyncAllGuests()">Resync</button>
         </div>
 
-        <div class="group-label" style="margin-top: 12px;">
-          <span>Connected Guests</span>
-          <span id="hostGuestSummary">0</span>
+        <div class="group-label" style="margin-top: 12px;"><span>Per-Device Bezel Gaps (Touching Edges)</span></div>
+        <div id="seamList" class="seam-list">
+          <div class="empty-guests">Place devices near each other to tune their shared bezel gap.</div>
         </div>
+
+        <div class="group-label" style="margin-top: 12px;"><span>Connected Guests</span><span id="hostGuestSummary">0</span></div>
         <div id="guestList" class="guest-list">
           <div class="empty-guests">No guests connected yet.</div>
         </div>
@@ -787,9 +547,7 @@
     </div>
   </div>
 
-  <!-- ======================================================================
-       OPTIONS SHEET
-       ====================================================================== -->
+  <!-- Options Sheet -->
   <div id="optionsSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheets()">
     <div class="sheet">
       <div class="sheet-head">
@@ -805,13 +563,13 @@
       </div>
 
       <div class="group">
-        <div class="grid-2">
-          <button class="btn primary" type="button" onclick="goHome(true); closeSheets();">Go Home</button>
+        <div class="grid-3">
+          <button id="btnNavBack" class="btn" type="button" onclick="goBack(true)">Back</button>
+          <button class="btn primary" type="button" onclick="goHome(true); closeSheets();">Home</button>
           <button id="fsBtn" class="btn" type="button" onclick="toggleFullscreen()">Fullscreen</button>
         </div>
       </div>
 
-      <!-- SIMPLE MODE ONLY -->
       <div class="group simple-only">
         <div class="group-label"><span>Screen View</span></div>
         <div class="grid-3">
@@ -825,19 +583,23 @@
         <div class="group-label"><span>How Guests Display Pages</span></div>
         <div class="grid-2">
           <button id="btnSyncLoad" class="btn active" type="button" onclick="setSyncMode('load', true)">Load Page</button>
-          <button id="btnSyncStream" class="btn" type="button" onclick="setSyncMode('stream', true)">Stream from Host</button>
+          <button id="btnSyncStream" class="btn" type="button" onclick="setSyncMode('stream', true)">Stream HTML (No JS)</button>
         </div>
+        <p class="note"><strong>Stream HTML (No JS)</strong> observes live DOM changes on the Host (e.g. moving elements/windows) and sends the rendered HTML to Guests with scripts stripped. Works on same-origin pages.</p>
       </div>
 
       <div class="group">
-        <div class="group-label">
-          <span>Bezel Gap</span>
-          <span id="bezelXVal" style="color:#fff;">0px</span>
-        </div>
+        <div class="group-label"><span>Bezel Gap (Simple Left / Right)</span><span id="bezelXVal" style="color:#fff;">0px</span></div>
         <input id="bezelXSlider" type="range" min="0" max="200" value="0" oninput="updateBezel(this.value, bezelY, true)" />
       </div>
 
-      <!-- ADVANCED ONLY -->
+      <div class="group">
+        <div class="grid-2">
+          <button class="btn btn-sm" type="button" onclick="resetMediaZoom(true)">Reset Media Zoom</button>
+          <button id="btnMediaFit" class="btn btn-sm" type="button" onclick="toggleMediaFit(true)">Fit: Whole (Contain)</button>
+        </div>
+      </div>
+
       <div class="group adv-only">
         <div class="group-label"><span>Layout Mode</span></div>
         <div class="grid-2">
@@ -848,13 +610,9 @@
 
       <div class="group adv-only">
         <div class="grid-2">
-          <button id="btnMediaFit" class="btn btn-sm" type="button" onclick="toggleMediaFit(true)">Fit: Fill (Cover)</button>
           <button id="guideBtn" class="btn btn-sm" type="button" onclick="toggleGuide(true)">Seam Guides</button>
+          <button id="miniPadBtn" class="btn btn-sm" type="button" onclick="toggleMiniScroll()">Scroll Pads</button>
         </div>
-      </div>
-
-      <div class="group adv-only" style="margin-bottom: 0;">
-        <button id="miniPadBtn" class="btn btn-sm" type="button" style="width:100%;" onclick="toggleMiniScroll()">Scroll Pads</button>
       </div>
     </div>
   </div>
@@ -863,22 +621,26 @@
     (function () {
       'use strict';
 
-      const PEER_PREFIX = 'blf-v13-';
+      const PEER_PREFIX = 'blf-v15-';
       const GUEST_RETRY_MS = 2000;
       const SCROLL_THROTTLE_MS = 24;
+      const DOM_STREAM_THROTTLE_MS = 60;
       const VIDEO_CHUNK_SIZE = 65536;
       const MEDIA_DRIFT_THRESHOLD = 0.25;
+      const SNAP_THRESHOLD_PX = 90;
 
       const homeScreen = document.getElementById('homeScreen');
       const resumeBtn = document.getElementById('resumeBtn');
       const homeStreamBtn = document.getElementById('homeStreamBtn');
       const frame = document.getElementById('browser');
+      const domMirrorFrame = document.getElementById('domMirrorFrame');
       const wikiReader = document.getElementById('wikiReader');
       const wikiStage = document.getElementById('wikiStage');
       const wikiTitleEl = document.getElementById('wikiTitle');
       const wikiContentEl = document.getElementById('wikiContent');
       const mediaLayer = document.getElementById('mediaLayer');
       const mediaStage = document.getElementById('mediaStage');
+      const mediaZoomWrap = document.getElementById('mediaZoomWrap');
       const mediaPhoto = document.getElementById('mediaPhoto');
       const mediaVideo = document.getElementById('mediaVideo');
       const streamVideo = document.getElementById('streamVideo');
@@ -898,6 +660,8 @@
       const fsBtn = document.getElementById('fsBtn');
       const bezelXSlider = document.getElementById('bezelXSlider');
       const bezelXVal = document.getElementById('bezelXVal');
+      const btnSnapToggle = document.getElementById('btnSnapToggle');
+      const btnNavBack = document.getElementById('btnNavBack');
 
       const urlInput = document.getElementById('urlInput');
       const ytInput = document.getElementById('ytInput');
@@ -911,17 +675,22 @@
       const btnRtcDisconnect = document.getElementById('btnRtcDisconnect');
       const hostCanvasGroup = document.getElementById('hostCanvasGroup');
       const stageCanvasEl = document.getElementById('stageCanvas');
+      const seamListEl = document.getElementById('seamList');
       const hostGuestSummary = document.getElementById('hostGuestSummary');
       const guestListEl = document.getElementById('guestList');
 
-      let uiLevel = 'simple';     // 'simple' | 'advanced'
-      let syncMode = 'load';      // 'load' | 'stream'
-      let activeView = 'none';    // 'none' | 'iframe' | 'wiki' | 'photo' | 'video' | 'stream'
-      let layoutMode = 'canvas';  // 'canvas' | 'sync'
-      let simpleChoice = 'first'; // 'first' | 'second' | 'normal'
+      let uiLevel = 'simple';
+      let syncMode = 'load';      // 'load' | 'stream' (Live DOM HTML Snapshot without JS)
+      let activeView = 'none';
+      let layoutMode = 'canvas';
+      let simpleChoice = 'first';
+      let snapEnabled = true;
       let bezelX = 0;
       let bezelY = 0;
-      let mediaFit = 'cover';
+      let mediaFit = 'contain';
+
+      let mediaZoom = 1, mediaPanX = 0, mediaPanY = 0;
+      const navHistory = [];
 
       let currentUrl = '';
       let currentWiki = null;
@@ -933,10 +702,15 @@
       let uiButtonsHidden = false;
       let incomingVideo = null;
 
+      // Live DOM Snapshot Observer state
+      let domObserver = null;
+      let domPushTimer = null;
+
       let peer = null;
       let hostConn = null;
       const guests = new Map();
       const mediaCalls = new Map();
+      const seamGaps = new Map();
       let rtcRole = null;
       let room = 'fold-room-1';
       let manualDisconnect = false;
@@ -944,25 +718,170 @@
       let isRemote = false;
       let lastScrollSentAt = 0;
       let lastBezelSentAt = 0;
+      let lastZoomSentAt = 0;
 
-      // Device & normalized virtual canvas rect
       const hostDevice = {
-        name: 'Host',
-        w: window.innerWidth,
-        h: window.innerHeight,
+        id: 'host', name: 'Host',
+        w: window.innerWidth, h: window.innerHeight,
         orientation: getOrientationLabel(),
-        x: 0,
-        y: 0
+        x: 0, y: 0
       };
-      // scale ensures pages render proportionally even across phones with different widths
       let localRect = { x: 0, y: 0, totalW: window.innerWidth * 2, totalH: window.innerHeight, scale: 1 };
 
       const ua = navigator.userAgent || '';
       deviceNameInput.value = /iPad|Tablet/i.test(ua) ? 'Tablet' : 'Phone';
 
       // ======================================================================
+      // LIVE DOM HTML SNAPSHOT STREAMER (No JS executed on Guest)
+      // ======================================================================
+      function stopDomObserver() {
+        if (domObserver) {
+          domObserver.disconnect();
+          domObserver = null;
+        }
+        if (domPushTimer) {
+          clearTimeout(domPushTimer);
+          domPushTimer = null;
+        }
+      }
+
+      function serializeRenderedHtmlWithoutJs() {
+        try {
+          const doc = frame.contentDocument;
+          if (!doc || !doc.documentElement) return null;
+
+          const clone = doc.documentElement.cloneNode(true);
+          // Strip scripts and inline event handlers so Guest only renders the visual state
+          clone.querySelectorAll('script, noscript').forEach((el) => el.remove());
+          clone.querySelectorAll('*').forEach((el) => {
+            for (const attr of Array.from(el.attributes)) {
+              if (attr.name.toLowerCase().startsWith('on')) {
+                el.removeAttribute(attr.name);
+              }
+            }
+          });
+
+          // Ensure relative asset URLs resolve against the Host iframe's URL
+          const baseUrl = doc.baseURI || currentUrl || '';
+          const head = clone.querySelector('head');
+          if (head && baseUrl && !head.querySelector('base')) {
+            const base = doc.createElement('base');
+            base.setAttribute('href', baseUrl);
+            head.prepend(base);
+          }
+
+          return '<!DOCTYPE html>\n' + clone.outerHTML;
+        } catch (_) {
+          // Cross-origin iframe blocked by browser Same-Origin Policy
+          return null;
+        }
+      }
+
+      function scheduleDomSnapshotPush() {
+        if (syncMode !== 'stream' || rtcRole !== 'host' || guests.size === 0) return;
+        if (domPushTimer) return;
+        domPushTimer = setTimeout(() => {
+          domPushTimer = null;
+          pushDomSnapshotNow();
+        }, DOM_STREAM_THROTTLE_MS);
+      }
+
+      function pushDomSnapshotNow() {
+        if (syncMode !== 'stream' || rtcRole !== 'host' || activeView !== 'iframe') return;
+        const html = serializeRenderedHtmlWithoutJs();
+        if (!html) {
+          showTransfer('Cross-origin site blocks HTML reading — falling back to Load Page');
+          setTimeout(hideTransfer, 3200);
+          return;
+        }
+        const win = frame.contentWindow;
+        broadcastToGuests({
+          type: 'dom-snapshot',
+          html: html,
+          scrollX: win ? win.scrollX : 0,
+          scrollY: win ? win.scrollY : 0
+        });
+      }
+
+      function attachDomObserver() {
+        stopDomObserver();
+        if (syncMode !== 'stream' || rtcRole !== 'host') return;
+        try {
+          const doc = frame.contentDocument;
+          if (!doc || !doc.body) return;
+
+          domObserver = new MutationObserver(() => {
+            scheduleDomSnapshotPush();
+          });
+          domObserver.observe(doc.documentElement, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            characterData: true
+          });
+
+          // Also push on scroll inside same-origin iframe
+          frame.contentWindow.addEventListener('scroll', scheduleDomSnapshotPush, { passive: true });
+
+          pushDomSnapshotNow();
+          showTransfer('Streaming rendered HTML (no JS)');
+          setTimeout(hideTransfer, 2000);
+        } catch (_) {
+          showTransfer('Cross-origin blocks DOM access; use Load Page or Screen Stream.');
+          setTimeout(hideTransfer, 3400);
+        }
+      }
+
+      frame.addEventListener('load', () => {
+        if (syncMode === 'stream' && rtcRole === 'host' && activeView === 'iframe') {
+          attachDomObserver();
+        }
+      });
+
+      function renderGuestDomSnapshot(html, sx, sy) {
+        activeView = 'dom-mirror';
+        frame.classList.remove('visible');
+        wikiReader.classList.remove('visible');
+        mediaLayer.classList.remove('visible');
+        domMirrorFrame.classList.add('visible');
+        domMirrorFrame.srcdoc = html;
+        updateTransform();
+        domMirrorFrame.onload = () => {
+          try {
+            if (domMirrorFrame.contentWindow) {
+              domMirrorFrame.contentWindow.scrollTo(sx || 0, sy || 0);
+            }
+          } catch (_) {}
+        };
+      }
+
+      // ======================================================================
+      // HISTORY & BACK NAVIGATION
+      // ======================================================================
+      function pushHistoryEntry(entry) {
+        const last = navHistory[navHistory.length - 1];
+        if (last && last.type === entry.type && last.url === entry.url && last.title === entry.title) return;
+        navHistory.push(entry);
+        if (navHistory.length > 30) navHistory.shift();
+        btnNavBack.disabled = navHistory.length <= 1;
+      }
+
+      window.goBack = function (broadcast) {
+        if (navHistory.length <= 1) { window.goHome(broadcast); return; }
+        navHistory.pop();
+        const prev = navHistory[navHistory.length - 1];
+        btnNavBack.disabled = navHistory.length <= 1;
+
+        if (!prev || prev.type === 'home') window.goHome(broadcast);
+        else if (prev.type === 'wiki') { window.loadWiki(prev.title, prev.lang, broadcast, undefined, true); window.hideHome(); }
+        else if (prev.type === 'iframe') { window.loadUrl(prev.url, broadcast, true); window.hideHome(); }
+        else if (prev.type === 'photo' && prev.dataUrl) { displayPhoto(prev.dataUrl, true); window.hideHome(); }
+
+        if (broadcast && isHostOrLocal()) broadcastToGuests({ type: 'nav-back' });
+      };
+
+      // ======================================================================
       // GRADIENT CONNECTION STATUS INDICATOR
-      // Blue = disconnected | Red = hosting | Green = connected | Yellow = connecting/warning
       // ======================================================================
       function setConnectionGradient(state) {
         document.body.classList.remove('state-disconnected', 'state-hosting', 'state-connected', 'state-warning');
@@ -988,13 +907,12 @@
         const orientation = getOrientationLabel();
 
         if (rtcRole === 'host') {
-          hostDevice.w = w;
-          hostDevice.h = h;
-          hostDevice.orientation = orientation;
-          broadcastCanvasLayout();
-          renderStageCanvas();
+          hostDevice.w = w; hostDevice.h = h; hostDevice.orientation = orientation;
+          broadcastCanvasLayout(); renderStageCanvas(); renderSeamControls();
         } else if (rtcRole === 'guest' && hostConn && hostConn.open) {
           hostConn.send({ type: 'metrics', w: w, h: h, orientation: orientation });
+        } else if (uiLevel === 'simple') {
+          window.setSimpleView(simpleChoice);
         }
         updateTransform();
       }
@@ -1013,96 +931,143 @@
         document.getElementById('btnSimpleSecond').classList.toggle('active', choice === 'second');
         document.getElementById('btnSimpleNormal').classList.toggle('active', choice === 'normal');
 
+        const w = window.innerWidth;
+        const h = window.innerHeight;
         if (choice === 'normal') {
           layoutMode = 'sync';
+          localRect = { x: 0, y: 0, totalW: w, totalH: h, scale: 1 };
         } else {
           layoutMode = 'canvas';
-          const w = window.innerWidth;
-          localRect = {
-            x: choice === 'first' ? 0 : w + bezelX,
-            y: 0,
-            totalW: w * 2 + bezelX,
-            totalH: window.innerHeight,
-            scale: 1
-          };
+          localRect = { x: choice === 'first' ? 0 : (w + bezelX), y: 0, totalW: w * 2 + bezelX, totalH: h, scale: 1 };
         }
         updateTransform();
         refreshStatusLabel();
       };
 
-      // ======================================================================
-      // SIMPLE / ADVANCED UI SEPARATION
-      // ======================================================================
       window.setUiLevel = function (level) {
         uiLevel = level === 'advanced' ? 'advanced' : 'simple';
         document.body.classList.toggle('ui-advanced', uiLevel === 'advanced');
         document.getElementById('btnUiSimple').classList.toggle('active', uiLevel === 'simple');
         document.getElementById('btnUiAdvanced').classList.toggle('active', uiLevel === 'advanced');
-        renderGuestList();
-        renderStageCanvas();
+        renderGuestList(); renderStageCanvas(); renderSeamControls();
       };
 
       // ======================================================================
-      // HOLD & MOVE FREE-FORM DISPLAY CANVAS
+      // SNAP TOGGLE & HOLD-AND-MOVE CANVAS
       // ======================================================================
+      window.toggleSnap = function () {
+        snapEnabled = !snapEnabled;
+        btnSnapToggle.textContent = snapEnabled ? 'Snap: ON' : 'Snap: OFF';
+        btnSnapToggle.classList.toggle('active', snapEnabled);
+      };
+
+      function getAllDevices() {
+        const list = [hostDevice];
+        guests.forEach((g, id) => list.push(Object.assign(g, { id: id })));
+        return list;
+      }
+
       function computeCanvasBounds() {
-        const items = [{ x: hostDevice.x, y: hostDevice.y, w: hostDevice.w, h: hostDevice.h }];
-        guests.forEach((g) => items.push({ x: g.x, y: g.y, w: g.w, h: g.h }));
+        const items = getAllDevices();
         let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
         items.forEach((it) => {
-          minX = Math.min(minX, it.x);
-          minY = Math.min(minY, it.y);
-          maxX = Math.max(maxX, it.x + it.w);
-          maxY = Math.max(maxY, it.y + it.h);
+          minX = Math.min(minX, it.x); minY = Math.min(minY, it.y);
+          maxX = Math.max(maxX, it.x + it.w); maxY = Math.max(maxY, it.y + it.h);
         });
-        return {
-          minX: minX,
-          minY: minY,
-          totalW: Math.max(100, maxX - minX),
-          totalH: Math.max(100, maxY - minY)
-        };
+        return { minX, minY, totalW: Math.max(100, maxX - minX), totalH: Math.max(100, maxY - minY) };
+      }
+
+      function snapPosition(moving, targetX, targetY) {
+        if (!snapEnabled) return { x: targetX, y: targetY };
+        let x = targetX, y = targetY;
+        const others = getAllDevices().filter((d) => d.id !== moving.id);
+
+        for (const o of others) {
+          if (Math.abs(targetX - (o.x + o.w)) < SNAP_THRESHOLD_PX) x = o.x + o.w;
+          else if (Math.abs((targetX + moving.w) - o.x) < SNAP_THRESHOLD_PX) x = o.x - moving.w;
+          else if (Math.abs(targetX - o.x) < SNAP_THRESHOLD_PX) x = o.x;
+          else if (Math.abs((targetX + moving.w) - (o.x + o.w)) < SNAP_THRESHOLD_PX) x = o.x + o.w - moving.w;
+
+          if (Math.abs(targetY - (o.y + o.h)) < SNAP_THRESHOLD_PX) y = o.y + o.h;
+          else if (Math.abs((targetY + moving.h) - o.y) < SNAP_THRESHOLD_PX) y = o.y - moving.h;
+          else if (Math.abs(targetY - o.y) < SNAP_THRESHOLD_PX) y = o.y;
+          else if (Math.abs((targetY + moving.h) - (o.y + o.h)) < SNAP_THRESHOLD_PX) y = o.y + o.h - moving.h;
+        }
+        return { x: Math.round(x), y: Math.round(y) };
+      }
+
+      function detectTouchingPairs() {
+        const list = getAllDevices();
+        const pairs = [];
+        for (let i = 0; i < list.length; i++) {
+          for (let j = i + 1; j < list.length; j++) {
+            const a = list[i], b = list[j];
+            const horizOverlap = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+            const vertOverlap = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+            const dxRight = b.x - (a.x + a.w), dxLeft = a.x - (b.x + b.w);
+            const dyBottom = b.y - (a.y + a.h), dyTop = a.y - (b.y + b.h);
+
+            if (vertOverlap > 20 && dxRight >= -40 && dxRight <= 220) pairs.push({ key: `${a.id}|${b.id}`, a, b, axis: 'x', label: `${a.name} ↔ ${b.name} (H)`, gap: Math.max(0, Math.round(dxRight)) });
+            else if (vertOverlap > 20 && dxLeft >= -40 && dxLeft <= 220) pairs.push({ key: `${b.id}|${a.id}`, a: b, b: a, axis: 'x', label: `${b.name} ↔ ${a.name} (H)`, gap: Math.max(0, Math.round(dxLeft)) });
+            else if (horizOverlap > 20 && dyBottom >= -40 && dyBottom <= 220) pairs.push({ key: `${a.id}|${b.id}`, a, b, axis: 'y', label: `${a.name} ↕ ${b.name} (V)`, gap: Math.max(0, Math.round(dyBottom)) });
+            else if (horizOverlap > 20 && dyTop >= -40 && dyTop <= 220) pairs.push({ key: `${b.id}|${a.id}`, a: b, b: a, axis: 'y', label: `${b.name} ↕ ${a.name} (V)`, gap: Math.max(0, Math.round(dyTop)) });
+          }
+        }
+        return pairs;
+      }
+
+      function renderSeamControls() {
+        if (rtcRole !== 'host' || uiLevel !== 'advanced') return;
+        const pairs = detectTouchingPairs();
+        if (pairs.length === 0) {
+          seamListEl.innerHTML = '<div class="empty-guests">Move two devices next to each other to adjust their bezel gap.</div>';
+          return;
+        }
+        seamListEl.innerHTML = '';
+        pairs.forEach((p) => {
+          const row = document.createElement('div');
+          row.className = 'seam-row';
+          const head = document.createElement('div');
+          head.className = 'seam-head';
+          const title = document.createElement('span');
+          title.textContent = p.label;
+          const valSpan = document.createElement('span');
+          valSpan.style.color = '#fff';
+          valSpan.textContent = `${p.gap}px`;
+          head.appendChild(title); head.appendChild(valSpan);
+
+          const slider = document.createElement('input');
+          slider.type = 'range'; slider.min = '0'; slider.max = '200'; slider.value = String(p.gap);
+          slider.oninput = () => {
+            const nextGap = parseInt(slider.value, 10) || 0;
+            valSpan.textContent = `${nextGap}px`;
+            seamGaps.set(p.key, nextGap);
+            if (p.axis === 'x') p.b.x = p.a.x + p.a.w + nextGap;
+            else p.b.y = p.a.y + p.a.h + nextGap;
+            broadcastCanvasLayout(); renderStageCanvas();
+          };
+          row.appendChild(head); row.appendChild(slider); seamListEl.appendChild(row);
+        });
       }
 
       window.autoArrangeRow = function () {
         let cursorX = 0;
-        hostDevice.x = cursorX;
-        hostDevice.y = 0;
+        hostDevice.x = cursorX; hostDevice.y = 0;
         cursorX += hostDevice.w + bezelX;
-        guests.forEach((g) => {
-          g.x = cursorX;
-          g.y = 0;
-          cursorX += g.w + bezelX;
-        });
-        broadcastCanvasLayout();
-        renderStageCanvas();
+        guests.forEach((g) => { g.x = cursorX; g.y = 0; cursorX += g.w + bezelX; });
+        broadcastCanvasLayout(); renderStageCanvas(); renderSeamControls();
       };
 
       function broadcastCanvasLayout() {
         if (rtcRole !== 'host') return;
         const b = computeCanvasBounds();
-        // Force consistent scale using the Host's virtual width as reference
-        const hostScale = 1;
-        localRect = {
-          x: hostDevice.x - b.minX,
-          y: hostDevice.y - b.minY,
-          totalW: b.totalW,
-          totalH: b.totalH,
-          scale: hostScale
-        };
+        localRect = { x: hostDevice.x - b.minX, y: hostDevice.y - b.minY, totalW: b.totalW, totalH: b.totalH, scale: 1 };
         updateTransform();
 
         guests.forEach((g) => {
           if (g.conn && g.conn.open) {
             const gScale = g.w > 0 ? Math.min(2, Math.max(0.4, g.w / Math.max(hostDevice.w, 1))) : 1;
-            g.conn.send({
-              type: 'canvas-rect',
-              layoutMode: layoutMode,
-              x: g.x - b.minX,
-              y: g.y - b.minY,
-              totalW: b.totalW,
-              totalH: b.totalH,
-              scale: gScale
-            });
+            g.conn.send({ type: 'canvas-rect', layoutMode, x: g.x - b.minX, y: g.y - b.minY, totalW: b.totalW, totalH: b.totalH, scale: gScale });
           }
         });
       }
@@ -1112,13 +1077,8 @@
         const canvasW = stageCanvasEl.clientWidth || 380;
         const canvasH = stageCanvasEl.clientHeight || 220;
         const b = computeCanvasBounds();
-
         const pad = 20;
-        const scale = Math.min(
-          (canvasW - pad * 2) / Math.max(b.totalW, 400),
-          (canvasH - pad * 2) / Math.max(b.totalH, 300),
-          0.22
-        );
+        const scale = Math.min((canvasW - pad * 2) / Math.max(b.totalW, 400), (canvasH - pad * 2) / Math.max(b.totalH, 300), 0.22);
         const offsetX = (canvasW - b.totalW * scale) / 2 - b.minX * scale;
         const offsetY = (canvasH - b.totalH * scale) / 2 - b.minY * scale;
 
@@ -1127,45 +1087,33 @@
         function makeDeviceBox(obj, isHost) {
           const el = document.createElement('div');
           el.className = 'device-box ' + (isHost ? 'is-host' : 'is-guest');
-          const boxW = Math.max(42, obj.w * scale);
-          const boxH = Math.max(42, obj.h * scale);
-          el.style.width = `${boxW}px`;
-          el.style.height = `${boxH}px`;
+          el.style.width = `${Math.max(42, obj.w * scale)}px`;
+          el.style.height = `${Math.max(42, obj.h * scale)}px`;
           el.style.left = `${offsetX + obj.x * scale}px`;
           el.style.top = `${offsetY + obj.y * scale}px`;
 
           const name = document.createElement('div');
           name.className = 'device-box-name';
           name.textContent = isHost ? 'Host' : (obj.name || 'Guest');
-
           const res = document.createElement('div');
           res.className = 'device-box-res';
           res.textContent = `${obj.w}×${obj.h} ${obj.orientation === 'landscape' ? 'L' : 'P'}`;
+          el.appendChild(name); el.appendChild(res);
 
-          el.appendChild(name);
-          el.appendChild(res);
-
-          let dragging = false;
-          let startClientX = 0, startClientY = 0;
-          let origX = 0, origY = 0;
+          let dragging = false, startClientX = 0, startClientY = 0, origX = 0, origY = 0;
 
           el.addEventListener('pointerdown', (e) => {
-            e.preventDefault();
-            dragging = true;
-            startClientX = e.clientX;
-            startClientY = e.clientY;
-            origX = obj.x;
-            origY = obj.y;
+            e.preventDefault(); dragging = true;
+            startClientX = e.clientX; startClientY = e.clientY;
+            origX = obj.x; origY = obj.y;
             el.classList.add('dragging');
             try { el.setPointerCapture(e.pointerId); } catch (_) {}
           });
 
           el.addEventListener('pointermove', (e) => {
             if (!dragging) return;
-            const dx = (e.clientX - startClientX) / scale;
-            const dy = (e.clientY - startClientY) / scale;
-            obj.x = Math.round(origX + dx);
-            obj.y = Math.round(origY + dy);
+            const snapped = snapPosition(obj, origX + (e.clientX - startClientX) / scale, origY + (e.clientY - startClientY) / scale);
+            obj.x = snapped.x; obj.y = snapped.y;
             el.style.left = `${offsetX + obj.x * scale}px`;
             el.style.top = `${offsetY + obj.y * scale}px`;
             broadcastCanvasLayout();
@@ -1173,15 +1121,12 @@
 
           const endDrag = (e) => {
             if (!dragging) return;
-            dragging = false;
-            el.classList.remove('dragging');
+            dragging = false; el.classList.remove('dragging');
             try { el.releasePointerCapture(e.pointerId); } catch (_) {}
-            broadcastCanvasLayout();
-            renderStageCanvas();
+            broadcastCanvasLayout(); renderStageCanvas(); renderSeamControls();
           };
           el.addEventListener('pointerup', endDrag);
           el.addEventListener('pointercancel', endDrag);
-
           stageCanvasEl.appendChild(el);
         }
 
@@ -1190,19 +1135,87 @@
       }
 
       // ======================================================================
-      // SYNC MODE: LOAD PAGE vs. LIVE STREAM FROM HOST
+      // CUSTOM HOST PINCH-TO-ZOOM & PAN FOR MEDIA
+      // ======================================================================
+      function applyMediaZoomTransform() {
+        mediaZoomWrap.style.transform = `translate3d(${mediaPanX}px, ${mediaPanY}px, 0px) scale(${mediaZoom})`;
+      }
+
+      function broadcastMediaZoom() {
+        if (rtcRole !== 'host' || guests.size === 0) return;
+        const now = performance.now();
+        if (now - lastZoomSentAt < 16) return;
+        lastZoomSentAt = now;
+        broadcastToGuests({ type: 'media-zoom', zoom: mediaZoom, panX: mediaPanX, panY: mediaPanY });
+      }
+
+      window.resetMediaZoom = function (broadcast) {
+        mediaZoom = 1; mediaPanX = 0; mediaPanY = 0;
+        applyMediaZoomTransform();
+        if (broadcast && isHostOrLocal()) broadcastToGuests({ type: 'media-zoom', zoom: 1, panX: 0, panY: 0 });
+      };
+
+      let activeTouches = new Map(), lastPinchDist = 0, lastPanPoint = null;
+      mediaLayer.addEventListener('touchstart', (e) => {
+        if (rtcRole === 'guest') return;
+        for (const t of e.changedTouches) activeTouches.set(t.identifier, { x: t.clientX, y: t.clientY });
+        if (activeTouches.size === 2) {
+          const pts = Array.from(activeTouches.values());
+          lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        } else if (activeTouches.size === 1) {
+          lastPanPoint = { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+        }
+      }, { passive: false });
+
+      mediaLayer.addEventListener('touchmove', (e) => {
+        if (rtcRole === 'guest') return;
+        e.preventDefault();
+        for (const t of e.changedTouches) activeTouches.set(t.identifier, { x: t.clientX, y: t.clientY });
+        if (activeTouches.size === 2) {
+          const pts = Array.from(activeTouches.values());
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          if (lastPinchDist > 0) {
+            mediaZoom = Math.max(0.5, Math.min(6, mediaZoom * (dist / lastPinchDist)));
+            applyMediaZoomTransform(); broadcastMediaZoom();
+          }
+          lastPinchDist = dist;
+        } else if (activeTouches.size === 1 && lastPanPoint && mediaZoom > 1) {
+          const t = e.changedTouches[0];
+          mediaPanX += (t.clientX - lastPanPoint.x);
+          mediaPanY += (t.clientY - lastPanPoint.y);
+          lastPanPoint = { x: t.clientX, y: t.clientY };
+          applyMediaZoomTransform(); broadcastMediaZoom();
+        }
+      }, { passive: false });
+
+      const endMediaTouch = (e) => {
+        for (const t of e.changedTouches) activeTouches.delete(t.identifier);
+        if (activeTouches.size < 2) lastPinchDist = 0;
+        if (activeTouches.size === 0) lastPanPoint = null;
+      };
+      mediaLayer.addEventListener('touchend', endMediaTouch);
+      mediaLayer.addEventListener('touchcancel', endMediaTouch);
+
+      mediaLayer.addEventListener('wheel', (e) => {
+        if (rtcRole === 'guest') return;
+        e.preventDefault();
+        mediaZoom = Math.max(0.5, Math.min(6, mediaZoom * (e.deltaY < 0 ? 1.12 : 0.89)));
+        applyMediaZoomTransform(); broadcastMediaZoom();
+      }, { passive: false });
+
+      // ======================================================================
+      // SYNC MODE (Load Page vs. Stream HTML without JS)
       // ======================================================================
       window.setSyncMode = function (nextMode, broadcast) {
         syncMode = nextMode === 'stream' ? 'stream' : 'load';
         document.getElementById('btnSyncLoad').classList.toggle('active', syncMode === 'load');
         document.getElementById('btnSyncStream').classList.toggle('active', syncMode === 'stream');
 
-        if (syncMode === 'stream' && rtcRole === 'host') {
-          if (!localDisplayStream) window.startHostScreenStream();
-        } else if (syncMode === 'load' && localDisplayStream) {
-          stopHostScreenStream();
+        if (syncMode === 'stream' && rtcRole === 'host' && activeView === 'iframe') {
+          attachDomObserver();
+        } else {
+          stopDomObserver();
         }
-
         if (broadcast && isHostOrLocal()) broadcastToGuests({ type: 'sync-mode', mode: syncMode });
       };
 
@@ -1222,14 +1235,10 @@
           localDisplayStream = stream;
           homeStreamBtn.textContent = 'Stop Live Stream';
           homeStreamBtn.classList.add('live');
-          showTransfer('Live streaming to guests...');
-
+          showTransfer('Live streaming screen...');
           const [track] = stream.getVideoTracks();
           if (track) track.addEventListener('ended', () => stopHostScreenStream());
-
-          if (rtcRole === 'host' && peer) {
-            guests.forEach((g, id) => callGuestWithStream(id, stream));
-          }
+          if (rtcRole === 'host' && peer) guests.forEach((g, id) => callGuestWithStream(id, stream));
         } catch (_) {
           showTransfer('Screen stream cancelled.');
           setTimeout(hideTransfer, 1800);
@@ -1237,10 +1246,7 @@
       };
 
       function stopHostScreenStream() {
-        if (localDisplayStream) {
-          localDisplayStream.getTracks().forEach((t) => t.stop());
-          localDisplayStream = null;
-        }
+        if (localDisplayStream) { localDisplayStream.getTracks().forEach((t) => t.stop()); localDisplayStream = null; }
         mediaCalls.forEach((call) => { try { call.close(); } catch (_) {} });
         mediaCalls.clear();
         homeStreamBtn.textContent = 'Live Stream Screen';
@@ -1260,6 +1266,7 @@
       function displayIncomingStream(stream) {
         activeView = 'stream';
         frame.classList.remove('visible');
+        domMirrorFrame.classList.remove('visible');
         wikiReader.classList.remove('visible');
         mediaLayer.classList.add('visible');
         mediaPhoto.classList.remove('visible');
@@ -1268,33 +1275,30 @@
         streamVideo.srcObject = stream;
         streamVideo.classList.add('visible');
         streamVideo.play().catch(() => {});
-        applyMediaFit();
-        updateTransform();
-        window.hideHome();
+        applyMediaFit(); updateTransform(); window.hideHome();
         showTransfer('Viewing live host stream');
       }
 
       // ======================================================================
-      // MEDIA WALL (Photo & Video Upload + WebRTC Chunk Streaming)
+      // MEDIA WALL
       // ======================================================================
       window.triggerMediaUpload = function () { mediaFileInput.value = ''; mediaFileInput.click(); };
 
       mediaFileInput.addEventListener('change', async (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        closeSheets();
-        window.hideHome();
+        closeSheets(); window.hideHome();
 
         if (file.type.startsWith('image/')) {
           showTransfer('Preparing photo...');
           const dataUrl = await compressImageToDataUrl(file, 2000, 0.85);
-          displayPhoto(dataUrl);
-          if (rtcRole === 'host' && guests.size > 0) broadcastToGuests({ type: 'photo', dataUrl: dataUrl });
+          window.resetMediaZoom(true); displayPhoto(dataUrl);
+          if (rtcRole === 'host' && guests.size > 0) broadcastToGuests({ type: 'photo', dataUrl });
           hideTransfer();
         } else if (file.type.startsWith('video/')) {
           if (currentVideoObjectUrl) URL.revokeObjectURL(currentVideoObjectUrl);
           currentVideoObjectUrl = URL.createObjectURL(file);
-          displayVideo(currentVideoObjectUrl);
+          window.resetMediaZoom(true); displayVideo(currentVideoObjectUrl);
           if (rtcRole === 'host' && guests.size > 0) await streamVideoToGuests(file);
         }
       });
@@ -1308,12 +1312,10 @@
               let w = img.width, h = img.height;
               if (w > maxDim || h > maxDim) {
                 const ratio = Math.min(maxDim / w, maxDim / h);
-                w = Math.round(w * ratio);
-                h = Math.round(h * ratio);
+                w = Math.round(w * ratio); h = Math.round(h * ratio);
               }
               const canvas = document.createElement('canvas');
-              canvas.width = w;
-              canvas.height = h;
+              canvas.width = w; canvas.height = h;
               canvas.getContext('2d').drawImage(img, 0, 0, w, h);
               resolve(canvas.toDataURL('image/jpeg', quality));
             };
@@ -1328,7 +1330,7 @@
         const mime = file.type || 'video/mp4';
         const total = file.size;
         showTransfer('Sending video (0%)...');
-        broadcastToGuests({ type: 'video-start', mime: mime, size: total });
+        broadcastToGuests({ type: 'video-start', mime, size: total });
 
         let offset = 0;
         while (offset < total) {
@@ -1336,8 +1338,7 @@
           const buf = await slice.arrayBuffer();
           broadcastToGuests({ type: 'video-chunk', data: buf });
           offset += buf.byteLength;
-          const pct = Math.min(100, Math.round((offset / total) * 100));
-          showTransfer(`Sending video (${pct}%)...`);
+          showTransfer(`Sending video (${Math.min(100, Math.round((offset / total) * 100))}%)...`);
           if (offset % (VIDEO_CHUNK_SIZE * 8) === 0) await new Promise((r) => setTimeout(r, 12));
         }
         broadcastToGuests({ type: 'video-end' });
@@ -1347,48 +1348,41 @@
       function showTransfer(msg) { transferBar.textContent = msg; transferBar.classList.add('visible'); }
       function hideTransfer() { transferBar.classList.remove('visible'); }
 
-      function displayPhoto(dataUrl) {
-        activeView = 'photo';
-        currentPhotoDataUrl = dataUrl;
-        frame.classList.remove('visible');
-        wikiReader.classList.remove('visible');
-        mediaLayer.classList.add('visible');
-        streamVideo.classList.remove('visible');
-        mediaVideo.pause();
-        mediaVideo.classList.remove('visible');
-        mediaPhoto.src = dataUrl;
-        mediaPhoto.classList.add('visible');
-        applyMediaFit();
-        updateTransform();
+      function displayPhoto(dataUrl, skipHistory) {
+        activeView = 'photo'; currentPhotoDataUrl = dataUrl;
+        stopDomObserver();
+        frame.classList.remove('visible'); domMirrorFrame.classList.remove('visible');
+        wikiReader.classList.remove('visible'); mediaLayer.classList.add('visible');
+        streamVideo.classList.remove('visible'); mediaVideo.pause(); mediaVideo.classList.remove('visible');
+        mediaPhoto.src = dataUrl; mediaPhoto.classList.add('visible');
+        applyMediaFit(); applyMediaZoomTransform(); updateTransform();
+        if (!skipHistory) pushHistoryEntry({ type: 'photo', dataUrl });
         refreshStatusLabel();
       }
 
       function displayVideo(objectUrl) {
         activeView = 'video';
-        frame.classList.remove('visible');
-        wikiReader.classList.remove('visible');
-        mediaLayer.classList.add('visible');
-        streamVideo.classList.remove('visible');
-        mediaPhoto.classList.remove('visible');
-        mediaVideo.src = objectUrl;
-        mediaVideo.classList.add('visible');
-        applyMediaFit();
-        updateTransform();
+        stopDomObserver();
+        frame.classList.remove('visible'); domMirrorFrame.classList.remove('visible');
+        wikiReader.classList.remove('visible'); mediaLayer.classList.add('visible');
+        streamVideo.classList.remove('visible'); mediaPhoto.classList.remove('visible');
+        mediaVideo.src = objectUrl; mediaVideo.classList.add('visible');
+        applyMediaFit(); applyMediaZoomTransform(); updateTransform();
         refreshStatusLabel();
       }
 
       window.toggleMediaFit = function (broadcast) {
-        mediaFit = mediaFit === 'cover' ? 'contain' : 'cover';
+        mediaFit = mediaFit === 'contain' ? 'cover' : 'contain';
         applyMediaFit();
         if (broadcast && isHostOrLocal()) broadcastToGuests({ type: 'media-fit', fit: mediaFit });
       };
 
       function applyMediaFit() {
-        const isContain = mediaFit === 'contain';
-        mediaPhoto.classList.toggle('contain', isContain);
-        mediaVideo.classList.toggle('contain', isContain);
-        streamVideo.classList.toggle('contain', isContain);
-        btnMediaFit.textContent = isContain ? 'Fit: Whole (Contain)' : 'Fit: Fill (Cover)';
+        const isCover = mediaFit === 'cover';
+        mediaPhoto.classList.toggle('cover', isCover);
+        mediaVideo.classList.toggle('cover', isCover);
+        streamVideo.classList.toggle('cover', isCover);
+        btnMediaFit.textContent = isCover ? 'Fit: Fill (Cover)' : 'Fit: Whole (Contain)';
       }
 
       ['play', 'pause', 'seeked'].forEach((evt) => {
@@ -1399,71 +1393,49 @@
       });
 
       // ======================================================================
-      // LAYOUT TRANSFORM (Fixes vertical stacking & cross-phone scale)
+      // LAYOUT TRANSFORM
       // ======================================================================
       window.setLayoutMode = function (nextMode, broadcast) {
         layoutMode = nextMode === 'sync' ? 'sync' : 'canvas';
         document.getElementById('btnModeCanvas').classList.toggle('active', layoutMode === 'canvas');
         document.getElementById('btnModeSync').classList.toggle('active', layoutMode === 'sync');
-        updateTransform();
-        refreshStatusLabel();
+        updateTransform(); refreshStatusLabel();
         if (broadcast && isHostOrLocal()) broadcastToGuests({ type: 'layout-mode', mode: layoutMode });
       };
 
       window.updateBezel = function (bx, by, broadcast) {
         bezelX = Math.max(0, Math.min(200, parseInt(bx, 10) || 0));
         bezelY = Math.max(0, Math.min(200, parseInt(by, 10) || 0));
-        bezelXSlider.value = String(bezelX);
-        bezelXVal.textContent = `${bezelX}px`;
-        if (rtcRole === 'host') {
-          window.autoArrangeRow();
-        } else {
-          window.setSimpleView(simpleChoice);
-        }
+        bezelXSlider.value = String(bezelX); bezelXVal.textContent = `${bezelX}px`;
+        if (rtcRole === 'host') window.autoArrangeRow();
+        else window.setSimpleView(simpleChoice);
         if (broadcast && isHostOrLocal()) {
           const now = performance.now();
-          if (now - lastBezelSentAt >= 16) {
-            lastBezelSentAt = now;
-            broadcastToGuests({ type: 'bezel', bx: bezelX, by: bezelY });
-          }
+          if (now - lastBezelSentAt >= 16) { lastBezelSentAt = now; broadcastToGuests({ type: 'bezel', bx: bezelX, by: bezelY }); }
         }
       };
 
       function updateTransform() {
         if (layoutMode === 'sync') {
           wikiReader.classList.remove('canvas-locked');
-          frame.style.width = '100vw';
-          frame.style.height = '100vh';
-          frame.style.transform = 'translate3d(0px, 0px, 0px)';
-          mediaStage.style.width = '100vw';
-          mediaStage.style.height = '100vh';
-          mediaStage.style.transform = 'translate3d(0px, 0px, 0px)';
-          wikiStage.classList.remove('duo-mode');
-          wikiStage.classList.add('sync-mode');
-          wikiStage.style.width = '100vw';
-          wikiStage.style.transform = 'translate3d(0px, 0px, 0px)';
+          [frame, domMirrorFrame, mediaStage].forEach((el) => {
+            el.style.width = '100vw'; el.style.height = '100vh'; el.style.transform = 'translate3d(0px, 0px, 0px)';
+          });
+          wikiStage.classList.remove('duo-mode'); wikiStage.classList.add('sync-mode');
+          wikiStage.style.width = '100vw'; wikiStage.style.transform = 'translate3d(0px, 0px, 0px)';
           return;
         }
 
-        // Canvas mode: apply BOTH X and Y offset + uniform scale
         const s = typeof localRect.scale === 'number' && localRect.scale > 0 ? localRect.scale : 1;
-        const wPx = `${localRect.totalW}px`;
-        const hPx = `${localRect.totalH}px`;
+        const wPx = `${localRect.totalW}px`, hPx = `${localRect.totalH}px`;
         const transformCss = `scale(${s}) translate3d(${-localRect.x}px, ${-localRect.y}px, 0px)`;
 
         wikiReader.classList.add('canvas-locked');
-        frame.style.width = wPx;
-        frame.style.height = hPx;
-        frame.style.transform = transformCss;
-
-        mediaStage.style.width = wPx;
-        mediaStage.style.height = hPx;
-        mediaStage.style.transform = transformCss;
-
-        wikiStage.classList.remove('sync-mode');
-        wikiStage.classList.add('duo-mode');
-        wikiStage.style.width = wPx;
-        wikiStage.style.transform = transformCss;
+        [frame, domMirrorFrame, mediaStage].forEach((el) => {
+          el.style.width = wPx; el.style.height = hPx; el.style.transform = transformCss;
+        });
+        wikiStage.classList.remove('sync-mode'); wikiStage.classList.add('duo-mode');
+        wikiStage.style.width = wPx; wikiStage.style.transform = transformCss;
       }
 
       // ======================================================================
@@ -1483,24 +1455,17 @@
         if (el) el.classList.add('visible');
         if (id === 'rtcSheet') {
           renderGuestList();
-          window.requestAnimationFrame(renderStageCanvas);
+          window.requestAnimationFrame(() => { renderStageCanvas(); renderSeamControls(); });
         }
       };
 
-      window.closeSheets = function () {
-        document.querySelectorAll('.sheet-backdrop').forEach((s) => s.classList.remove('visible'));
-      };
-
+      window.closeSheets = function () { document.querySelectorAll('.sheet-backdrop').forEach((s) => s.classList.remove('visible')); };
       window.goHome = function (broadcast) {
         homeScreen.classList.remove('hidden');
         resumeBtn.style.display = activeView !== 'none' ? 'inline-block' : 'none';
         if (broadcast && isHostOrLocal()) broadcastToGuests({ type: 'go-home' });
       };
-
-      window.hideHome = function () {
-        homeScreen.classList.add('hidden');
-        closeSheets();
-      };
+      window.hideHome = function () { homeScreen.classList.add('hidden'); closeSheets(); };
 
       function refreshStatusLabel() {
         const viewLabel = layoutMode === 'sync' ? 'NORMAL' : (uiLevel === 'simple' ? simpleChoice.toUpperCase() : 'CANVAS');
@@ -1535,7 +1500,7 @@
         if (activeView === 'wiki') { wikiReader.scrollTop = Math.max(0, wikiReader.scrollTop + offset); return; }
         scrollY = Math.max(0, scrollY + offset);
         try { frame.contentWindow.scrollTo(0, scrollY); } catch (_) {}
-        if (isHostOrLocal()) broadcastToGuests({ type: 'scroll', scrollY: scrollY });
+        if (isHostOrLocal()) broadcastToGuests({ type: 'scroll', scrollY });
       };
 
       function isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
@@ -1562,14 +1527,14 @@
       // ======================================================================
       window.launchWiki = async function (rawTitle, lang, broadcast) { window.hideHome(); await window.loadWiki(rawTitle, lang, broadcast); };
 
-      window.loadWiki = async function (rawTitle, lang, broadcast, targetScrollRatio) {
+      window.loadWiki = async function (rawTitle, lang, broadcast, targetScrollRatio, skipHistory) {
         const cleanTitle = String(rawTitle || '').trim() || 'Wikipedia:Featured_articles';
         const wikiLang = (lang || 'en').toLowerCase();
 
+        stopDomObserver();
         activeView = 'wiki';
-        mediaLayer.classList.remove('visible');
-        mediaVideo.pause();
-        frame.classList.remove('visible');
+        mediaLayer.classList.remove('visible'); mediaVideo.pause();
+        frame.classList.remove('visible'); domMirrorFrame.classList.remove('visible');
         wikiReader.classList.add('visible');
         wikiTitleEl.textContent = `Loading ${cleanTitle.replace(/_/g, ' ')}...`;
         wikiContentEl.innerHTML = '';
@@ -1583,6 +1548,7 @@
 
           const canonicalTitle = data.parse.title || cleanTitle;
           currentWiki = { title: canonicalTitle, lang: wikiLang };
+          if (!skipHistory) pushHistoryEntry({ type: 'wiki', title: canonicalTitle, lang: wikiLang });
           if (broadcast && isHostOrLocal()) broadcastToGuests({ type: 'wiki', title: canonicalTitle, lang: wikiLang });
 
           wikiTitleEl.textContent = canonicalTitle;
@@ -1593,9 +1559,7 @@
           temp.querySelectorAll('img').forEach((img) => {
             const src = img.getAttribute('src') || '';
             if (src.startsWith('//')) img.setAttribute('src', 'https:' + src);
-            img.removeAttribute('width');
-            img.removeAttribute('height');
-            img.setAttribute('loading', 'lazy');
+            img.removeAttribute('width'); img.removeAttribute('height'); img.setAttribute('loading', 'lazy');
           });
           temp.querySelectorAll('a[href]').forEach((a) => {
             const href = a.getAttribute('href') || '';
@@ -1604,8 +1568,7 @@
               a.setAttribute('href', '#');
               a.addEventListener('click', (e) => { e.preventDefault(); if (isHostOrLocal()) window.loadWiki(target, wikiLang, true); });
             } else if (!href.startsWith('#')) {
-              a.setAttribute('target', '_blank');
-              a.setAttribute('rel', 'noopener');
+              a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener');
             }
           });
 
@@ -1621,9 +1584,7 @@
             wikiReader.scrollTop = 0;
           }
           refreshStatusLabel();
-        } catch (_) {
-          wikiTitleEl.textContent = 'Failed to load Wikipedia';
-        }
+        } catch (_) { wikiTitleEl.textContent = 'Failed to load Wikipedia'; }
       };
 
       wikiReader.addEventListener('scroll', () => {
@@ -1655,12 +1616,12 @@
 
       window.launchUrl = function (rawUrl, broadcast) { if (!String(rawUrl || '').trim()) return; window.hideHome(); window.loadUrl(rawUrl, broadcast); };
 
-      window.loadUrl = function (rawUrl, broadcast) {
+      window.loadUrl = function (rawUrl, broadcast, skipHistory) {
         const trimmed = String(rawUrl || '').trim();
         if (!trimmed) return;
 
         const wikiMatch = trimmed.match(/https?:\/\/([a-z]{2,3})\.wikipedia\.org\/wiki\/([^#?]+)/i);
-        if (wikiMatch) { window.loadWiki(decodeURIComponent(wikiMatch[2]), wikiMatch[1].toLowerCase(), broadcast); return; }
+        if (wikiMatch) { window.loadWiki(decodeURIComponent(wikiMatch[2]), wikiMatch[1].toLowerCase(), broadcast, undefined, skipHistory); return; }
 
         const ytId = extractYouTubeId(trimmed);
         let url;
@@ -1672,22 +1633,19 @@
         } else if (trimmed.includes('.') && !trimmed.includes(' ')) {
           url = 'https://' + trimmed;
         } else {
-          window.loadWiki(trimmed, 'en', broadcast);
+          window.loadWiki(trimmed, 'en', broadcast, undefined, skipHistory);
           return;
         }
 
-        activeView = 'iframe';
-        currentUrl = url;
-        mediaLayer.classList.remove('visible');
-        mediaVideo.pause();
-        wikiReader.classList.remove('visible');
+        activeView = 'iframe'; currentUrl = url;
+        mediaLayer.classList.remove('visible'); mediaVideo.pause();
+        wikiReader.classList.remove('visible'); domMirrorFrame.classList.remove('visible');
         frame.classList.add('visible');
-        frame.src = url;
-        urlInput.value = url;
-        scrollY = 0;
+        frame.src = url; urlInput.value = url; scrollY = 0;
+        if (!skipHistory) pushHistoryEntry({ type: 'iframe', url });
         updateTransform();
 
-        if (broadcast && isHostOrLocal()) broadcastToGuests({ type: 'url', url: url });
+        if (broadcast && isHostOrLocal()) broadcastToGuests({ type: 'url', url });
       };
 
       // ======================================================================
@@ -1700,8 +1658,7 @@
       function clearRetry() { if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; } }
 
       function setRtcUI(active) {
-        btnRtcHost.disabled = active;
-        btnRtcGuest.disabled = active;
+        btnRtcHost.disabled = active; btnRtcGuest.disabled = active;
         btnRtcDisconnect.style.display = active ? 'inline-block' : 'none';
         fabRtc.classList.toggle('active', active);
       }
@@ -1715,46 +1672,34 @@
         refreshStatusLabel();
 
         guestListEl.innerHTML = '';
-        if (count === 0) {
-          guestListEl.innerHTML = '<div class="empty-guests">No guests connected yet.</div>';
-          return;
-        }
+        if (count === 0) { guestListEl.innerHTML = '<div class="empty-guests">No guests connected yet.</div>'; return; }
 
         guests.forEach((g, id) => {
           const row = document.createElement('div');
           row.className = 'guest-row';
-
           const meta = document.createElement('div');
           meta.className = 'guest-meta';
           const name = document.createElement('div');
-          name.className = 'guest-name';
-          name.textContent = g.name || 'Guest';
+          name.className = 'guest-name'; name.textContent = g.name || 'Guest';
           const sub = document.createElement('div');
           sub.className = 'guest-sub';
           sub.textContent = `${g.w}×${g.h} (${g.orientation}) | ${typeof g.latency === 'number' ? g.latency + 'ms' : '—'}`;
-          meta.appendChild(name);
-          meta.appendChild(sub);
+          meta.appendChild(name); meta.appendChild(sub);
 
           const actions = document.createElement('div');
           actions.className = 'guest-actions';
           const kickBtn = document.createElement('button');
-          kickBtn.type = 'button';
-          kickBtn.className = 'btn btn-sm danger';
-          kickBtn.textContent = 'Kick';
+          kickBtn.type = 'button'; kickBtn.className = 'btn btn-sm danger'; kickBtn.textContent = 'Kick';
           kickBtn.onclick = () => {
             try { g.conn.close(); } catch (_) {}
             const call = mediaCalls.get(id);
             if (call) { try { call.close(); } catch (_) {} mediaCalls.delete(id); }
             guests.delete(id);
-            broadcastCanvasLayout();
-            renderGuestList();
-            renderStageCanvas();
+            broadcastCanvasLayout(); renderGuestList(); renderStageCanvas(); renderSeamControls();
             setConnectionGradient(guests.size > 0 ? 'connected' : 'hosting');
           };
           actions.appendChild(kickBtn);
-          row.appendChild(meta);
-          row.appendChild(actions);
-          guestListEl.appendChild(row);
+          row.appendChild(meta); row.appendChild(actions); guestListEl.appendChild(row);
         });
       }
 
@@ -1763,94 +1708,59 @@
       window.resyncAllGuests = function () {
         if (rtcRole !== 'host') return;
         broadcastCanvasLayout();
+        if (syncMode === 'stream' && activeView === 'iframe') {
+          pushDomSnapshotNow();
+          return;
+        }
         const maxWiki = Math.max(0, wikiReader.scrollHeight - wikiReader.clientHeight);
         broadcastToGuests({
           type: 'snapshot',
-          activeView: activeView,
-          syncMode: syncMode,
-          layoutMode: layoutMode,
-          bx: bezelX,
-          by: bezelY,
-          mediaFit: mediaFit,
+          activeView, syncMode, layoutMode, bx: bezelX, by: bezelY,
+          mediaFit, mediaZoom, mediaPanX, mediaPanY,
           photo: activeView === 'photo' ? currentPhotoDataUrl : '',
-          url: currentUrl,
-          wiki: currentWiki,
+          url: currentUrl, wiki: currentWiki,
           wikiRatio: maxWiki > 0 ? wikiReader.scrollTop / maxWiki : 0,
           guide: guideVisible
         });
       };
 
       window.disconnectRtc = function () {
-        manualDisconnect = true;
-        clearRetry();
-        stopHostScreenStream();
+        manualDisconnect = true; clearRetry(); stopDomObserver(); stopHostScreenStream();
         guests.forEach((g) => { try { g.conn.close(); } catch (_) {} });
         guests.clear();
         if (hostConn) { try { hostConn.close(); } catch (_) {} hostConn = null; }
         if (peer) { try { peer.destroy(); } catch (_) {} peer = null; }
-        rtcRole = null;
-        setRtcUI(false);
-        setConnectionGradient('disconnected');
-        renderGuestList();
-        setRtcStatus('Disconnected.', 'OFFLINE');
+        rtcRole = null; setRtcUI(false); setConnectionGradient('disconnected');
+        renderGuestList(); setRtcStatus('Disconnected.', 'OFFLINE');
       };
 
       window.connectRtc = function (role) {
-        if (typeof Peer === 'undefined') {
-          setConnectionGradient('warning');
-          setRtcStatus('PeerJS failed to load.', 'ERROR');
-          return;
-        }
-
+        if (typeof Peer === 'undefined') { setConnectionGradient('warning'); setRtcStatus('PeerJS failed to load.', 'ERROR'); return; }
         window.disconnectRtc();
-        manualDisconnect = false;
-        rtcRole = role;
-        room = sanitizeRoom(roomInput.value);
-        roomInput.value = room;
-
+        manualDisconnect = false; rtcRole = role;
+        room = sanitizeRoom(roomInput.value); roomInput.value = room;
         const hostId = `${PEER_PREFIX}${room}-host`;
         const guestId = `${PEER_PREFIX}${room}-guest-${Math.floor(Math.random() * 100000)}`;
-
-        btnRtcHost.disabled = true;
-        btnRtcGuest.disabled = true;
+        btnRtcHost.disabled = true; btnRtcGuest.disabled = true;
 
         if (role === 'host') {
-          hostDevice.w = window.innerWidth;
-          hostDevice.h = window.innerHeight;
-          hostDevice.orientation = getOrientationLabel();
-          hostDevice.x = 0;
-          hostDevice.y = 0;
+          hostDevice.w = window.innerWidth; hostDevice.h = window.innerHeight;
+          hostDevice.orientation = getOrientationLabel(); hostDevice.x = 0; hostDevice.y = 0;
           setConnectionGradient('hosting');
           setRtcStatus(`Host ready in "${room}". Waiting for guests...`, 'HOSTING');
           peer = new Peer(hostId);
-
-          peer.on('open', () => {
-            setRtcUI(true);
-            renderGuestList();
-            renderStageCanvas();
-          });
+          peer.on('open', () => { setRtcUI(true); renderGuestList(); renderStageCanvas(); renderSeamControls(); });
 
           peer.on('connection', (incoming) => {
             const id = incoming.peer;
             let startX = hostDevice.w + bezelX;
-            guests.forEach((existing) => { startX = Math.max(startX, existing.x + existing.w + bezelX); });
-            const entry = {
-              conn: incoming,
-              name: 'Guest',
-              w: 400,
-              h: 800,
-              orientation: 'portrait',
-              x: startX,
-              y: 0,
-              latency: null
-            };
+            guests.forEach((ex) => { startX = Math.max(startX, ex.x + ex.w + bezelX); });
+            const entry = { id, conn: incoming, name: 'Guest', w: 400, h: 800, orientation: 'portrait', x: startX, y: 0, latency: null };
             guests.set(id, entry);
 
             incoming.on('open', () => {
               setConnectionGradient('connected');
-              broadcastCanvasLayout();
-              renderGuestList();
-              renderStageCanvas();
+              broadcastCanvasLayout(); renderGuestList(); renderStageCanvas(); renderSeamControls();
               window.resyncAllGuests();
               if (localDisplayStream) callGuestWithStream(id, localDisplayStream);
               setRtcStatus(`${guests.size} guest(s) connected in "${room}".`, 'LIVE');
@@ -1863,19 +1773,14 @@
                 if (typeof msg.w === 'number') entry.w = msg.w;
                 if (typeof msg.h === 'number') entry.h = msg.h;
                 if (msg.orientation) entry.orientation = msg.orientation;
-                broadcastCanvasLayout();
-                renderGuestList();
-                renderStageCanvas();
+                broadcastCanvasLayout(); renderGuestList(); renderStageCanvas(); renderSeamControls();
               } else if (msg.type === 'metrics') {
                 if (typeof msg.w === 'number') entry.w = msg.w;
                 if (typeof msg.h === 'number') entry.h = msg.h;
                 if (msg.orientation) entry.orientation = msg.orientation;
-                broadcastCanvasLayout();
-                renderGuestList();
-                renderStageCanvas();
+                broadcastCanvasLayout(); renderGuestList(); renderStageCanvas(); renderSeamControls();
               } else if (msg.type === 'pong' && typeof msg.ts === 'number') {
-                entry.latency = Math.max(0, Date.now() - msg.ts);
-                renderGuestList();
+                entry.latency = Math.max(0, Date.now() - msg.ts); renderGuestList();
               }
             });
 
@@ -1883,9 +1788,7 @@
               guests.delete(id);
               const call = mediaCalls.get(id);
               if (call) { try { call.close(); } catch (_) {} mediaCalls.delete(id); }
-              broadcastCanvasLayout();
-              renderGuestList();
-              renderStageCanvas();
+              broadcastCanvasLayout(); renderGuestList(); renderStageCanvas(); renderSeamControls();
               setConnectionGradient(guests.size > 0 ? 'connected' : 'hosting');
             });
           });
@@ -1900,17 +1803,11 @@
           setRtcStatus(`Joining "${room}"...`, 'JOINING');
           peer = new Peer(guestId);
           peer.on('open', () => attemptGuestConnect(hostId));
-
           peer.on('call', (call) => {
             call.answer();
             call.on('stream', (remoteStream) => displayIncomingStream(remoteStream));
-            call.on('close', () => {
-              streamVideo.srcObject = null;
-              streamVideo.classList.remove('visible');
-              hideTransfer();
-            });
+            call.on('close', () => { streamVideo.srcObject = null; streamVideo.classList.remove('visible'); hideTransfer(); });
           });
-
           peer.on('error', (err) => {
             setConnectionGradient('warning');
             if (err && err.type === 'peer-unavailable') scheduleGuestRetry(hostId);
@@ -1925,76 +1822,61 @@
         hostConn = c;
 
         c.on('open', () => {
-          clearRetry();
-          setRtcUI(true);
-          setConnectionGradient('connected');
-          refreshStatusLabel();
+          clearRetry(); setRtcUI(true); setConnectionGradient('connected'); refreshStatusLabel();
           setRtcStatus(`Connected to Host in "${room}".`, 'LIVE');
-          c.send({
-            type: 'hello',
-            name: String(deviceNameInput.value || 'Guest').trim().slice(0, 24),
-            w: window.innerWidth,
-            h: window.innerHeight,
-            orientation: getOrientationLabel()
-          });
+          c.send({ type: 'hello', name: String(deviceNameInput.value || 'Guest').trim().slice(0, 24), w: window.innerWidth, h: window.innerHeight, orientation: getOrientationLabel() });
         });
 
         c.on('data', (msg) => {
           if (!msg || typeof msg !== 'object') return;
           if (msg.type === 'ping') { c.send({ type: 'pong', ts: msg.ts }); return; }
 
+          if (msg.type === 'dom-snapshot') {
+            renderGuestDomSnapshot(msg.html, msg.scrollX, msg.scrollY);
+            window.hideHome();
+            return;
+          }
+
           if (msg.type === 'video-start') {
             incomingVideo = { mime: msg.mime || 'video/mp4', size: msg.size || 0, received: 0, chunks: [] };
-            showTransfer('Receiving video (0%)...');
-            return;
+            showTransfer('Receiving video (0%)...'); return;
           }
           if (msg.type === 'video-chunk' && incomingVideo) {
             incomingVideo.chunks.push(msg.data);
             incomingVideo.received += msg.data.byteLength || 0;
-            const pct = incomingVideo.size > 0 ? Math.min(100, Math.round((incomingVideo.received / incomingVideo.size) * 100)) : 0;
-            showTransfer(`Receiving video (${pct}%)...`);
+            showTransfer(`Receiving video (${incomingVideo.size > 0 ? Math.min(100, Math.round((incomingVideo.received / incomingVideo.size) * 100)) : 0}%)...`);
             return;
           }
           if (msg.type === 'video-end' && incomingVideo) {
             const blob = new Blob(incomingVideo.chunks, { type: incomingVideo.mime });
             if (currentVideoObjectUrl) URL.revokeObjectURL(currentVideoObjectUrl);
             currentVideoObjectUrl = URL.createObjectURL(blob);
-            incomingVideo = null;
-            hideTransfer();
-            displayVideo(currentVideoObjectUrl);
-            window.hideHome();
+            incomingVideo = null; hideTransfer(); displayVideo(currentVideoObjectUrl); window.hideHome();
             return;
           }
           if (msg.type === 'stream-stopped') {
-            streamVideo.srcObject = null;
-            streamVideo.classList.remove('visible');
-            hideTransfer();
-            return;
+            streamVideo.srcObject = null; streamVideo.classList.remove('visible'); hideTransfer(); return;
           }
 
           withRemoteGuard(() => {
             switch (msg.type) {
               case 'canvas-rect':
                 if (msg.layoutMode) layoutMode = msg.layoutMode;
-                localRect = {
-                  x: msg.x,
-                  y: msg.y,
-                  totalW: msg.totalW,
-                  totalH: msg.totalH,
-                  scale: typeof msg.scale === 'number' ? msg.scale : 1
-                };
-                updateTransform();
-                refreshStatusLabel();
+                localRect = { x: msg.x, y: msg.y, totalW: msg.totalW, totalH: msg.totalH, scale: typeof msg.scale === 'number' ? msg.scale : 1 };
+                updateTransform(); refreshStatusLabel();
                 break;
               case 'snapshot':
                 if (msg.syncMode) window.setSyncMode(msg.syncMode, false);
                 if (msg.layoutMode) window.setLayoutMode(msg.layoutMode, false);
                 if (msg.mediaFit) { mediaFit = msg.mediaFit; applyMediaFit(); }
+                if (typeof msg.mediaZoom === 'number') { mediaZoom = msg.mediaZoom; mediaPanX = msg.mediaPanX || 0; mediaPanY = msg.mediaPanY || 0; applyMediaZoomTransform(); }
                 if (typeof msg.guide === 'boolean' && msg.guide !== guideVisible) window.toggleGuide(false);
                 if (msg.activeView === 'photo' && msg.photo) { displayPhoto(msg.photo); window.hideHome(); }
                 else if (msg.activeView === 'wiki' && msg.wiki) { window.loadWiki(msg.wiki.title, msg.wiki.lang, false, msg.wikiRatio); window.hideHome(); }
                 else if (msg.activeView === 'iframe' && msg.url) { window.loadUrl(msg.url, false); window.hideHome(); }
                 break;
+              case 'media-zoom': mediaZoom = msg.zoom; mediaPanX = msg.panX; mediaPanY = msg.panY; applyMediaZoomTransform(); break;
+              case 'nav-back': window.goBack(false); break;
               case 'sync-mode': window.setSyncMode(msg.mode, false); break;
               case 'layout-mode': window.setLayoutMode(msg.mode, false); break;
               case 'bezel': bezelX = msg.bx; bezelY = msg.by; bezelXSlider.value = String(bezelX); bezelXVal.textContent = `${bezelX}px`; break;
@@ -2019,41 +1901,24 @@
           });
         });
 
-        c.on('close', () => {
-          setRtcUI(false);
-          setConnectionGradient('warning');
-          refreshStatusLabel();
-          if (manualDisconnect) return;
-          scheduleGuestRetry(hostId);
-        });
+        c.on('close', () => { setRtcUI(false); setConnectionGradient('warning'); refreshStatusLabel(); if (manualDisconnect) return; scheduleGuestRetry(hostId); });
       }
 
       function scheduleGuestRetry(hostId) {
-        clearRetry();
-        if (manualDisconnect || rtcRole !== 'guest') return;
-        setConnectionGradient('warning');
-        setRtcStatus(`Waiting for Host in "${room}"...`, 'RETRYING');
+        clearRetry(); if (manualDisconnect || rtcRole !== 'guest') return;
+        setConnectionGradient('warning'); setRtcStatus(`Waiting for Host in "${room}"...`, 'RETRYING');
         retryTimer = setTimeout(() => attemptGuestConnect(hostId), GUEST_RETRY_MS);
       }
 
       window.copyShareLink = function (role) {
         const r = sanitizeRoom(roomInput.value);
         const url = new URL(window.location.href);
-        url.searchParams.set('mode', 'webrtc');
-        url.searchParams.set('room', r);
-        url.searchParams.set('role', role);
+        url.searchParams.set('mode', 'webrtc'); url.searchParams.set('room', r); url.searchParams.set('role', role);
         const text = url.toString();
         const btn = document.getElementById(role === 'host' ? 'btnCopyLeft' : 'btnCopyRight');
-
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => {
-            const old = btn.textContent;
-            btn.textContent = 'Copied';
-            setTimeout(() => { btn.textContent = old; }, 1200);
-          }).catch(() => window.prompt('Copy link:', text));
-        } else {
-          window.prompt('Copy link:', text);
-        }
+          navigator.clipboard.writeText(text).then(() => { const old = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = old; }, 1200); }).catch(() => window.prompt('Copy link:', text));
+        } else { window.prompt('Copy link:', text); }
       };
 
       const params = new URLSearchParams(window.location.search);
@@ -2062,9 +1927,9 @@
       const qRole = (params.get('role') || params.get('side') || '').toLowerCase();
       const qUrl = params.get('url');
 
+      btnNavBack.disabled = true;
       if (qRoom) roomInput.value = sanitizeRoom(qRoom);
       if (qUrl) window.launchUrl(qUrl, false);
-
       if (qMode === 'webrtc' && (qRole === 'host' || qRole === 'left')) window.connectRtc('host');
       else if (qMode === 'webrtc' && (qRole === 'guest' || qRole === 'right')) window.connectRtc('guest');
     })();
