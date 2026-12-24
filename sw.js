@@ -1,7 +1,8 @@
-// sw.js — Uses icon-192.png & icon-512.png (image/png), leaves the static hub manifest
-// untouched, caches core hub files, and injects unique per-tool manifests.
+// sw.js — Scoped strictly to /Project-Sandbox/, uses cache-busted icon-192.png / icon-512.png
+// to prevent icon collision with other repos on k3soft-hard.github.io.
 
-const HUB_CACHE = "project-sandbox-hub-v7";
+const HUB_CACHE = "project-sandbox-hub-v8";
+const ICON_VER = "v=8";
 
 function toTitle(slug) {
   const PLACEHOLDER = "\u0000";
@@ -37,17 +38,17 @@ function buildToolManifest(name, startUrl, scopeUrl) {
     start_url: startUrl,
     scope: startUrl,
     display: "standalone",
-    background_color: "#000000",
+    background_color": "#000000",
     theme_color: "#000000",
     icons: [
       {
-        src: new URL("icon-192.png", scopeUrl).href,
+        src: new URL(`icon-192.png?${ICON_VER}`, scopeUrl).href,
         sizes: "192x192",
         type: "image/png",
         purpose: "any"
       },
       {
-        src: new URL("icon-512.png", scopeUrl).href,
+        src: new URL(`icon-512.png?${ICON_VER}`, scopeUrl).href,
         sizes: "512x512",
         type: "image/png",
         purpose: "any"
@@ -63,8 +64,8 @@ self.addEventListener("install", (event) => {
         "./",
         "./index.html",
         "./manifest.webmanifest",
-        "./icon-192.png",
-        "./icon-512.png"
+        `./icon-192.png?${ICON_VER}`,
+        `./icon-512.png?${ICON_VER}`
       ]).catch(() => {})
     )
   );
@@ -74,7 +75,11 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== HUB_CACHE).map((k) => caches.delete(k)))
+      Promise.all(
+        keys
+          .filter((k) => k.startsWith("project-sandbox-hub-") && k !== HUB_CACHE)
+          .map((k) => caches.delete(k))
+      )
     )
   );
   self.clients.claim();
@@ -90,7 +95,10 @@ self.addEventListener("fetch", (event) => {
   const scopeUrl = new URL(self.registration.scope);
   const scopePath = scopeUrl.pathname;
 
-  // 1. Never intercept the static hub manifest or icon files
+  // 1. Ignore requests outside /Project-Sandbox/ so we never interfere with other repos
+  if (!url.pathname.startsWith(scopePath)) return;
+
+  // 2. Never intercept static hub manifest or icon files
   if (
     url.pathname.endsWith("/manifest.webmanifest") ||
     url.pathname.endsWith("/icon-192.png") ||
@@ -99,7 +107,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 2. Serve dynamically generated manifest for individual tools
+  // 3. Serve dynamically generated manifest for individual tools
   if (url.pathname.endsWith("/__sandbox_manifest__.webmanifest")) {
     const targetPath = url.searchParams.get("target") || scopePath;
     const name = url.searchParams.get("name") || getProjectName(targetPath, scopePath);
@@ -117,7 +125,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 3. Only intercept HTML navigations
+  // 4. Only intercept HTML navigations
   const accept = req.headers.get("accept") || "";
   const isHtmlNav =
     req.mode === "navigate" ||
@@ -139,7 +147,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 4. Inject icon-192.png + unique per-tool manifest into each tool
+  // 5. Inject icon-192.png + unique per-tool manifest into each tool
   event.respondWith(
     (async () => {
       try {
@@ -156,7 +164,7 @@ self.addEventListener("fetch", (event) => {
           });
         }
 
-        const iconHref = `${scopePath}icon-192.png`;
+        const iconHref = `${scopePath}icon-192.png?${ICON_VER}`;
         const name = getProjectName(url.pathname, scopePath);
         const manifestHref = `${scopePath}__sandbox_manifest__.webmanifest?target=${encodeURIComponent(url.pathname)}&name=${encodeURIComponent(name)}`;
         const tag = [
