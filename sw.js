@@ -1,5 +1,5 @@
-// sw.js — Dynamically serves Web App Manifests and injects icon.jpg + manifest
-// into every tool inside Project Sandbox (and for Project Sandbox itself).
+// sw.js — Dynamically serves per-tool Web App Manifests with unique id/scope
+// and injects icon-192.png, icon-512.png, and manifest links into HTML pages.
 
 function toTitle(slug) {
   const PLACEHOLDER = "\u0000";
@@ -27,28 +27,27 @@ function getProjectName(pathname, scopePath) {
   return toTitle(parts[0]);
 }
 
-function buildManifest(name, startUrl, scopeUrl) {
-  const iconUrl = new URL("icon.jpg", scopeUrl).href;
-
+function buildManifest(name, startUrl, appScope) {
   return {
+    id: startUrl,
     name,
     short_name: name.length > 12 ? name.slice(0, 12).trim() : name,
     start_url: startUrl,
-    scope: scopeUrl,
+    scope: appScope,
     display: "standalone",
     background_color: "#000000",
     theme_color: "#000000",
     icons: [
       {
-        src: iconUrl,
-        sizes: "512x512",
-        type: "image/jpeg",
+        src: new URL("icon-192.png", self.registration.scope).href,
+        sizes: "192x192",
+        type: "image/png",
         purpose: "any"
       },
       {
-        src: iconUrl,
-        sizes: "192x192",
-        type: "image/jpeg",
+        src: new URL("icon-512.png", self.registration.scope).href,
+        sizes: "512x512",
+        type: "image/png",
         purpose: "any"
       }
     ]
@@ -73,12 +72,14 @@ self.addEventListener("fetch", (event) => {
   const scopeUrl = new URL(self.registration.scope);
   const scopePath = scopeUrl.pathname;
 
-  // 1. Serve dynamically generated manifest.webmanifest for Project Sandbox & every tool
+  // 1. Serve dynamically generated manifest.webmanifest for each tool or the hub
   if (url.pathname.endsWith("/__sandbox_manifest__.webmanifest")) {
     const targetPath = url.searchParams.get("target") || scopePath;
     const name = url.searchParams.get("name") || getProjectName(targetPath, scopePath);
     const startUrl = new URL(targetPath, url.origin).href;
-    const manifest = buildManifest(name, startUrl, scopeUrl.href);
+    const isHub = name === "Project Sandbox" && targetPath === scopePath;
+    const appScope = isHub ? scopeUrl.href : startUrl;
+    const manifest = buildManifest(name, startUrl, appScope);
 
     event.respondWith(
       new Response(JSON.stringify(manifest, null, 2), {
@@ -115,11 +116,11 @@ self.addEventListener("fetch", (event) => {
         });
       }
 
-      const iconHref = `${scopePath}icon.jpg`;
+      const iconHref = `${scopePath}icon-192.png`;
       const name = getProjectName(url.pathname, scopePath);
       const manifestHref = `${scopePath}__sandbox_manifest__.webmanifest?target=${encodeURIComponent(url.pathname)}&name=${encodeURIComponent(name)}`;
       const tag = [
-        `<link rel="icon" href="${iconHref}" type="image/jpeg" />`,
+        `<link rel="icon" href="${iconHref}" sizes="192x192" type="image/png" />`,
         `<link rel="apple-touch-icon" href="${iconHref}" />`,
         `<link rel="manifest" href="${manifestHref}" />`,
         `<meta name="apple-mobile-web-app-title" content="${name}" />`,
