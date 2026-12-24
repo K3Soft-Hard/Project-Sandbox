@@ -20,6 +20,7 @@
       --btn-dark: #070b12;
       --guide: #ff4757;
       --ok: #4ade80;
+      --warn: #fbbf24;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
@@ -337,9 +338,27 @@
     .device-box-name { font-size: 0.68rem; font-weight: 700; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
     .device-box-res { font-size: 0.56rem; font-family: var(--font-mono); color: var(--text-dim); margin-top: 2px; pointer-events: none; }
 
-    .seam-list { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
-    .seam-row { padding: 8px 10px; border-radius: 10px; background: rgba(5, 8, 12, 0.72); border: 1px solid var(--border); }
+    .seam-list, .saved-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+    .seam-row, .saved-row { padding: 8px 10px; border-radius: 10px; background: rgba(5, 8, 12, 0.72); border: 1px solid var(--border); }
     .seam-head { display: flex; justify-content: space-between; font-size: 0.7rem; font-family: var(--font-mono); color: var(--text-dim); margin-bottom: 4px; }
+    .saved-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .saved-meta { min-width: 0; flex: 1; }
+    .saved-name { font-size: 0.8rem; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .saved-sub { font-size: 0.66rem; font-family: var(--font-mono); color: var(--text-dim); margin-top: 2px; }
+
+    .missing-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: rgba(38, 28, 6, 0.65);
+      color: #fde68a;
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      line-height: 1.45;
+      display: none;
+    }
+    .missing-box.visible { display: block; }
 
     .guest-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
     .guest-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(5, 8, 12, 0.75); border: 1px solid var(--border); min-width: 0; }
@@ -516,7 +535,10 @@
       </div>
 
       <div class="group">
-        <div class="group-label"><span>Device Name</span></div>
+        <div class="group-label">
+          <span>Device Name (Auto-saved)</span>
+          <span id="myDeviceIdLabel" style="color:var(--text-dim);">—</span>
+        </div>
         <input id="deviceNameInput" type="text" placeholder="e.g. Tablet, Phone 2" maxlength="24" autocomplete="off" />
       </div>
 
@@ -546,6 +568,8 @@
           <button class="btn btn-sm" type="button" onclick="resyncAllGuests()">Resync</button>
         </div>
 
+        <div id="missingDevicesBox" class="missing-box"></div>
+
         <div class="group-label" style="margin-top: 12px;"><span>Per-Device Bezel Gaps (Touching Edges)</span></div>
         <div id="seamList" class="seam-list">
           <div class="empty-guests">Place devices near each other to tune their shared bezel gap.</div>
@@ -555,6 +579,13 @@
         <div id="guestList" class="guest-list">
           <div class="empty-guests">No guests connected yet.</div>
         </div>
+
+        <div class="group-label" style="margin-top: 14px;"><span>Saved Setups</span></div>
+        <div class="input-row">
+          <input id="setupNameInput" type="text" placeholder="Setup name (e.g. Desk 2x)" maxlength="28" autocomplete="off" />
+          <button class="btn btn-sm primary" type="button" onclick="saveCurrentSetup()">Save</button>
+        </div>
+        <div id="savedSetupsList" class="saved-list"></div>
       </div>
 
       <p class="note" id="rtcStatusText">Blue = Offline, Red = Hosting, Green = Connected, Yellow = Connecting / Reconnecting.</p>
@@ -576,7 +607,6 @@
         </div>
       </div>
 
-      <!-- Navigation: Back, Refresh, Home, Fullscreen -->
       <div class="group">
         <div class="grid-4">
           <button id="btnNavBack" class="btn" type="button" onclick="goBack(true)">Back</button>
@@ -586,7 +616,6 @@
         </div>
       </div>
 
-      <!-- SIMPLE MODE ONLY -->
       <div class="group simple-only">
         <div class="group-label"><span>Screen View</span></div>
         <div class="grid-3">
@@ -596,7 +625,6 @@
         </div>
       </div>
 
-      <!-- Simple Mode Bezel Gap ONLY (Advanced uses per-device sliders in Connect) -->
       <div class="group simple-only">
         <div class="group-label"><span>Bezel Gap (Left / Right)</span><span id="bezelXVal" style="color:#fff;">0px</span></div>
         <input id="bezelXSlider" type="range" min="0" max="200" value="0" oninput="updateBezel(this.value, bezelY, true)" />
@@ -639,7 +667,10 @@
     (function () {
       'use strict';
 
-      const PEER_PREFIX = 'blf-v17-';
+      const PEER_PREFIX = 'blf-v18-';
+      const STORAGE_DEVICE_ID = 'blf_device_id';
+      const STORAGE_DEVICE_NAME = 'blf_device_name';
+      const STORAGE_SETUPS = 'blf_saved_setups';
       const GUEST_RETRY_MS = 2000;
       const SCROLL_THROTTLE_MS = 24;
       const DOM_STREAM_THROTTLE_MS = 120;
@@ -686,6 +717,7 @@
       const statusIndicator = document.getElementById('statusIndicator');
       const roomInput = document.getElementById('roomInput');
       const deviceNameInput = document.getElementById('deviceNameInput');
+      const myDeviceIdLabel = document.getElementById('myDeviceIdLabel');
       const rtcBadge = document.getElementById('rtcBadge');
       const rtcStatusText = document.getElementById('rtcStatusText');
       const btnRtcHost = document.getElementById('btnRtcHost');
@@ -696,7 +728,82 @@
       const seamListEl = document.getElementById('seamList');
       const hostGuestSummary = document.getElementById('hostGuestSummary');
       const guestListEl = document.getElementById('guestList');
+      const setupNameInput = document.getElementById('setupNameInput');
+      const savedSetupsList = document.getElementById('savedSetupsList');
+      const missingDevicesBox = document.getElementById('missingDevicesBox');
 
+      // ======================================================================
+      // PERSISTENT DEVICE ID & AUTO-DETECTED DEVICE NAME
+      // ======================================================================
+      function detectDefaultDeviceName() {
+        const ua = navigator.userAgent || '';
+        const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+        const minDim = Math.min(window.screen.width || 0, window.screen.height || 0);
+        if (/iPad/i.test(ua)) return 'iPad';
+        if (/iPhone/i.test(ua)) return 'iPhone';
+        if (/Android/i.test(ua)) {
+          return (minDim >= 600 || !/Mobile/i.test(ua)) ? 'Android Tablet' : 'Android Phone';
+        }
+        if (/Win/i.test(platform) || /Windows/i.test(ua)) return 'Windows PC';
+        if (/Mac/i.test(platform) || /Macintosh/i.test(ua)) return 'Mac';
+        if (/Linux/i.test(platform)) return 'Linux PC';
+        return 'Device';
+      }
+
+      function getOrCreateDeviceId() {
+        let id = localStorage.getItem(STORAGE_DEVICE_ID);
+        if (!id) {
+          id = 'dev-' + Math.random().toString(36).slice(2, 8);
+          localStorage.setItem(STORAGE_DEVICE_ID, id);
+        }
+        return id;
+      }
+
+      const myDeviceId = getOrCreateDeviceId();
+      myDeviceIdLabel.textContent = myDeviceId;
+
+      let savedName = localStorage.getItem(STORAGE_DEVICE_NAME);
+      if (!savedName) {
+        savedName = detectDefaultDeviceName();
+        localStorage.setItem(STORAGE_DEVICE_NAME, savedName);
+      }
+      deviceNameInput.value = savedName;
+
+      deviceNameInput.addEventListener('input', () => {
+        const nextName = deviceNameInput.value.trim().slice(0, 24) || detectDefaultDeviceName();
+        localStorage.setItem(STORAGE_DEVICE_NAME, nextName);
+        hostDevice.name = nextName;
+        if (rtcRole === 'guest' && hostConn && hostConn.open) {
+          hostConn.send({ type: 'rename', deviceId: myDeviceId, name: nextName });
+        } else if (rtcRole === 'host') {
+          renderStageCanvas();
+          renderSeamControls();
+        }
+      });
+
+      // ======================================================================
+      // SCREEN WAKE LOCK (Keep screen always on while open)
+      // ======================================================================
+      let wakeLockSentinel = null;
+      async function acquireWakeLock() {
+        if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+        try {
+          if (wakeLockSentinel && !wakeLockSentinel.released) return;
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+        } catch (_) {
+          // May reject until a user gesture or when battery saver is active
+        }
+      }
+      acquireWakeLock();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') acquireWakeLock();
+      });
+      document.addEventListener('pointerdown', acquireWakeLock, { passive: true });
+
+      // ======================================================================
+      // APP STATE
+      // ======================================================================
       let uiLevel = 'simple';
       let syncMode = 'load';
       let activeView = 'none';
@@ -720,17 +827,19 @@
       let uiButtonsHidden = false;
       let incomingVideo = null;
 
-      // Live DOM HTML Streamer state (patches body in-place to eliminate flashing)
+      // Live DOM HTML Streamer state
       let domObserver = null;
       let domPushTimer = null;
       let domMirrorInitialized = false;
       let lastDomBodyHash = '';
+      let lastDomHeadHash = '';
 
       let peer = null;
       let hostConn = null;
-      const guests = new Map();
+      const guests = new Map(); // peerId -> { id, deviceId, conn, name, w, h, orientation, x, y, latency }
       const mediaCalls = new Map();
       const seamGaps = new Map();
+      let activeSetupPreset = null; // Currently loaded setup for auto-placing joining devices
       let rtcRole = null;
       let room = 'fold-room-1';
       let manualDisconnect = false;
@@ -741,23 +850,203 @@
       let lastZoomSentAt = 0;
 
       const hostDevice = {
-        id: 'host', name: 'Host',
-        w: window.innerWidth, h: window.innerHeight,
+        id: 'host',
+        deviceId: myDeviceId,
+        name: savedName,
+        w: window.innerWidth,
+        h: window.innerHeight,
         orientation: getOrientationLabel(),
-        x: 0, y: 0
+        x: 0,
+        y: 0
       };
       let localRect = { x: 0, y: 0, totalW: window.innerWidth * 2, totalH: window.innerHeight };
 
-      const ua = navigator.userAgent || '';
-      deviceNameInput.value = /iPad|Tablet/i.test(ua) ? 'Tablet' : 'Phone';
+      // ======================================================================
+      // SAVE & LOAD FULL SETUPS
+      // ======================================================================
+      function loadSavedSetupsArray() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_SETUPS) || '[]');
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function persistSetupsArray(arr) {
+        localStorage.setItem(STORAGE_SETUPS, JSON.stringify(arr));
+      }
+
+      window.saveCurrentSetup = function () {
+        const name = (setupNameInput.value || '').trim() || `Setup ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+        const devices = [
+          {
+            role: 'host',
+            deviceId: hostDevice.deviceId,
+            name: hostDevice.name,
+            x: hostDevice.x,
+            y: hostDevice.y,
+            w: hostDevice.w,
+            h: hostDevice.h,
+            orientation: hostDevice.orientation
+          }
+        ];
+        guests.forEach((g) => {
+          devices.push({
+            role: 'guest',
+            deviceId: g.deviceId,
+            name: g.name,
+            x: g.x,
+            y: g.y,
+            w: g.w,
+            h: g.h,
+            orientation: g.orientation
+          });
+        });
+
+        const setup = {
+          id: 'set-' + Date.now().toString(36),
+          name: name,
+          layoutMode: layoutMode,
+          syncMode: syncMode,
+          bezelX: bezelX,
+          bezelY: bezelY,
+          seamGaps: Array.from(seamGaps.entries()),
+          devices: devices
+        };
+
+        const all = loadSavedSetupsArray();
+        all.unshift(setup);
+        persistSetupsArray(all.slice(0, 20));
+        setupNameInput.value = '';
+        renderSavedSetups();
+        showTransfer(`Saved setup "${name}"`);
+        setTimeout(hideTransfer, 1600);
+      };
+
+      window.applySavedSetup = function (setupId) {
+        const all = loadSavedSetupsArray();
+        const setup = all.find((s) => s.id === setupId);
+        if (!setup) return;
+        activeSetupPreset = setup;
+
+        if (setup.layoutMode) window.setLayoutMode(setup.layoutMode, true);
+        if (setup.syncMode) window.setSyncMode(setup.syncMode, true);
+        bezelX = Number(setup.bezelX) || 0;
+        bezelY = Number(setup.bezelY) || 0;
+        bezelXSlider.value = String(bezelX);
+        bezelXVal.textContent = `${bezelX}px`;
+        seamGaps.clear();
+        if (Array.isArray(setup.seamGaps)) {
+          setup.seamGaps.forEach(([k, v]) => seamGaps.set(k, v));
+        }
+
+        // Apply Host coordinates
+        const hostSaved = (setup.devices || []).find((d) => d.role === 'host' || d.deviceId === myDeviceId);
+        if (hostSaved) {
+          hostDevice.x = hostSaved.x;
+          hostDevice.y = hostSaved.y;
+        }
+
+        // Apply exact saved offsets to connected guests matching by deviceId
+        guests.forEach((g) => {
+          const match = (setup.devices || []).find((d) => d.deviceId && d.deviceId === g.deviceId);
+          if (match) {
+            g.x = match.x;
+            g.y = match.y;
+          }
+        });
+
+        broadcastCanvasLayout();
+        renderStageCanvas();
+        renderSeamControls();
+        updateMissingDevicesNotice();
+        showTransfer(`Loaded setup "${setup.name}"`);
+        setTimeout(hideTransfer, 1800);
+      };
+
+      window.deleteSavedSetup = function (setupId) {
+        const next = loadSavedSetupsArray().filter((s) => s.id !== setupId);
+        persistSetupsArray(next);
+        if (activeSetupPreset && activeSetupPreset.id === setupId) {
+          activeSetupPreset = null;
+          updateMissingDevicesNotice();
+        }
+        renderSavedSetups();
+      };
+
+      function updateMissingDevicesNotice() {
+        if (!activeSetupPreset || rtcRole !== 'host') {
+          missingDevicesBox.classList.remove('visible');
+          missingDevicesBox.textContent = '';
+          return;
+        }
+        const connectedIds = new Set([myDeviceId]);
+        guests.forEach((g) => { if (g.deviceId) connectedIds.add(g.deviceId); });
+
+        const missing = (activeSetupPreset.devices || []).filter((d) => d.deviceId && !connectedIds.has(d.deviceId));
+        if (missing.length === 0) {
+          missingDevicesBox.classList.remove('visible');
+          missingDevicesBox.textContent = '';
+          return;
+        }
+        missingDevicesBox.classList.add('visible');
+        missingDevicesBox.textContent = 'Not connected in "' + activeSetupPreset.name + '": ' +
+          missing.map((m) => `${m.name} [${m.deviceId}]`).join(', ');
+      }
+
+      function renderSavedSetups() {
+        const all = loadSavedSetupsArray();
+        if (all.length === 0) {
+          savedSetupsList.innerHTML = '<div class="empty-guests">No saved setups yet.</div>';
+          return;
+        }
+        savedSetupsList.innerHTML = '';
+        all.forEach((s) => {
+          const row = document.createElement('div');
+          row.className = 'saved-row';
+
+          const meta = document.createElement('div');
+          meta.className = 'saved-meta';
+          const n = document.createElement('div');
+          n.className = 'saved-name';
+          n.textContent = s.name;
+          const sub = document.createElement('div');
+          sub.className = 'saved-sub';
+          sub.textContent = `${(s.devices || []).length} device(s) | ${s.layoutMode || 'canvas'}`;
+          meta.appendChild(n);
+          meta.appendChild(sub);
+
+          const actions = document.createElement('div');
+          actions.className = 'guest-actions';
+          const loadBtn = document.createElement('button');
+          loadBtn.type = 'button';
+          loadBtn.className = 'btn btn-sm primary';
+          loadBtn.textContent = 'Load';
+          loadBtn.onclick = () => window.applySavedSetup(s.id);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-sm danger';
+          delBtn.textContent = 'Del';
+          delBtn.onclick = () => window.deleteSavedSetup(s.id);
+
+          actions.appendChild(loadBtn);
+          actions.appendChild(delBtn);
+          row.appendChild(meta);
+          row.appendChild(actions);
+          savedSetupsList.appendChild(row);
+        });
+      }
 
       // ======================================================================
-      // FLICKER-FREE LIVE DOM HTML STREAMER (Patches body in-place)
+      // FLICKER-FREE LIVE DOM STREAMER (Handles Loading Screens + Dynamic CSS)
       // ======================================================================
       function stopDomObserver() {
         if (domObserver) { domObserver.disconnect(); domObserver = null; }
         if (domPushTimer) { clearTimeout(domPushTimer); domPushTimer = null; }
         lastDomBodyHash = '';
+        lastDomHeadHash = '';
       }
 
       function stripScriptsFromClone(node) {
@@ -778,8 +1067,8 @@
           stripScriptsFromClone(bodyClone);
           const bodyHtml = bodyClone.innerHTML;
 
-          // Build full head+body only for initial load
           const headClone = doc.head ? doc.head.cloneNode(true) : null;
+          let headHtml = '';
           let fullHtml = null;
           if (headClone) {
             stripScriptsFromClone(headClone);
@@ -789,9 +1078,10 @@
               base.setAttribute('href', baseUrl);
               headClone.prepend(base);
             }
-            fullHtml = `<!DOCTYPE html><html>${headClone.outerHTML}<body>${bodyHtml}</body></html>`;
+            headHtml = headClone.innerHTML;
+            fullHtml = `<!DOCTYPE html><html><head>${headHtml}</head><body>${bodyHtml}</body></html>`;
           }
-          return { fullHtml, bodyHtml };
+          return { fullHtml, headHtml, bodyHtml };
         } catch (_) {
           return null;
         }
@@ -812,15 +1102,19 @@
           return;
         }
 
-        // Deduplicate identical body updates so we never send wasted flashes
-        if (!forceFull && parts.bodyHtml === lastDomBodyHash) return;
+        const headChanged = parts.headHtml !== lastDomHeadHash;
+        const bodyChanged = parts.bodyHtml !== lastDomBodyHash;
+        if (!forceFull && !headChanged && !bodyChanged) return;
+
+        lastDomHeadHash = parts.headHtml;
         lastDomBodyHash = parts.bodyHtml;
 
+        const sendFull = !!forceFull || headChanged;
         const win = frame.contentWindow;
         broadcastToGuests({
           type: 'dom-patch',
-          forceFull: !!forceFull,
-          fullHtml: forceFull ? parts.fullHtml : null,
+          forceFull: sendFull,
+          fullHtml: sendFull ? parts.fullHtml : null,
           bodyHtml: parts.bodyHtml,
           scrollX: win ? win.scrollX : 0,
           scrollY: win ? win.scrollY : 0
@@ -832,13 +1126,18 @@
         if (syncMode !== 'stream' || rtcRole !== 'host') return;
         try {
           const doc = frame.contentDocument;
-          if (!doc || !doc.body) return;
+          if (!doc || !doc.documentElement) return;
+          // Observe entire documentElement (including head + body) so post-loading-screen CSS/DOM updates are caught
           domObserver = new MutationObserver(() => scheduleDomSnapshotPush());
-          domObserver.observe(doc.body, { childList: true, subtree: true, attributes: true, characterData: true });
+          domObserver.observe(doc.documentElement, { childList: true, subtree: true, attributes: true, characterData: true });
           frame.contentWindow.addEventListener('scroll', scheduleDomSnapshotPush, { passive: true });
           pushDomSnapshotNow(true);
-          showTransfer('Streaming HTML (no flicker, no JS)');
-          setTimeout(hideTransfer, 2000);
+          // Re-check after common SPA splash/loading screens finish mounting
+          setTimeout(() => pushDomSnapshotNow(false), 350);
+          setTimeout(() => pushDomSnapshotNow(false), 1000);
+          setTimeout(() => pushDomSnapshotNow(false), 2200);
+          showTransfer('Streaming HTML (auto-updates after loading screens)');
+          setTimeout(hideTransfer, 2200);
         } catch (_) {
           showTransfer('Cross-origin blocks DOM access; use Load Page.');
           setTimeout(hideTransfer, 3200);
@@ -855,15 +1154,12 @@
         domMirrorFrame.classList.add('visible');
         updateTransform();
 
-        // Load full srcdoc ONCE, then patch document.body.innerHTML in place to prevent flashing
         if (msg.forceFull || !domMirrorInitialized) {
           if (msg.fullHtml) {
             domMirrorInitialized = true;
             domMirrorFrame.srcdoc = msg.fullHtml;
             domMirrorFrame.onload = () => {
-              try {
-                if (domMirrorFrame.contentWindow) domMirrorFrame.contentWindow.scrollTo(msg.scrollX || 0, msg.scrollY || 0);
-              } catch (_) {}
+              try { if (domMirrorFrame.contentWindow) domMirrorFrame.contentWindow.scrollTo(msg.scrollX || 0, msg.scrollY || 0); } catch (_) {}
             };
           }
           return;
@@ -872,12 +1168,8 @@
         try {
           const doc = domMirrorFrame.contentDocument;
           if (doc && doc.body) {
-            if (doc.body.innerHTML !== msg.bodyHtml) {
-              doc.body.innerHTML = msg.bodyHtml;
-            }
-            if (domMirrorFrame.contentWindow) {
-              domMirrorFrame.contentWindow.scrollTo(msg.scrollX || 0, msg.scrollY || 0);
-            }
+            if (doc.body.innerHTML !== msg.bodyHtml) doc.body.innerHTML = msg.bodyHtml;
+            if (domMirrorFrame.contentWindow) domMirrorFrame.contentWindow.scrollTo(msg.scrollX || 0, msg.scrollY || 0);
           }
         } catch (_) {}
       }
@@ -982,7 +1274,7 @@
         document.body.classList.toggle('ui-advanced', uiLevel === 'advanced');
         document.getElementById('btnUiSimple').classList.toggle('active', uiLevel === 'simple');
         document.getElementById('btnUiAdvanced').classList.toggle('active', uiLevel === 'advanced');
-        renderGuestList(); renderStageCanvas(); renderSeamControls();
+        renderGuestList(); renderStageCanvas(); renderSeamControls(); renderSavedSetups(); updateMissingDevicesNotice();
       };
 
       // ======================================================================
@@ -1118,7 +1410,7 @@
           el.style.left = `${offsetX + obj.x * scale}px`;
           el.style.top = `${offsetY + obj.y * scale}px`;
 
-          const name = document.createElement('div'); name.className = 'device-box-name'; name.textContent = isHost ? 'Host' : (obj.name || 'Guest');
+          const name = document.createElement('div'); name.className = 'device-box-name'; name.textContent = isHost ? obj.name : (obj.name || 'Guest');
           const res = document.createElement('div'); res.className = 'device-box-res'; res.textContent = `${obj.w}×${obj.h} ${obj.orientation === 'landscape' ? 'L' : 'P'}`;
           el.appendChild(name); el.appendChild(res);
 
@@ -1157,7 +1449,7 @@
       }
 
       // ======================================================================
-      // FREE DRAG & PINCH-TO-ZOOM FOR MEDIA (Works even at 1.0x zoom!)
+      // FREE DRAG & PINCH-TO-ZOOM FOR MEDIA
       // ======================================================================
       function applyMediaZoomTransform() {
         mediaZoomWrap.style.transform = `translate3d(${mediaPanX}px, ${mediaPanY}px, 0px) scale(${mediaZoom})`;
@@ -1202,7 +1494,6 @@
           }
           lastPinchDist = dist;
         } else if (activeTouches.size === 1 && lastPanPoint) {
-          // Always allow moving media between screens even when zoom <= 1
           const t = e.changedTouches[0];
           mediaPanX += (t.clientX - lastPanPoint.x);
           mediaPanY += (t.clientY - lastPanPoint.y);
@@ -1392,7 +1683,7 @@
       });
 
       // ======================================================================
-      // LAYOUT TRANSFORM (Fixes Y-offset on stacked phones for Wikipedia!)
+      // LAYOUT TRANSFORM
       // ======================================================================
       window.setLayoutMode = function (nextMode, broadcast) {
         layoutMode = nextMode === 'sync' ? 'sync' : 'canvas';
@@ -1431,7 +1722,6 @@
           el.style.width = wPx; el.style.height = hPx; el.style.transform = transformCss;
         });
 
-        // Apply BOTH X and Y offset to Wikipedia so a phone placed UNDER a tablet shows the lower portion
         wikiStage.classList.remove('sync-mode'); wikiStage.classList.add('duo-mode');
         wikiStage.style.width = wPx;
         wikiStage.style.transform = transformCss;
@@ -1453,6 +1743,8 @@
         const el = document.getElementById(id); if (el) el.classList.add('visible');
         if (id === 'rtcSheet') {
           renderGuestList();
+          renderSavedSetups();
+          updateMissingDevicesNotice();
           window.requestAnimationFrame(() => { renderStageCanvas(); renderSeamControls(); });
         }
       };
@@ -1654,6 +1946,7 @@
         guestCountBadge.classList.toggle('visible', rtcRole === 'host' && count > 0);
         hostCanvasGroup.style.display = (rtcRole === 'host' && uiLevel === 'advanced') ? 'block' : 'none';
         refreshStatusLabel();
+        updateMissingDevicesNotice();
 
         guestListEl.innerHTML = '';
         if (count === 0) { guestListEl.innerHTML = '<div class="empty-guests">No guests connected yet.</div>'; return; }
@@ -1663,7 +1956,7 @@
           const meta = document.createElement('div'); meta.className = 'guest-meta';
           const name = document.createElement('div'); name.className = 'guest-name'; name.textContent = g.name || 'Guest';
           const sub = document.createElement('div'); sub.className = 'guest-sub';
-          sub.textContent = `${g.w}×${g.h} (${g.orientation}) | ${typeof g.latency === 'number' ? g.latency + 'ms' : '—'}`;
+          sub.textContent = `${g.deviceId || '—'} | ${g.w}×${g.h} (${g.orientation}) | ${typeof g.latency === 'number' ? g.latency + 'ms' : '—'}`;
           meta.appendChild(name); meta.appendChild(sub);
 
           const actions = document.createElement('div'); actions.className = 'guest-actions';
@@ -1718,15 +2011,16 @@
         if (role === 'host') {
           hostDevice.w = window.innerWidth; hostDevice.h = window.innerHeight;
           hostDevice.orientation = getOrientationLabel(); hostDevice.x = 0; hostDevice.y = 0;
+          hostDevice.name = deviceNameInput.value.trim() || detectDefaultDeviceName();
           setConnectionGradient('hosting'); setRtcStatus(`Host ready in "${room}". Waiting for guests...`, 'HOSTING');
           peer = new Peer(hostId);
-          peer.on('open', () => { setRtcUI(true); renderGuestList(); renderStageCanvas(); renderSeamControls(); });
+          peer.on('open', () => { setRtcUI(true); renderGuestList(); renderStageCanvas(); renderSeamControls(); renderSavedSetups(); });
 
           peer.on('connection', (incoming) => {
             const id = incoming.peer;
             let startX = hostDevice.w + bezelX;
             guests.forEach((ex) => { startX = Math.max(startX, ex.x + ex.w + bezelX); });
-            const entry = { id, conn: incoming, name: 'Guest', w: 400, h: 800, orientation: 'portrait', x: startX, y: 0, latency: null };
+            const entry = { id, deviceId: '', conn: incoming, name: 'Guest', w: 400, h: 800, orientation: 'portrait', x: startX, y: 0, latency: null };
             guests.set(id, entry);
 
             incoming.on('open', () => {
@@ -1740,11 +2034,22 @@
             incoming.on('data', (msg) => {
               if (!msg || typeof msg !== 'object') return;
               if (msg.type === 'hello') {
+                entry.deviceId = String(msg.deviceId || id).slice(0, 20);
                 entry.name = String(msg.name || 'Guest').slice(0, 24);
                 if (typeof msg.w === 'number') entry.w = msg.w;
                 if (typeof msg.h === 'number') entry.h = msg.h;
                 if (msg.orientation) entry.orientation = msg.orientation;
+
+                // Auto-place into saved setup position if a matching preset is active
+                if (activeSetupPreset && Array.isArray(activeSetupPreset.devices)) {
+                  const saved = activeSetupPreset.devices.find((d) => d.deviceId === entry.deviceId);
+                  if (saved) { entry.x = saved.x; entry.y = saved.y; }
+                }
+
                 broadcastCanvasLayout(); renderGuestList(); renderStageCanvas(); renderSeamControls();
+              } else if (msg.type === 'rename') {
+                entry.name = String(msg.name || 'Guest').slice(0, 24);
+                renderGuestList(); renderStageCanvas(); renderSeamControls();
               } else if (msg.type === 'metrics') {
                 if (typeof msg.w === 'number') entry.w = msg.w;
                 if (typeof msg.h === 'number') entry.h = msg.h;
@@ -1793,7 +2098,14 @@
         c.on('open', () => {
           clearRetry(); setRtcUI(true); setConnectionGradient('connected'); refreshStatusLabel();
           setRtcStatus(`Connected to Host in "${room}".`, 'LIVE');
-          c.send({ type: 'hello', name: String(deviceNameInput.value || 'Guest').trim().slice(0, 24), w: window.innerWidth, h: window.innerHeight, orientation: getOrientationLabel() });
+          c.send({
+            type: 'hello',
+            deviceId: myDeviceId,
+            name: String(deviceNameInput.value || detectDefaultDeviceName()).trim().slice(0, 24),
+            w: window.innerWidth,
+            h: window.innerHeight,
+            orientation: getOrientationLabel()
+          });
         });
 
         c.on('data', (msg) => {
@@ -1889,6 +2201,7 @@
       const qUrl = params.get('url');
 
       btnNavBack.disabled = true;
+      renderSavedSetups();
       if (qRoom) roomInput.value = sanitizeRoom(qRoom);
       if (qUrl) window.launchUrl(qUrl, false);
       if (qMode === 'webrtc' && (qRole === 'host' || qRole === 'left')) window.connectRtc('host');
