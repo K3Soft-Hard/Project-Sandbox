@@ -8,7 +8,7 @@
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <meta name="apple-mobile-web-app-title" content="Project Sandbox" />
   <meta name="theme-color" content="#000000" />
-  <link rel="manifest" href="./__sandbox_manifest__.webmanifest?name=Project%20Sandbox" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root,
     [data-theme="dark"] {
@@ -84,6 +84,7 @@
     .actions {
       display: flex;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     button {
@@ -100,6 +101,12 @@
     button:hover {
       background: var(--surface-hover);
       border-color: var(--border-active);
+    }
+
+    #installBtn {
+      display: none;
+      border-color: var(--border-active);
+      font-weight: 600;
     }
 
     .toolbar {
@@ -274,6 +281,7 @@
         <div class="meta" id="repoMeta">Detecting repository...</div>
       </div>
       <div class="actions">
+        <button type="button" id="installBtn">Install</button>
         <button type="button" id="themeBtn">Light</button>
         <button type="button" id="reloadBtn">Reload</button>
       </div>
@@ -292,7 +300,7 @@
 
   <script>
     const STORAGE_KEYS = {
-      cache: "project_sandbox_tree_v3",
+      cache: "project_sandbox_tree_v4",
       pins: "project_sandbox_pins_v2",
       theme: "project_sandbox_theme_v1"
     };
@@ -300,17 +308,39 @@
     const FALLBACK_REPO = { owner: "K3Soft-Hard", repo: "project-sandbox" };
 
     let projects = [];
-    let pinnedIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.pins) || "[]"));
+    let deferredInstallPrompt = null;
+    let pinnedIds = new Set();
+
+    try {
+      const savedPins = JSON.parse(localStorage.getItem(STORAGE_KEYS.pins) || "[]");
+      if (Array.isArray(savedPins)) pinnedIds = new Set(savedPins);
+    } catch (_) {
+      pinnedIds = new Set();
+    }
+
+    function safeGetStorage(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function safeSetStorage(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch (_) {}
+    }
 
     function applyTheme(theme) {
       const normalized = theme === "light" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", normalized);
       document.getElementById("themeBtn").textContent = normalized === "dark" ? "Light" : "Dark";
-      localStorage.setItem(STORAGE_KEYS.theme, normalized);
+      safeSetStorage(STORAGE_KEYS.theme, normalized);
     }
 
     function savePins() {
-      localStorage.setItem(STORAGE_KEYS.pins, JSON.stringify([...pinnedIds]));
+      safeSetStorage(STORAGE_KEYS.pins, JSON.stringify([...pinnedIds]));
     }
 
     function getRepoConfig() {
@@ -339,13 +369,16 @@
     }
 
     function formatSize(bytes) {
+      if (typeof bytes !== "number" || Number.isNaN(bytes)) return "—";
       if (bytes < 1024) return `${bytes} B`;
       if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
       return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
     }
 
     function extractProjects(tree) {
-      const blobs = tree.filter((item) => item.type === "blob");
+      if (!Array.isArray(tree)) return [];
+
+      const blobs = tree.filter((item) => item && item.type === "blob" && typeof item.path === "string");
       const folderSizes = {};
 
       for (const item of blobs) {
@@ -369,7 +402,7 @@
             title: toTitle(parts[0]),
             detectedPath: parts[0],
             type: "single-file",
-            href: `./${parts[0]}`,
+            href: `./${encodeURIComponent(parts[0])}`,
             bytes: item.size || 0
           });
           continue;
@@ -383,7 +416,7 @@
             title: toTitle(folder),
             detectedPath: `${folder}/${parts[1]}`,
             type: "folder",
-            href: `./${folder}/`,
+            href: `./${encodeURIComponent(folder)}/`,
             bytes: folderSizes[folder] || item.size || 0
           });
         }
@@ -396,10 +429,12 @@
       const key = `${config.owner}/${config.repo}`;
 
       if (!bypassCache) {
-        const cached = JSON.parse(localStorage.getItem(STORAGE_KEYS.cache) || "null");
-        if (cached && cached.key === key && Date.now() - cached.time < CACHE_TTL) {
-          return cached.tree;
-        }
+        try {
+          const cached = JSON.parse(safeGetStorage(STORAGE_KEYS.cache) || "null");
+          if (cached && cached.key === key && Date.now() - cached.time < CACHE_TTL && Array.isArray(cached.tree)) {
+            return cached.tree;
+          }
+        } catch (_) {}
       }
 
       const repoRes = await fetch(
@@ -418,7 +453,9 @@
       if (!treeRes.ok) throw new Error(`HTTP ${treeRes.status}`);
 
       const treeData = await treeRes.json();
-      localStorage.setItem(
+      if (!Array.isArray(treeData.tree)) throw new Error("Invalid tree response");
+
+      safeSetStorage(
         STORAGE_KEYS.cache,
         JSON.stringify({ key, time: Date.now(), tree: treeData.tree })
       );
@@ -547,15 +584,24 @@
     }
 
     async function hardReload() {
-      localStorage.removeItem(STORAGE_KEYS.cache);
+      try {
+        localStorage.removeItem(STORAGE_KEYS.cache);
+      } catch (_) {}
+
       if ("caches" in window) {
-        const keys = await caches.keys();
-        await Promise.all(keys.map((k) => caches.delete(k)));
+        try {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        } catch (_) {}
       }
+
       if ("serviceWorker" in navigator) {
-        const regs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.map((r) => r.update()));
+        try {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((r) => r.update()));
+        } catch (_) {}
       }
+
       const url = new URL(window.location.href);
       url.searchParams.set("_r", Date.now().toString());
       window.location.replace(url.toString());
@@ -588,6 +634,26 @@
     document.getElementById("reloadBtn").onclick = hardReload;
     document.getElementById("searchInput").oninput = render;
 
+    const installBtn = document.getElementById("installBtn");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      installBtn.style.display = "inline-block";
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      installBtn.style.display = "none";
+    });
+
+    installBtn.onclick = async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      installBtn.style.display = "none";
+    };
+
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch((err) => {
         console.warn("SW registration failed:", err);
@@ -601,7 +667,7 @@
       window.history.replaceState({}, "", url.toString());
     }
 
-    applyTheme(localStorage.getItem(STORAGE_KEYS.theme) || "dark");
+    applyTheme(safeGetStorage(STORAGE_KEYS.theme) || "dark");
     boot(hasReloadParam);
   </script>
 </body>
