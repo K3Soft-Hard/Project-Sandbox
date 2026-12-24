@@ -582,6 +582,13 @@
       window.history.replaceState({}, "", url.toString());
     }
 
+    if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch((err) => {
+    console.warn("SW registration failed:", err);
+  });
+}
+
+
     applyTheme(localStorage.getItem(STORAGE_KEYS.theme) || "dark");
     boot(hasReloadParam);
   </script>
