@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Browse Fold</title>
+  <title>Browse Like Fold</title>
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
   <style>
     :root {
@@ -67,7 +67,7 @@
       border: none;
       margin: 0;
       padding: 0;
-      background: #ffffff;
+      background: #0d1117;
       transform-origin: 0 0;
       transform: translate3d(0px, 0px, 0px);
       transition: transform 0.14s ease-out;
@@ -75,7 +75,7 @@
       display: none;
     }
     #browser.visible, #domMirrorFrame.visible { display: block; }
-    #domMirrorFrame { z-index: 2; pointer-events: none; }
+    #domMirrorFrame { z-index: 2; pointer-events: none; background: #ffffff; }
 
     #mediaLayer {
       position: fixed;
@@ -147,7 +147,7 @@
     }
     #transferBar.visible { display: block; }
 
-    /* Clean Wikipedia Reader (Always scrollable!) */
+    /* Clean Wikipedia Reader */
     #wikiReader {
       position: absolute;
       inset: 0;
@@ -171,16 +171,8 @@
       padding: 28px 20px 120px 20px;
       margin: 0;
     }
-    #wikiStage.duo-mode {
-      max-width: none;
-      padding: 28px 6vw 120px 6vw;
-    }
-    #wikiStage.sync-mode {
-      width: 100vw;
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 28px 18px 120px 18px;
-    }
+    #wikiStage.duo-mode { max-width: none; padding: 28px 6vw 120px 6vw; }
+    #wikiStage.sync-mode { width: 100vw; max-width: 820px; margin: 0 auto; padding: 28px 18px 120px 18px; }
 
     #wikiTitle { margin: 0 0 16px 0; font-size: clamp(1.5rem, 5vw, 2.2rem); font-weight: 700; line-height: 1.2; color: #ffffff; border-bottom: 1px solid #30363d; padding-bottom: 12px; word-break: break-word; }
     #wikiContent { font-size: 1rem; line-height: 1.7; color: #e6edf3; word-wrap: break-word; overflow-wrap: break-word; }
@@ -220,8 +212,21 @@
 
     .home-top { width: 100%; max-width: 500px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 2px 0 2px; min-width: 0; }
     .status-pill { font-size: 0.7rem; font-family: var(--font-mono); color: var(--text); opacity: 0.9; letter-spacing: 0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-    .home-center { width: 100%; max-width: 500px; margin-top: clamp(30px, 10vh, 96px); display: flex; flex-direction: column; align-items: center; min-width: 0; }
-    .home-brand { font-size: clamp(1.9rem, 7vw, 2.6rem); font-weight: 700; letter-spacing: -0.03em; margin: 0 0 22px 0; color: #ffffff; }
+    .home-center { width: 100%; max-width: 500px; margin-top: clamp(26px, 9vh, 84px); display: flex; flex-direction: column; align-items: center; min-width: 0; }
+    .home-brand { font-size: clamp(1.85rem, 6.8vw, 2.5rem); font-weight: 700; letter-spacing: -0.03em; margin: 0 0 20px 0; color: #ffffff; text-align: center; }
+
+    .epilepsy-warning {
+      width: 100%;
+      margin-top: 18px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: rgba(38, 28, 6, 0.72);
+      color: #fde68a;
+      font-size: 0.74rem;
+      line-height: 1.4;
+      text-align: center;
+    }
 
     .search-pill, .yt-bar {
       width: 100%; max-width: 100%; min-width: 0;
@@ -249,7 +254,7 @@
     }
     .home-media-btn.live { background: var(--btn-white); border-color: var(--btn-white); color: var(--btn-dark); }
 
-    .shortcuts { width: 100%; margin-top: 24px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 8px; }
+    .shortcuts { width: 100%; margin-top: 22px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 8px; }
     .shortcut { display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: none; color: var(--text); cursor: pointer; padding: 2px; min-width: 0; }
     .shortcut-icon { width: 50px; height: 50px; border-radius: 16px; background: rgba(12, 18, 28, 0.78); border: 1px solid var(--border-strong); display: flex; align-items: center; justify-content: center; font-size: 0.86rem; font-weight: 700; color: #ffffff; }
     .shortcut:active .shortcut-icon { transform: scale(0.94); background: rgba(255, 255, 255, 0.16); }
@@ -298,6 +303,7 @@
 
     .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
     .input-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 
     .sheet input[type="text"], .sheet select { width: 100%; min-width: 0; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border-strong); background: rgba(5, 8, 12, 0.9); color: #ffffff; font-size: 0.82rem; font-family: var(--font-mono); outline: none; }
@@ -358,7 +364,7 @@
     <iframe
       id="browser"
       src="about:blank"
-      title="DualView Browser"
+      title="Browse Like Fold"
       allow="autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-read; clipboard-write"
       allowfullscreen
     ></iframe>
@@ -399,7 +405,7 @@
     </div>
 
     <div class="home-center">
-      <h1 class="home-brand">Browse Fold</h1>
+      <h1 class="home-brand">Browse Like Fold</h1>
 
       <div class="search-pill">
         <input
@@ -462,6 +468,10 @@
           <div class="shortcut-icon">FS</div>
           <span class="shortcut-label">Fullscreen</span>
         </button>
+      </div>
+
+      <div class="epilepsy-warning" role="alert">
+        <strong>Photosensitive / Epilepsy Warning:</strong> Experimental multi-screen sync and live HTML streaming glitches may occasionally cause rapid flashing or flickering images. Stop using immediately if you experience discomfort.
       </div>
     </div>
   </div>
@@ -566,14 +576,17 @@
         </div>
       </div>
 
+      <!-- Navigation: Back, Refresh, Home, Fullscreen -->
       <div class="group">
-        <div class="grid-3">
+        <div class="grid-4">
           <button id="btnNavBack" class="btn" type="button" onclick="goBack(true)">Back</button>
+          <button id="btnNavRefresh" class="btn" type="button" onclick="refreshCurrentPage(true)">Refresh</button>
           <button class="btn primary" type="button" onclick="goHome(true); closeSheets();">Home</button>
-          <button id="fsBtn" class="btn" type="button" onclick="toggleFullscreen()">Fullscreen</button>
+          <button id="fsBtn" class="btn" type="button" onclick="toggleFullscreen()">FS</button>
         </div>
       </div>
 
+      <!-- SIMPLE MODE ONLY -->
       <div class="group simple-only">
         <div class="group-label"><span>Screen View</span></div>
         <div class="grid-3">
@@ -581,6 +594,12 @@
           <button id="btnSimpleSecond" class="btn" type="button" onclick="setSimpleView('second')">Second Half</button>
           <button id="btnSimpleNormal" class="btn" type="button" onclick="setSimpleView('normal')">Normal</button>
         </div>
+      </div>
+
+      <!-- Simple Mode Bezel Gap ONLY (Advanced uses per-device sliders in Connect) -->
+      <div class="group simple-only">
+        <div class="group-label"><span>Bezel Gap (Left / Right)</span><span id="bezelXVal" style="color:#fff;">0px</span></div>
+        <input id="bezelXSlider" type="range" min="0" max="200" value="0" oninput="updateBezel(this.value, bezelY, true)" />
       </div>
 
       <div class="group">
@@ -592,15 +611,11 @@
       </div>
 
       <div class="group">
-        <div class="group-label"><span>Bezel Gap (Simple Left / Right)</span><span id="bezelXVal" style="color:#fff;">0px</span></div>
-        <input id="bezelXSlider" type="range" min="0" max="200" value="0" oninput="updateBezel(this.value, bezelY, true)" />
-      </div>
-
-      <div class="group">
         <div class="grid-2">
           <button class="btn btn-sm" type="button" onclick="resetMediaZoom(true)">Reset Media Zoom</button>
           <button id="btnMediaFit" class="btn btn-sm" type="button" onclick="toggleMediaFit(true)">Fit: Whole (Contain)</button>
         </div>
+        <p class="note">Drag any photo/video freely with 1 finger to move it between screens, or pinch with 2 fingers to zoom.</p>
       </div>
 
       <div class="group adv-only">
@@ -624,10 +639,10 @@
     (function () {
       'use strict';
 
-      const PEER_PREFIX = 'blf-v16-';
+      const PEER_PREFIX = 'blf-v17-';
       const GUEST_RETRY_MS = 2000;
       const SCROLL_THROTTLE_MS = 24;
-      const DOM_STREAM_THROTTLE_MS = 60;
+      const DOM_STREAM_THROTTLE_MS = 120;
       const VIDEO_CHUNK_SIZE = 65536;
       const MEDIA_DRIFT_THRESHOLD = 0.25;
       const SNAP_THRESHOLD_PX = 90;
@@ -705,8 +720,11 @@
       let uiButtonsHidden = false;
       let incomingVideo = null;
 
+      // Live DOM HTML Streamer state (patches body in-place to eliminate flashing)
       let domObserver = null;
       let domPushTimer = null;
+      let domMirrorInitialized = false;
+      let lastDomBodyHash = '';
 
       let peer = null;
       let hostConn = null;
@@ -728,58 +746,85 @@
         orientation: getOrientationLabel(),
         x: 0, y: 0
       };
-      // Pure 1:1 virtual pixel rect (no broken CSS scale multiplier on Guests)
       let localRect = { x: 0, y: 0, totalW: window.innerWidth * 2, totalH: window.innerHeight };
 
       const ua = navigator.userAgent || '';
       deviceNameInput.value = /iPad|Tablet/i.test(ua) ? 'Tablet' : 'Phone';
 
       // ======================================================================
-      // LIVE DOM HTML SNAPSHOT STREAMER (No JS executed on Guest)
+      // FLICKER-FREE LIVE DOM HTML STREAMER (Patches body in-place)
       // ======================================================================
       function stopDomObserver() {
         if (domObserver) { domObserver.disconnect(); domObserver = null; }
         if (domPushTimer) { clearTimeout(domPushTimer); domPushTimer = null; }
+        lastDomBodyHash = '';
       }
 
-      function serializeRenderedHtmlWithoutJs() {
+      function stripScriptsFromClone(node) {
+        node.querySelectorAll('script, noscript').forEach((el) => el.remove());
+        node.querySelectorAll('*').forEach((el) => {
+          for (const attr of Array.from(el.attributes)) {
+            if (attr.name.toLowerCase().startsWith('on')) el.removeAttribute(attr.name);
+          }
+        });
+      }
+
+      function serializeRenderedParts() {
         try {
           const doc = frame.contentDocument;
-          if (!doc || !doc.documentElement) return null;
-          const clone = doc.documentElement.cloneNode(true);
-          clone.querySelectorAll('script, noscript').forEach((el) => el.remove());
-          clone.querySelectorAll('*').forEach((el) => {
-            for (const attr of Array.from(el.attributes)) {
-              if (attr.name.toLowerCase().startsWith('on')) el.removeAttribute(attr.name);
+          if (!doc || !doc.documentElement || !doc.body) return null;
+
+          const bodyClone = doc.body.cloneNode(true);
+          stripScriptsFromClone(bodyClone);
+          const bodyHtml = bodyClone.innerHTML;
+
+          // Build full head+body only for initial load
+          const headClone = doc.head ? doc.head.cloneNode(true) : null;
+          let fullHtml = null;
+          if (headClone) {
+            stripScriptsFromClone(headClone);
+            const baseUrl = doc.baseURI || currentUrl || '';
+            if (baseUrl && !headClone.querySelector('base')) {
+              const base = doc.createElement('base');
+              base.setAttribute('href', baseUrl);
+              headClone.prepend(base);
             }
-          });
-          const baseUrl = doc.baseURI || currentUrl || '';
-          const head = clone.querySelector('head');
-          if (head && baseUrl && !head.querySelector('base')) {
-            const base = doc.createElement('base');
-            base.setAttribute('href', baseUrl);
-            head.prepend(base);
+            fullHtml = `<!DOCTYPE html><html>${headClone.outerHTML}<body>${bodyHtml}</body></html>`;
           }
-          return '<!DOCTYPE html>\n' + clone.outerHTML;
-        } catch (_) { return null; }
+          return { fullHtml, bodyHtml };
+        } catch (_) {
+          return null;
+        }
       }
 
       function scheduleDomSnapshotPush() {
         if (syncMode !== 'stream' || rtcRole !== 'host' || guests.size === 0) return;
         if (domPushTimer) return;
-        domPushTimer = setTimeout(() => { domPushTimer = null; pushDomSnapshotNow(); }, DOM_STREAM_THROTTLE_MS);
+        domPushTimer = setTimeout(() => { domPushTimer = null; pushDomSnapshotNow(false); }, DOM_STREAM_THROTTLE_MS);
       }
 
-      function pushDomSnapshotNow() {
+      function pushDomSnapshotNow(forceFull) {
         if (syncMode !== 'stream' || rtcRole !== 'host' || activeView !== 'iframe') return;
-        const html = serializeRenderedHtmlWithoutJs();
-        if (!html) {
-          showTransfer('Cross-origin site blocks HTML reading — falling back to Load Page');
-          setTimeout(hideTransfer, 3200);
+        const parts = serializeRenderedParts();
+        if (!parts) {
+          showTransfer('Cross-origin site blocks HTML reading — use Load Page.');
+          setTimeout(hideTransfer, 3000);
           return;
         }
+
+        // Deduplicate identical body updates so we never send wasted flashes
+        if (!forceFull && parts.bodyHtml === lastDomBodyHash) return;
+        lastDomBodyHash = parts.bodyHtml;
+
         const win = frame.contentWindow;
-        broadcastToGuests({ type: 'dom-snapshot', html, scrollX: win ? win.scrollX : 0, scrollY: win ? win.scrollY : 0 });
+        broadcastToGuests({
+          type: 'dom-patch',
+          forceFull: !!forceFull,
+          fullHtml: forceFull ? parts.fullHtml : null,
+          bodyHtml: parts.bodyHtml,
+          scrollX: win ? win.scrollX : 0,
+          scrollY: win ? win.scrollY : 0
+        });
       }
 
       function attachDomObserver() {
@@ -789,14 +834,14 @@
           const doc = frame.contentDocument;
           if (!doc || !doc.body) return;
           domObserver = new MutationObserver(() => scheduleDomSnapshotPush());
-          domObserver.observe(doc.documentElement, { childList: true, subtree: true, attributes: true, characterData: true });
+          domObserver.observe(doc.body, { childList: true, subtree: true, attributes: true, characterData: true });
           frame.contentWindow.addEventListener('scroll', scheduleDomSnapshotPush, { passive: true });
-          pushDomSnapshotNow();
-          showTransfer('Streaming rendered HTML (no JS)');
+          pushDomSnapshotNow(true);
+          showTransfer('Streaming HTML (no flicker, no JS)');
           setTimeout(hideTransfer, 2000);
         } catch (_) {
-          showTransfer('Cross-origin blocks DOM access; use Load Page or Screen Stream.');
-          setTimeout(hideTransfer, 3400);
+          showTransfer('Cross-origin blocks DOM access; use Load Page.');
+          setTimeout(hideTransfer, 3200);
         }
       }
 
@@ -804,18 +849,41 @@
         if (syncMode === 'stream' && rtcRole === 'host' && activeView === 'iframe') attachDomObserver();
       });
 
-      function renderGuestDomSnapshot(html, sx, sy) {
+      function applyGuestDomPatch(msg) {
         activeView = 'dom-mirror';
         frame.classList.remove('visible'); wikiReader.classList.remove('visible'); mediaLayer.classList.remove('visible');
-        domMirrorFrame.classList.add('visible'); domMirrorFrame.srcdoc = html;
+        domMirrorFrame.classList.add('visible');
         updateTransform();
-        domMirrorFrame.onload = () => {
-          try { if (domMirrorFrame.contentWindow) domMirrorFrame.contentWindow.scrollTo(sx || 0, sy || 0); } catch (_) {}
-        };
+
+        // Load full srcdoc ONCE, then patch document.body.innerHTML in place to prevent flashing
+        if (msg.forceFull || !domMirrorInitialized) {
+          if (msg.fullHtml) {
+            domMirrorInitialized = true;
+            domMirrorFrame.srcdoc = msg.fullHtml;
+            domMirrorFrame.onload = () => {
+              try {
+                if (domMirrorFrame.contentWindow) domMirrorFrame.contentWindow.scrollTo(msg.scrollX || 0, msg.scrollY || 0);
+              } catch (_) {}
+            };
+          }
+          return;
+        }
+
+        try {
+          const doc = domMirrorFrame.contentDocument;
+          if (doc && doc.body) {
+            if (doc.body.innerHTML !== msg.bodyHtml) {
+              doc.body.innerHTML = msg.bodyHtml;
+            }
+            if (domMirrorFrame.contentWindow) {
+              domMirrorFrame.contentWindow.scrollTo(msg.scrollX || 0, msg.scrollY || 0);
+            }
+          }
+        } catch (_) {}
       }
 
       // ======================================================================
-      // HISTORY & BACK NAVIGATION
+      // HISTORY: BACK, REFRESH, HOME
       // ======================================================================
       function pushHistoryEntry(entry) {
         const last = navHistory[navHistory.length - 1];
@@ -836,6 +904,17 @@
         else if (prev.type === 'iframe') { window.loadUrl(prev.url, broadcast, true); window.hideHome(); }
         else if (prev.type === 'photo' && prev.dataUrl) { displayPhoto(prev.dataUrl, true); window.hideHome(); }
         if (broadcast && isHostOrLocal()) broadcastToGuests({ type: 'nav-back' });
+      };
+
+      window.refreshCurrentPage = function (broadcast) {
+        if (activeView === 'wiki' && currentWiki) {
+          window.loadWiki(currentWiki.title, currentWiki.lang, broadcast, undefined, true);
+        } else if (activeView === 'iframe' && currentUrl) {
+          domMirrorInitialized = false;
+          frame.src = currentUrl;
+          if (broadcast && isHostOrLocal()) broadcastToGuests({ type: 'nav-refresh' });
+        }
+        closeSheets();
       };
 
       // ======================================================================
@@ -979,10 +1058,8 @@
         }
         seamListEl.innerHTML = '';
         pairs.forEach((p) => {
-          const row = document.createElement('div');
-          row.className = 'seam-row';
-          const head = document.createElement('div');
-          head.className = 'seam-head';
+          const row = document.createElement('div'); row.className = 'seam-row';
+          const head = document.createElement('div'); head.className = 'seam-head';
           const title = document.createElement('span'); title.textContent = p.label;
           const valSpan = document.createElement('span'); valSpan.style.color = '#fff'; valSpan.textContent = `${p.gap}px`;
           head.appendChild(title); head.appendChild(valSpan);
@@ -1014,17 +1091,9 @@
         const b = computeCanvasBounds();
         localRect = { x: hostDevice.x - b.minX, y: hostDevice.y - b.minY, totalW: b.totalW, totalH: b.totalH };
         updateTransform();
-
         guests.forEach((g) => {
           if (g.conn && g.conn.open) {
-            g.conn.send({
-              type: 'canvas-rect',
-              layoutMode,
-              x: g.x - b.minX,
-              y: g.y - b.minY,
-              totalW: b.totalW,
-              totalH: b.totalH
-            });
+            g.conn.send({ type: 'canvas-rect', layoutMode, x: g.x - b.minX, y: g.y - b.minY, totalW: b.totalW, totalH: b.totalH });
           }
         });
       }
@@ -1088,7 +1157,7 @@
       }
 
       // ======================================================================
-      // CUSTOM HOST PINCH-TO-ZOOM & PAN FOR MEDIA
+      // FREE DRAG & PINCH-TO-ZOOM FOR MEDIA (Works even at 1.0x zoom!)
       // ======================================================================
       function applyMediaZoomTransform() {
         mediaZoomWrap.style.transform = `translate3d(${mediaPanX}px, ${mediaPanY}px, 0px) scale(${mediaZoom})`;
@@ -1128,11 +1197,12 @@
           const pts = Array.from(activeTouches.values());
           const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
           if (lastPinchDist > 0) {
-            mediaZoom = Math.max(0.5, Math.min(6, mediaZoom * (dist / lastPinchDist)));
+            mediaZoom = Math.max(0.25, Math.min(6, mediaZoom * (dist / lastPinchDist)));
             applyMediaZoomTransform(); broadcastMediaZoom();
           }
           lastPinchDist = dist;
-        } else if (activeTouches.size === 1 && lastPanPoint && mediaZoom > 1) {
+        } else if (activeTouches.size === 1 && lastPanPoint) {
+          // Always allow moving media between screens even when zoom <= 1
           const t = e.changedTouches[0];
           mediaPanX += (t.clientX - lastPanPoint.x);
           mediaPanY += (t.clientY - lastPanPoint.y);
@@ -1152,12 +1222,12 @@
       mediaLayer.addEventListener('wheel', (e) => {
         if (rtcRole === 'guest') return;
         e.preventDefault();
-        mediaZoom = Math.max(0.5, Math.min(6, mediaZoom * (e.deltaY < 0 ? 1.12 : 0.89)));
+        mediaZoom = Math.max(0.25, Math.min(6, mediaZoom * (e.deltaY < 0 ? 1.12 : 0.89)));
         applyMediaZoomTransform(); broadcastMediaZoom();
       }, { passive: false });
 
       // ======================================================================
-      // SYNC MODE (Load Page vs. Stream HTML without JS)
+      // SYNC MODE
       // ======================================================================
       window.setSyncMode = function (nextMode, broadcast) {
         syncMode = nextMode === 'stream' ? 'stream' : 'load';
@@ -1322,7 +1392,7 @@
       });
 
       // ======================================================================
-      // LAYOUT TRANSFORM (Fixed 1:1 Scale & Natural Scrolling)
+      // LAYOUT TRANSFORM (Fixes Y-offset on stacked phones for Wikipedia!)
       // ======================================================================
       window.setLayoutMode = function (nextMode, broadcast) {
         layoutMode = nextMode === 'sync' ? 'sync' : 'canvas';
@@ -1354,7 +1424,6 @@
           return;
         }
 
-        // Pure 1:1 virtual pixel space (no mismatched scale() shrink on phones)
         const wPx = `${localRect.totalW}px`, hPx = `${localRect.totalH}px`;
         const transformCss = `translate3d(${-localRect.x}px, ${-localRect.y}px, 0px)`;
 
@@ -1362,10 +1431,10 @@
           el.style.width = wPx; el.style.height = hPx; el.style.transform = transformCss;
         });
 
-        // Keep Wikipedia vertically scrollable on both devices; only offset X for side-by-side split
+        // Apply BOTH X and Y offset to Wikipedia so a phone placed UNDER a tablet shows the lower portion
         wikiStage.classList.remove('sync-mode'); wikiStage.classList.add('duo-mode');
         wikiStage.style.width = wPx;
-        wikiStage.style.transform = `translate3d(${-localRect.x}px, 0px, 0px)`;
+        wikiStage.style.transform = transformCss;
       }
 
       // ======================================================================
@@ -1435,7 +1504,7 @@
       function isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
       function syncFullscreenUI() {
         const fs = isFullscreen();
-        fsBtn.textContent = fs ? 'Exit Fullscreen' : 'Fullscreen';
+        fsBtn.textContent = fs ? 'Exit' : 'FS';
         fsBtn.classList.toggle('active', fs);
       }
       window.toggleFullscreen = function () {
@@ -1527,8 +1596,7 @@
       // URL & YOUTUBE LOADER
       // ======================================================================
       function extractYouTubeId(input) {
-        const str = String(input || '').trim();
-        if (!str) return null;
+        const str = String(input || '').trim(); if (!str) return null;
         if (/^[a-zA-Z0-9_-]{11}$/.test(str)) return str;
         const match = str.match(/(?:youtube\.com\/watch\?.*v=|youtu\.be\/|youtube\.com\/embed\/|youtube-nocookie\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/);
         return match && match[1] ? match[1] : null;
@@ -1554,7 +1622,7 @@
         else if (trimmed.includes('.') && !trimmed.includes(' ')) url = 'https://' + trimmed;
         else { window.loadWiki(trimmed, 'en', broadcast, undefined, skipHistory); return; }
 
-        activeView = 'iframe'; currentUrl = url;
+        activeView = 'iframe'; currentUrl = url; domMirrorInitialized = false;
         mediaLayer.classList.remove('visible'); mediaVideo.pause();
         wikiReader.classList.remove('visible'); domMirrorFrame.classList.remove('visible');
         frame.classList.add('visible');
@@ -1617,7 +1685,7 @@
       window.resyncAllGuests = function () {
         if (rtcRole !== 'host') return;
         broadcastCanvasLayout();
-        if (syncMode === 'stream' && activeView === 'iframe') { pushDomSnapshotNow(); return; }
+        if (syncMode === 'stream' && activeView === 'iframe') { pushDomSnapshotNow(true); return; }
         const maxWiki = Math.max(0, wikiReader.scrollHeight - wikiReader.clientHeight);
         broadcastToGuests({
           type: 'snapshot', activeView, syncMode, layoutMode, bx: bezelX, by: bezelY,
@@ -1731,7 +1799,7 @@
         c.on('data', (msg) => {
           if (!msg || typeof msg !== 'object') return;
           if (msg.type === 'ping') { c.send({ type: 'pong', ts: msg.ts }); return; }
-          if (msg.type === 'dom-snapshot') { renderGuestDomSnapshot(msg.html, msg.scrollX, msg.scrollY); window.hideHome(); return; }
+          if (msg.type === 'dom-patch') { applyGuestDomPatch(msg); window.hideHome(); return; }
 
           if (msg.type === 'video-start') {
             incomingVideo = { mime: msg.mime || 'video/mp4', size: msg.size || 0, received: 0, chunks: [] };
@@ -1769,6 +1837,7 @@
                 break;
               case 'media-zoom': mediaZoom = msg.zoom; mediaPanX = msg.panX; mediaPanY = msg.panY; applyMediaZoomTransform(); break;
               case 'nav-back': window.goBack(false); break;
+              case 'nav-refresh': window.refreshCurrentPage(false); break;
               case 'sync-mode': window.setSyncMode(msg.mode, false); break;
               case 'layout-mode': window.setLayoutMode(msg.mode, false); break;
               case 'bezel': bezelX = msg.bx; bezelY = msg.by; bezelXSlider.value = String(bezelX); bezelXVal.textContent = `${bezelX}px`; break;
