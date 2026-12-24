@@ -24,6 +24,28 @@
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
+    /* Status-driven top-down gradients */
+    body.state-disconnected {
+      --bg-top: #0077ff;
+      --bg-mid: #0b1930;
+      --bg-bot: #05070a;
+    }
+    body.state-hosting {
+      --bg-top: #d92626;
+      --bg-mid: #2b0c0c;
+      --bg-bot: #05070a;
+    }
+    body.state-connected {
+      --bg-top: #16a34a;
+      --bg-mid: #0b2416;
+      --bg-bot: #05070a;
+    }
+    body.state-warning {
+      --bg-top: #eab308;
+      --bg-mid: #261f08;
+      --bg-bot: #05070a;
+    }
+
     *, *::before, *::after { box-sizing: border-box; }
 
     html, body {
@@ -36,6 +58,7 @@
       color: var(--text);
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
+      transition: background 0.35s ease;
     }
 
     /* ======================================================================
@@ -62,6 +85,7 @@
       margin: 0;
       padding: 0;
       background: #ffffff;
+      transform-origin: 0 0;
       transform: translate3d(0px, 0px, 0px);
       transition: transform 0.14s ease-out;
       z-index: 1;
@@ -85,6 +109,7 @@
       left: 0;
       width: 200vw;
       height: 100vh;
+      transform-origin: 0 0;
       transform: translate3d(0px, 0px, 0px);
       transition: transform 0.14s ease-out;
       display: flex;
@@ -137,17 +162,33 @@
       display: none;
     }
     #wikiReader.visible { display: block; }
+    #wikiReader.canvas-locked {
+      overflow: hidden;
+    }
 
     #wikiStage {
+      position: absolute;
+      top: 0;
+      left: 0;
       width: 100vw;
       min-height: 100%;
+      transform-origin: 0 0;
       transform: translate3d(0px, 0px, 0px);
       transition: transform 0.14s ease-out;
       padding: 28px 20px 110px 20px;
-      margin: 0 auto;
+      margin: 0;
     }
-    #wikiStage.duo-mode { width: 200vw; max-width: none; padding: 28px 6vw 110px 6vw; }
-    #wikiStage.sync-mode { width: 100vw; max-width: 820px; margin: 0 auto; padding: 28px 18px 110px 18px; }
+    #wikiStage.duo-mode {
+      max-width: none;
+      padding: 28px 6vw 110px 6vw;
+    }
+    #wikiStage.sync-mode {
+      position: relative;
+      width: 100vw;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 28px 18px 110px 18px;
+    }
 
     #wikiTitle { margin: 0 0 16px 0; font-size: clamp(1.5rem, 5vw, 2.2rem); font-weight: 700; line-height: 1.2; color: #ffffff; border-bottom: 1px solid #30363d; padding-bottom: 12px; word-break: break-word; }
     #wikiContent { font-size: 1rem; line-height: 1.7; color: #e6edf3; word-wrap: break-word; overflow-wrap: break-word; }
@@ -182,6 +223,7 @@
       flex-direction: column;
       align-items: center;
       padding: 0 16px 110px 16px;
+      transition: background 0.35s ease;
     }
     #homeScreen.hidden { display: none; }
 
@@ -483,7 +525,7 @@
     .note { margin: 6px 0 0 0; font-size: 0.72rem; line-height: 1.38; color: var(--text-dim); word-break: break-word; }
 
     /* ======================================================================
-       FREE-FORM HOLD & MOVE DISPLAY CANVAS (True Size & Orientation)
+       FREE-FORM HOLD & MOVE DISPLAY CANVAS
        ====================================================================== */
     .stage-canvas {
       position: relative;
@@ -520,42 +562,11 @@
       box-shadow: 0 4px 12px rgba(0,0,0,0.45);
       overflow: hidden;
     }
-
-    .device-box:active,
-    .device-box.dragging {
-      cursor: grabbing;
-      z-index: 20;
-      border-color: #ffffff;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.7);
-    }
-
-    .device-box.is-host {
-      border-color: #3b82f6;
-      background: rgba(0, 119, 255, 0.25);
-    }
-
-    .device-box.is-guest {
-      border-color: var(--ok);
-      background: rgba(74, 222, 128, 0.16);
-    }
-
-    .device-box-name {
-      font-size: 0.68rem;
-      font-weight: 700;
-      max-width: 100%;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      pointer-events: none;
-    }
-
-    .device-box-res {
-      font-size: 0.56rem;
-      font-family: var(--font-mono);
-      color: var(--text-dim);
-      margin-top: 2px;
-      pointer-events: none;
-    }
+    .device-box:active, .device-box.dragging { cursor: grabbing; z-index: 20; border-color: #ffffff; box-shadow: 0 8px 20px rgba(0,0,0,0.7); }
+    .device-box.is-host { border-color: #3b82f6; background: rgba(0, 119, 255, 0.25); }
+    .device-box.is-guest { border-color: var(--ok); background: rgba(74, 222, 128, 0.16); }
+    .device-box-name { font-size: 0.68rem; font-weight: 700; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+    .device-box-res { font-size: 0.56rem; font-family: var(--font-mono); color: var(--text-dim); margin-top: 2px; pointer-events: none; }
 
     .guest-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
     .guest-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(5, 8, 12, 0.75); border: 1px solid var(--border); min-width: 0; }
@@ -570,7 +581,7 @@
     }
   </style>
 </head>
-<body>
+<body class="state-disconnected">
 
   <div id="guideRight"></div>
   <div id="guideBottom"></div>
@@ -712,7 +723,7 @@
   </button>
 
   <!-- ======================================================================
-       WEBRTC CONNECT SHEET (With Hold & Move Free-Form Display Canvas)
+       WEBRTC CONNECT SHEET
        ====================================================================== -->
   <div id="rtcSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheets()">
     <div class="sheet">
@@ -751,7 +762,6 @@
         </div>
       </div>
 
-      <!-- Free-Form Hold & Move Display Canvas (Advanced Mode + Host) -->
       <div id="hostCanvasGroup" class="group adv-only" style="display:none;">
         <div class="group-label">
           <span>Hold &amp; Move Screens (True Size &amp; Rotation)</span>
@@ -773,7 +783,7 @@
         </div>
       </div>
 
-      <p class="note" id="rtcStatusText">Enter the same Room ID, tap Start Host on one device and Join as Guest on the other.</p>
+      <p class="note" id="rtcStatusText">Blue = Offline, Red = Hosting, Green = Connected, Yellow = Connecting / Reconnecting.</p>
     </div>
   </div>
 
@@ -801,7 +811,7 @@
         </div>
       </div>
 
-      <!-- SIMPLE MODE ONLY: First Half / Second Half / Normal -->
+      <!-- SIMPLE MODE ONLY -->
       <div class="group simple-only">
         <div class="group-label"><span>Screen View</span></div>
         <div class="grid-3">
@@ -853,7 +863,7 @@
     (function () {
       'use strict';
 
-      const PEER_PREFIX = 'blf-v12-';
+      const PEER_PREFIX = 'blf-v13-';
       const GUEST_RETRY_MS = 2000;
       const SCROLL_THROTTLE_MS = 24;
       const VIDEO_CHUNK_SIZE = 65536;
@@ -907,7 +917,7 @@
       let uiLevel = 'simple';     // 'simple' | 'advanced'
       let syncMode = 'load';      // 'load' | 'stream'
       let activeView = 'none';    // 'none' | 'iframe' | 'wiki' | 'photo' | 'video' | 'stream'
-      let layoutMode = 'canvas';  // 'canvas' (free-form) | 'sync' (1x1 mirror)
+      let layoutMode = 'canvas';  // 'canvas' | 'sync'
       let simpleChoice = 'first'; // 'first' | 'second' | 'normal'
       let bezelX = 0;
       let bezelY = 0;
@@ -925,9 +935,9 @@
 
       let peer = null;
       let hostConn = null;
-      const guests = new Map();     // peerId -> { conn, name, w, h, orientation, x, y, latency }
+      const guests = new Map();
       const mediaCalls = new Map();
-      let rtcRole = null;           // null | 'host' | 'guest'
+      let rtcRole = null;
       let room = 'fold-room-1';
       let manualDisconnect = false;
       let retryTimer = null;
@@ -935,7 +945,7 @@
       let lastScrollSentAt = 0;
       let lastBezelSentAt = 0;
 
-      // Local virtual rect (used by Host & Guests when rendering free-form canvas)
+      // Device & normalized virtual canvas rect
       const hostDevice = {
         name: 'Host',
         w: window.innerWidth,
@@ -944,10 +954,23 @@
         x: 0,
         y: 0
       };
-      let localRect = { x: 0, y: 0, totalW: window.innerWidth * 2, totalH: window.innerHeight };
+      // scale ensures pages render proportionally even across phones with different widths
+      let localRect = { x: 0, y: 0, totalW: window.innerWidth * 2, totalH: window.innerHeight, scale: 1 };
 
       const ua = navigator.userAgent || '';
       deviceNameInput.value = /iPad|Tablet/i.test(ua) ? 'Tablet' : 'Phone';
+
+      // ======================================================================
+      // GRADIENT CONNECTION STATUS INDICATOR
+      // Blue = disconnected | Red = hosting | Green = connected | Yellow = connecting/warning
+      // ======================================================================
+      function setConnectionGradient(state) {
+        document.body.classList.remove('state-disconnected', 'state-hosting', 'state-connected', 'state-warning');
+        if (state === 'hosting') document.body.classList.add('state-hosting');
+        else if (state === 'connected') document.body.classList.add('state-connected');
+        else if (state === 'warning') document.body.classList.add('state-warning');
+        else document.body.classList.add('state-disconnected');
+      }
 
       // ======================================================================
       // DEVICE ROTATION & DISPLAY SIZE REPORTING
@@ -999,7 +1022,8 @@
             x: choice === 'first' ? 0 : w + bezelX,
             y: 0,
             totalW: w * 2 + bezelX,
-            totalH: window.innerHeight
+            totalH: window.innerHeight,
+            scale: 1
           };
         }
         updateTransform();
@@ -1019,7 +1043,7 @@
       };
 
       // ======================================================================
-      // HOLD & MOVE FREE-FORM DISPLAY CANVAS (True Aspect & Orientation)
+      // HOLD & MOVE FREE-FORM DISPLAY CANVAS
       // ======================================================================
       function computeCanvasBounds() {
         const items = [{ x: hostDevice.x, y: hostDevice.y, w: hostDevice.w, h: hostDevice.h }];
@@ -1056,22 +1080,28 @@
       function broadcastCanvasLayout() {
         if (rtcRole !== 'host') return;
         const b = computeCanvasBounds();
+        // Force consistent scale using the Host's virtual width as reference
+        const hostScale = 1;
         localRect = {
           x: hostDevice.x - b.minX,
           y: hostDevice.y - b.minY,
           totalW: b.totalW,
-          totalH: b.totalH
+          totalH: b.totalH,
+          scale: hostScale
         };
         updateTransform();
 
         guests.forEach((g) => {
           if (g.conn && g.conn.open) {
+            const gScale = g.w > 0 ? Math.min(2, Math.max(0.4, g.w / Math.max(hostDevice.w, 1))) : 1;
             g.conn.send({
               type: 'canvas-rect',
+              layoutMode: layoutMode,
               x: g.x - b.minX,
               y: g.y - b.minY,
               totalW: b.totalW,
-              totalH: b.totalH
+              totalH: b.totalH,
+              scale: gScale
             });
           }
         });
@@ -1094,7 +1124,7 @@
 
         stageCanvasEl.innerHTML = '';
 
-        function makeDeviceBox(obj, isHost, id) {
+        function makeDeviceBox(obj, isHost) {
           const el = document.createElement('div');
           el.className = 'device-box ' + (isHost ? 'is-host' : 'is-guest');
           const boxW = Math.max(42, obj.w * scale);
@@ -1115,7 +1145,6 @@
           el.appendChild(name);
           el.appendChild(res);
 
-          // Hold & Move using Pointer Events
           let dragging = false;
           let startClientX = 0, startClientY = 0;
           let origX = 0, origY = 0;
@@ -1156,8 +1185,8 @@
           stageCanvasEl.appendChild(el);
         }
 
-        makeDeviceBox(hostDevice, true, 'host');
-        guests.forEach((g, id) => makeDeviceBox(g, false, id));
+        makeDeviceBox(hostDevice, true);
+        guests.forEach((g) => makeDeviceBox(g, false));
       }
 
       // ======================================================================
@@ -1370,7 +1399,7 @@
       });
 
       // ======================================================================
-      // LAYOUT TRANSFORM
+      // LAYOUT TRANSFORM (Fixes vertical stacking & cross-phone scale)
       // ======================================================================
       window.setLayoutMode = function (nextMode, broadcast) {
         layoutMode = nextMode === 'sync' ? 'sync' : 'canvas';
@@ -1402,6 +1431,7 @@
 
       function updateTransform() {
         if (layoutMode === 'sync') {
+          wikiReader.classList.remove('canvas-locked');
           frame.style.width = '100vw';
           frame.style.height = '100vh';
           frame.style.transform = 'translate3d(0px, 0px, 0px)';
@@ -1415,10 +1445,13 @@
           return;
         }
 
+        // Canvas mode: apply BOTH X and Y offset + uniform scale
+        const s = typeof localRect.scale === 'number' && localRect.scale > 0 ? localRect.scale : 1;
         const wPx = `${localRect.totalW}px`;
         const hPx = `${localRect.totalH}px`;
-        const transformCss = `translate3d(${-localRect.x}px, ${-localRect.y}px, 0px)`;
+        const transformCss = `scale(${s}) translate3d(${-localRect.x}px, ${-localRect.y}px, 0px)`;
 
+        wikiReader.classList.add('canvas-locked');
         frame.style.width = wPx;
         frame.style.height = hPx;
         frame.style.transform = transformCss;
@@ -1430,7 +1463,7 @@
         wikiStage.classList.remove('sync-mode');
         wikiStage.classList.add('duo-mode');
         wikiStage.style.width = wPx;
-        wikiStage.style.transform = `translate3d(${-localRect.x}px, 0px, 0px)`;
+        wikiStage.style.transform = transformCss;
       }
 
       // ======================================================================
@@ -1716,6 +1749,7 @@
             broadcastCanvasLayout();
             renderGuestList();
             renderStageCanvas();
+            setConnectionGradient(guests.size > 0 ? 'connected' : 'hosting');
           };
           actions.appendChild(kickBtn);
           row.appendChild(meta);
@@ -1756,12 +1790,17 @@
         if (peer) { try { peer.destroy(); } catch (_) {} peer = null; }
         rtcRole = null;
         setRtcUI(false);
+        setConnectionGradient('disconnected');
         renderGuestList();
         setRtcStatus('Disconnected.', 'OFFLINE');
       };
 
       window.connectRtc = function (role) {
-        if (typeof Peer === 'undefined') { setRtcStatus('PeerJS failed to load.', 'ERROR'); return; }
+        if (typeof Peer === 'undefined') {
+          setConnectionGradient('warning');
+          setRtcStatus('PeerJS failed to load.', 'ERROR');
+          return;
+        }
 
         window.disconnectRtc();
         manualDisconnect = false;
@@ -1781,6 +1820,7 @@
           hostDevice.orientation = getOrientationLabel();
           hostDevice.x = 0;
           hostDevice.y = 0;
+          setConnectionGradient('hosting');
           setRtcStatus(`Host ready in "${room}". Waiting for guests...`, 'HOSTING');
           peer = new Peer(hostId);
 
@@ -1807,6 +1847,7 @@
             guests.set(id, entry);
 
             incoming.on('open', () => {
+              setConnectionGradient('connected');
               broadcastCanvasLayout();
               renderGuestList();
               renderStageCanvas();
@@ -1845,14 +1886,17 @@
               broadcastCanvasLayout();
               renderGuestList();
               renderStageCanvas();
+              setConnectionGradient(guests.size > 0 ? 'connected' : 'hosting');
             });
           });
 
           peer.on('error', (err) => {
+            setConnectionGradient('warning');
             setRtcStatus(err && err.type === 'unavailable-id' ? `Room "${room}" already has a Host.` : `Error: ${err.message || err}`, 'ERROR');
             setRtcUI(false);
           });
         } else {
+          setConnectionGradient('warning');
           setRtcStatus(`Joining "${room}"...`, 'JOINING');
           peer = new Peer(guestId);
           peer.on('open', () => attemptGuestConnect(hostId));
@@ -1868,6 +1912,7 @@
           });
 
           peer.on('error', (err) => {
+            setConnectionGradient('warning');
             if (err && err.type === 'peer-unavailable') scheduleGuestRetry(hostId);
             else { setRtcStatus(`Error: ${err.message || err}`, 'ERROR'); setRtcUI(false); }
           });
@@ -1882,6 +1927,7 @@
         c.on('open', () => {
           clearRetry();
           setRtcUI(true);
+          setConnectionGradient('connected');
           refreshStatusLabel();
           setRtcStatus(`Connected to Host in "${room}".`, 'LIVE');
           c.send({
@@ -1929,8 +1975,16 @@
           withRemoteGuard(() => {
             switch (msg.type) {
               case 'canvas-rect':
-                localRect = { x: msg.x, y: msg.y, totalW: msg.totalW, totalH: msg.totalH };
+                if (msg.layoutMode) layoutMode = msg.layoutMode;
+                localRect = {
+                  x: msg.x,
+                  y: msg.y,
+                  totalW: msg.totalW,
+                  totalH: msg.totalH,
+                  scale: typeof msg.scale === 'number' ? msg.scale : 1
+                };
                 updateTransform();
+                refreshStatusLabel();
                 break;
               case 'snapshot':
                 if (msg.syncMode) window.setSyncMode(msg.syncMode, false);
@@ -1967,6 +2021,7 @@
 
         c.on('close', () => {
           setRtcUI(false);
+          setConnectionGradient('warning');
           refreshStatusLabel();
           if (manualDisconnect) return;
           scheduleGuestRetry(hostId);
@@ -1976,6 +2031,7 @@
       function scheduleGuestRetry(hostId) {
         clearRetry();
         if (manualDisconnect || rtcRole !== 'guest') return;
+        setConnectionGradient('warning');
         setRtcStatus(`Waiting for Host in "${room}"...`, 'RETRYING');
         retryTimer = setTimeout(() => attemptGuestConnect(hostId), GUEST_RETRY_MS);
       }
