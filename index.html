@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Project Sandbox</title>
+  <link rel="icon" href="./icon.jpg" type="image/jpeg" />
+  <link rel="apple-touch-icon" href="./icon.jpg" />
+  <meta name="apple-mobile-web-app-title" content="Project Sandbox" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="manifest" href="./__sandbox_manifest__.webmanifest?name=Project%20Sandbox" />
   <style>
     :root,
     [data-theme="dark"] {
@@ -287,7 +292,7 @@
 
   <script>
     const STORAGE_KEYS = {
-      cache: "project_sandbox_tree_v2",
+      cache: "project_sandbox_tree_v3",
       pins: "project_sandbox_pins_v2",
       theme: "project_sandbox_theme_v1"
     };
@@ -321,12 +326,16 @@
       return FALLBACK_REPO;
     }
 
+    // Converts "--" to a literal single "-", and single "-" or "_" to a space
     function toTitle(slug) {
+      const PLACEHOLDER = "\u0000";
       return slug
         .replace(/\.html?$/i, "")
+        .replace(/--/g, PLACEHOLDER)
         .replace(/[-_]+/g, " ")
+        .replace(new RegExp(PLACEHOLDER, "g"), "-")
         .trim()
-        .replace(/\b\w/g, (char) => char.toUpperCase());
+        .replace(/(^|[\s-])([a-z])/g, (_, sep, ch) => sep + ch.toUpperCase());
     }
 
     function formatSize(bytes) {
@@ -543,6 +552,10 @@
         const keys = await caches.keys();
         await Promise.all(keys.map((k) => caches.delete(k)));
       }
+      if ("serviceWorker" in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.update()));
+      }
       const url = new URL(window.location.href);
       url.searchParams.set("_r", Date.now().toString());
       window.location.replace(url.toString());
@@ -575,19 +588,18 @@
     document.getElementById("reloadBtn").onclick = hardReload;
     document.getElementById("searchInput").oninput = render;
 
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch((err) => {
+        console.warn("SW registration failed:", err);
+      });
+    }
+
     const url = new URL(window.location.href);
     const hasReloadParam = url.searchParams.has("_r");
     if (hasReloadParam) {
       url.searchParams.delete("_r");
       window.history.replaceState({}, "", url.toString());
     }
-
-    if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js").catch((err) => {
-    console.warn("SW registration failed:", err);
-  });
-}
-
 
     applyTheme(localStorage.getItem(STORAGE_KEYS.theme) || "dark");
     boot(hasReloadParam);
