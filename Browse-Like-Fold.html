@@ -147,7 +147,7 @@
     }
     #transferBar.visible { display: block; }
 
-    /* Clean Wikipedia Reader */
+    /* Clean Wikipedia Reader (Always scrollable!) */
     #wikiReader {
       position: absolute;
       inset: 0;
@@ -160,22 +160,27 @@
       display: none;
     }
     #wikiReader.visible { display: block; }
-    #wikiReader.canvas-locked { overflow: hidden; }
 
     #wikiStage {
-      position: absolute;
-      top: 0;
-      left: 0;
+      position: relative;
       width: 100vw;
       min-height: 100%;
       transform-origin: 0 0;
       transform: translate3d(0px, 0px, 0px);
       transition: transform 0.14s ease-out;
-      padding: 28px 20px 110px 20px;
+      padding: 28px 20px 120px 20px;
       margin: 0;
     }
-    #wikiStage.duo-mode { max-width: none; padding: 28px 6vw 110px 6vw; }
-    #wikiStage.sync-mode { position: relative; width: 100vw; max-width: 820px; margin: 0 auto; padding: 28px 18px 110px 18px; }
+    #wikiStage.duo-mode {
+      max-width: none;
+      padding: 28px 6vw 120px 6vw;
+    }
+    #wikiStage.sync-mode {
+      width: 100vw;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 28px 18px 120px 18px;
+    }
 
     #wikiTitle { margin: 0 0 16px 0; font-size: clamp(1.5rem, 5vw, 2.2rem); font-weight: 700; line-height: 1.2; color: #ffffff; border-bottom: 1px solid #30363d; padding-bottom: 12px; word-break: break-word; }
     #wikiContent { font-size: 1rem; line-height: 1.7; color: #e6edf3; word-wrap: break-word; overflow-wrap: break-word; }
@@ -358,7 +363,6 @@
       allowfullscreen
     ></iframe>
 
-    <!-- Read-only DOM Mirror Frame (receives rendered HTML from Host without JS) -->
     <iframe
       id="domMirrorFrame"
       title="Live DOM Mirror"
@@ -585,7 +589,6 @@
           <button id="btnSyncLoad" class="btn active" type="button" onclick="setSyncMode('load', true)">Load Page</button>
           <button id="btnSyncStream" class="btn" type="button" onclick="setSyncMode('stream', true)">Stream HTML (No JS)</button>
         </div>
-        <p class="note"><strong>Stream HTML (No JS)</strong> observes live DOM changes on the Host (e.g. moving elements/windows) and sends the rendered HTML to Guests with scripts stripped. Works on same-origin pages.</p>
       </div>
 
       <div class="group">
@@ -621,7 +624,7 @@
     (function () {
       'use strict';
 
-      const PEER_PREFIX = 'blf-v15-';
+      const PEER_PREFIX = 'blf-v16-';
       const GUEST_RETRY_MS = 2000;
       const SCROLL_THROTTLE_MS = 24;
       const DOM_STREAM_THROTTLE_MS = 60;
@@ -680,7 +683,7 @@
       const guestListEl = document.getElementById('guestList');
 
       let uiLevel = 'simple';
-      let syncMode = 'load';      // 'load' | 'stream' (Live DOM HTML Snapshot without JS)
+      let syncMode = 'load';
       let activeView = 'none';
       let layoutMode = 'canvas';
       let simpleChoice = 'first';
@@ -702,7 +705,6 @@
       let uiButtonsHidden = false;
       let incomingVideo = null;
 
-      // Live DOM Snapshot Observer state
       let domObserver = null;
       let domPushTimer = null;
 
@@ -726,7 +728,8 @@
         orientation: getOrientationLabel(),
         x: 0, y: 0
       };
-      let localRect = { x: 0, y: 0, totalW: window.innerWidth * 2, totalH: window.innerHeight, scale: 1 };
+      // Pure 1:1 virtual pixel rect (no broken CSS scale multiplier on Guests)
+      let localRect = { x: 0, y: 0, totalW: window.innerWidth * 2, totalH: window.innerHeight };
 
       const ua = navigator.userAgent || '';
       deviceNameInput.value = /iPad|Tablet/i.test(ua) ? 'Tablet' : 'Phone';
@@ -735,33 +738,21 @@
       // LIVE DOM HTML SNAPSHOT STREAMER (No JS executed on Guest)
       // ======================================================================
       function stopDomObserver() {
-        if (domObserver) {
-          domObserver.disconnect();
-          domObserver = null;
-        }
-        if (domPushTimer) {
-          clearTimeout(domPushTimer);
-          domPushTimer = null;
-        }
+        if (domObserver) { domObserver.disconnect(); domObserver = null; }
+        if (domPushTimer) { clearTimeout(domPushTimer); domPushTimer = null; }
       }
 
       function serializeRenderedHtmlWithoutJs() {
         try {
           const doc = frame.contentDocument;
           if (!doc || !doc.documentElement) return null;
-
           const clone = doc.documentElement.cloneNode(true);
-          // Strip scripts and inline event handlers so Guest only renders the visual state
           clone.querySelectorAll('script, noscript').forEach((el) => el.remove());
           clone.querySelectorAll('*').forEach((el) => {
             for (const attr of Array.from(el.attributes)) {
-              if (attr.name.toLowerCase().startsWith('on')) {
-                el.removeAttribute(attr.name);
-              }
+              if (attr.name.toLowerCase().startsWith('on')) el.removeAttribute(attr.name);
             }
           });
-
-          // Ensure relative asset URLs resolve against the Host iframe's URL
           const baseUrl = doc.baseURI || currentUrl || '';
           const head = clone.querySelector('head');
           if (head && baseUrl && !head.querySelector('base')) {
@@ -769,21 +760,14 @@
             base.setAttribute('href', baseUrl);
             head.prepend(base);
           }
-
           return '<!DOCTYPE html>\n' + clone.outerHTML;
-        } catch (_) {
-          // Cross-origin iframe blocked by browser Same-Origin Policy
-          return null;
-        }
+        } catch (_) { return null; }
       }
 
       function scheduleDomSnapshotPush() {
         if (syncMode !== 'stream' || rtcRole !== 'host' || guests.size === 0) return;
         if (domPushTimer) return;
-        domPushTimer = setTimeout(() => {
-          domPushTimer = null;
-          pushDomSnapshotNow();
-        }, DOM_STREAM_THROTTLE_MS);
+        domPushTimer = setTimeout(() => { domPushTimer = null; pushDomSnapshotNow(); }, DOM_STREAM_THROTTLE_MS);
       }
 
       function pushDomSnapshotNow() {
@@ -795,12 +779,7 @@
           return;
         }
         const win = frame.contentWindow;
-        broadcastToGuests({
-          type: 'dom-snapshot',
-          html: html,
-          scrollX: win ? win.scrollX : 0,
-          scrollY: win ? win.scrollY : 0
-        });
+        broadcastToGuests({ type: 'dom-snapshot', html, scrollX: win ? win.scrollX : 0, scrollY: win ? win.scrollY : 0 });
       }
 
       function attachDomObserver() {
@@ -809,20 +788,9 @@
         try {
           const doc = frame.contentDocument;
           if (!doc || !doc.body) return;
-
-          domObserver = new MutationObserver(() => {
-            scheduleDomSnapshotPush();
-          });
-          domObserver.observe(doc.documentElement, {
-            childList: true,
-            subtree: true,
-            attributes: true,
-            characterData: true
-          });
-
-          // Also push on scroll inside same-origin iframe
+          domObserver = new MutationObserver(() => scheduleDomSnapshotPush());
+          domObserver.observe(doc.documentElement, { childList: true, subtree: true, attributes: true, characterData: true });
           frame.contentWindow.addEventListener('scroll', scheduleDomSnapshotPush, { passive: true });
-
           pushDomSnapshotNow();
           showTransfer('Streaming rendered HTML (no JS)');
           setTimeout(hideTransfer, 2000);
@@ -833,25 +801,16 @@
       }
 
       frame.addEventListener('load', () => {
-        if (syncMode === 'stream' && rtcRole === 'host' && activeView === 'iframe') {
-          attachDomObserver();
-        }
+        if (syncMode === 'stream' && rtcRole === 'host' && activeView === 'iframe') attachDomObserver();
       });
 
       function renderGuestDomSnapshot(html, sx, sy) {
         activeView = 'dom-mirror';
-        frame.classList.remove('visible');
-        wikiReader.classList.remove('visible');
-        mediaLayer.classList.remove('visible');
-        domMirrorFrame.classList.add('visible');
-        domMirrorFrame.srcdoc = html;
+        frame.classList.remove('visible'); wikiReader.classList.remove('visible'); mediaLayer.classList.remove('visible');
+        domMirrorFrame.classList.add('visible'); domMirrorFrame.srcdoc = html;
         updateTransform();
         domMirrorFrame.onload = () => {
-          try {
-            if (domMirrorFrame.contentWindow) {
-              domMirrorFrame.contentWindow.scrollTo(sx || 0, sy || 0);
-            }
-          } catch (_) {}
+          try { if (domMirrorFrame.contentWindow) domMirrorFrame.contentWindow.scrollTo(sx || 0, sy || 0); } catch (_) {}
         };
       }
 
@@ -876,7 +835,6 @@
         else if (prev.type === 'wiki') { window.loadWiki(prev.title, prev.lang, broadcast, undefined, true); window.hideHome(); }
         else if (prev.type === 'iframe') { window.loadUrl(prev.url, broadcast, true); window.hideHome(); }
         else if (prev.type === 'photo' && prev.dataUrl) { displayPhoto(prev.dataUrl, true); window.hideHome(); }
-
         if (broadcast && isHostOrLocal()) broadcastToGuests({ type: 'nav-back' });
       };
 
@@ -902,15 +860,12 @@
       }
 
       function onLocalMetricsChange() {
-        const w = window.innerWidth;
-        const h = window.innerHeight;
-        const orientation = getOrientationLabel();
-
+        const w = window.innerWidth, h = window.innerHeight, orientation = getOrientationLabel();
         if (rtcRole === 'host') {
           hostDevice.w = w; hostDevice.h = h; hostDevice.orientation = orientation;
           broadcastCanvasLayout(); renderStageCanvas(); renderSeamControls();
         } else if (rtcRole === 'guest' && hostConn && hostConn.open) {
-          hostConn.send({ type: 'metrics', w: w, h: h, orientation: orientation });
+          hostConn.send({ type: 'metrics', w, h, orientation });
         } else if (uiLevel === 'simple') {
           window.setSimpleView(simpleChoice);
         }
@@ -931,14 +886,13 @@
         document.getElementById('btnSimpleSecond').classList.toggle('active', choice === 'second');
         document.getElementById('btnSimpleNormal').classList.toggle('active', choice === 'normal');
 
-        const w = window.innerWidth;
-        const h = window.innerHeight;
+        const w = window.innerWidth, h = window.innerHeight;
         if (choice === 'normal') {
           layoutMode = 'sync';
-          localRect = { x: 0, y: 0, totalW: w, totalH: h, scale: 1 };
+          localRect = { x: 0, y: 0, totalW: w, totalH: h };
         } else {
           layoutMode = 'canvas';
-          localRect = { x: choice === 'first' ? 0 : (w + bezelX), y: 0, totalW: w * 2 + bezelX, totalH: h, scale: 1 };
+          localRect = { x: choice === 'first' ? 0 : (w + bezelX), y: 0, totalW: w * 2 + bezelX, totalH: h };
         }
         updateTransform();
         refreshStatusLabel();
@@ -963,7 +917,7 @@
 
       function getAllDevices() {
         const list = [hostDevice];
-        guests.forEach((g, id) => list.push(Object.assign(g, { id: id })));
+        guests.forEach((g, id) => list.push(Object.assign(g, { id })));
         return list;
       }
 
@@ -1029,11 +983,8 @@
           row.className = 'seam-row';
           const head = document.createElement('div');
           head.className = 'seam-head';
-          const title = document.createElement('span');
-          title.textContent = p.label;
-          const valSpan = document.createElement('span');
-          valSpan.style.color = '#fff';
-          valSpan.textContent = `${p.gap}px`;
+          const title = document.createElement('span'); title.textContent = p.label;
+          const valSpan = document.createElement('span'); valSpan.style.color = '#fff'; valSpan.textContent = `${p.gap}px`;
           head.appendChild(title); head.appendChild(valSpan);
 
           const slider = document.createElement('input');
@@ -1061,13 +1012,19 @@
       function broadcastCanvasLayout() {
         if (rtcRole !== 'host') return;
         const b = computeCanvasBounds();
-        localRect = { x: hostDevice.x - b.minX, y: hostDevice.y - b.minY, totalW: b.totalW, totalH: b.totalH, scale: 1 };
+        localRect = { x: hostDevice.x - b.minX, y: hostDevice.y - b.minY, totalW: b.totalW, totalH: b.totalH };
         updateTransform();
 
         guests.forEach((g) => {
           if (g.conn && g.conn.open) {
-            const gScale = g.w > 0 ? Math.min(2, Math.max(0.4, g.w / Math.max(hostDevice.w, 1))) : 1;
-            g.conn.send({ type: 'canvas-rect', layoutMode, x: g.x - b.minX, y: g.y - b.minY, totalW: b.totalW, totalH: b.totalH, scale: gScale });
+            g.conn.send({
+              type: 'canvas-rect',
+              layoutMode,
+              x: g.x - b.minX,
+              y: g.y - b.minY,
+              totalW: b.totalW,
+              totalH: b.totalH
+            });
           }
         });
       }
@@ -1092,12 +1049,8 @@
           el.style.left = `${offsetX + obj.x * scale}px`;
           el.style.top = `${offsetY + obj.y * scale}px`;
 
-          const name = document.createElement('div');
-          name.className = 'device-box-name';
-          name.textContent = isHost ? 'Host' : (obj.name || 'Guest');
-          const res = document.createElement('div');
-          res.className = 'device-box-res';
-          res.textContent = `${obj.w}×${obj.h} ${obj.orientation === 'landscape' ? 'L' : 'P'}`;
+          const name = document.createElement('div'); name.className = 'device-box-name'; name.textContent = isHost ? 'Host' : (obj.name || 'Guest');
+          const res = document.createElement('div'); res.className = 'device-box-res'; res.textContent = `${obj.w}×${obj.h} ${obj.orientation === 'landscape' ? 'L' : 'P'}`;
           el.appendChild(name); el.appendChild(res);
 
           let dragging = false, startClientX = 0, startClientY = 0, origX = 0, origY = 0;
@@ -1210,12 +1163,8 @@
         syncMode = nextMode === 'stream' ? 'stream' : 'load';
         document.getElementById('btnSyncLoad').classList.toggle('active', syncMode === 'load');
         document.getElementById('btnSyncStream').classList.toggle('active', syncMode === 'stream');
-
-        if (syncMode === 'stream' && rtcRole === 'host' && activeView === 'iframe') {
-          attachDomObserver();
-        } else {
-          stopDomObserver();
-        }
+        if (syncMode === 'stream' && rtcRole === 'host' && activeView === 'iframe') attachDomObserver();
+        else stopDomObserver();
         if (broadcast && isHostOrLocal()) broadcastToGuests({ type: 'sync-mode', mode: syncMode });
       };
 
@@ -1226,57 +1175,39 @@
 
       window.startHostScreenStream = async function () {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-          showTransfer('Screen capture not supported on this browser.');
-          setTimeout(hideTransfer, 2600);
-          return;
+          showTransfer('Screen capture not supported on this browser.'); setTimeout(hideTransfer, 2600); return;
         }
         try {
           const stream = await navigator.mediaDevices.getDisplayMedia({ video: { cursor: 'always' }, audio: false });
           localDisplayStream = stream;
-          homeStreamBtn.textContent = 'Stop Live Stream';
-          homeStreamBtn.classList.add('live');
+          homeStreamBtn.textContent = 'Stop Live Stream'; homeStreamBtn.classList.add('live');
           showTransfer('Live streaming screen...');
           const [track] = stream.getVideoTracks();
           if (track) track.addEventListener('ended', () => stopHostScreenStream());
           if (rtcRole === 'host' && peer) guests.forEach((g, id) => callGuestWithStream(id, stream));
-        } catch (_) {
-          showTransfer('Screen stream cancelled.');
-          setTimeout(hideTransfer, 1800);
-        }
+        } catch (_) { showTransfer('Screen stream cancelled.'); setTimeout(hideTransfer, 1800); }
       };
 
       function stopHostScreenStream() {
         if (localDisplayStream) { localDisplayStream.getTracks().forEach((t) => t.stop()); localDisplayStream = null; }
-        mediaCalls.forEach((call) => { try { call.close(); } catch (_) {} });
-        mediaCalls.clear();
-        homeStreamBtn.textContent = 'Live Stream Screen';
-        homeStreamBtn.classList.remove('live');
-        hideTransfer();
+        mediaCalls.forEach((call) => { try { call.close(); } catch (_) {} }); mediaCalls.clear();
+        homeStreamBtn.textContent = 'Live Stream Screen'; homeStreamBtn.classList.remove('live'); hideTransfer();
         if (rtcRole === 'host') broadcastToGuests({ type: 'stream-stopped' });
       }
 
       function callGuestWithStream(guestId, stream) {
         if (!peer || !stream) return;
-        const old = mediaCalls.get(guestId);
-        if (old) { try { old.close(); } catch (_) {} }
-        const call = peer.call(guestId, stream);
-        if (call) mediaCalls.set(guestId, call);
+        const old = mediaCalls.get(guestId); if (old) { try { old.close(); } catch (_) {} }
+        const call = peer.call(guestId, stream); if (call) mediaCalls.set(guestId, call);
       }
 
       function displayIncomingStream(stream) {
         activeView = 'stream';
-        frame.classList.remove('visible');
-        domMirrorFrame.classList.remove('visible');
-        wikiReader.classList.remove('visible');
-        mediaLayer.classList.add('visible');
-        mediaPhoto.classList.remove('visible');
-        mediaVideo.pause();
-        mediaVideo.classList.remove('visible');
-        streamVideo.srcObject = stream;
-        streamVideo.classList.add('visible');
-        streamVideo.play().catch(() => {});
-        applyMediaFit(); updateTransform(); window.hideHome();
-        showTransfer('Viewing live host stream');
+        frame.classList.remove('visible'); domMirrorFrame.classList.remove('visible');
+        wikiReader.classList.remove('visible'); mediaLayer.classList.add('visible');
+        mediaPhoto.classList.remove('visible'); mediaVideo.pause(); mediaVideo.classList.remove('visible');
+        streamVideo.srcObject = stream; streamVideo.classList.add('visible'); streamVideo.play().catch(() => {});
+        applyMediaFit(); updateTransform(); window.hideHome(); showTransfer('Viewing live host stream');
       }
 
       // ======================================================================
@@ -1285,8 +1216,7 @@
       window.triggerMediaUpload = function () { mediaFileInput.value = ''; mediaFileInput.click(); };
 
       mediaFileInput.addEventListener('change', async (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
+        const file = e.target.files && e.target.files[0]; if (!file) return;
         closeSheets(); window.hideHome();
 
         if (file.type.startsWith('image/')) {
@@ -1327,8 +1257,7 @@
       }
 
       async function streamVideoToGuests(file) {
-        const mime = file.type || 'video/mp4';
-        const total = file.size;
+        const mime = file.type || 'video/mp4', total = file.size;
         showTransfer('Sending video (0%)...');
         broadcastToGuests({ type: 'video-start', mime, size: total });
 
@@ -1393,7 +1322,7 @@
       });
 
       // ======================================================================
-      // LAYOUT TRANSFORM
+      // LAYOUT TRANSFORM (Fixed 1:1 Scale & Natural Scrolling)
       // ======================================================================
       window.setLayoutMode = function (nextMode, broadcast) {
         layoutMode = nextMode === 'sync' ? 'sync' : 'canvas';
@@ -1417,7 +1346,6 @@
 
       function updateTransform() {
         if (layoutMode === 'sync') {
-          wikiReader.classList.remove('canvas-locked');
           [frame, domMirrorFrame, mediaStage].forEach((el) => {
             el.style.width = '100vw'; el.style.height = '100vh'; el.style.transform = 'translate3d(0px, 0px, 0px)';
           });
@@ -1426,16 +1354,18 @@
           return;
         }
 
-        const s = typeof localRect.scale === 'number' && localRect.scale > 0 ? localRect.scale : 1;
+        // Pure 1:1 virtual pixel space (no mismatched scale() shrink on phones)
         const wPx = `${localRect.totalW}px`, hPx = `${localRect.totalH}px`;
-        const transformCss = `scale(${s}) translate3d(${-localRect.x}px, ${-localRect.y}px, 0px)`;
+        const transformCss = `translate3d(${-localRect.x}px, ${-localRect.y}px, 0px)`;
 
-        wikiReader.classList.add('canvas-locked');
         [frame, domMirrorFrame, mediaStage].forEach((el) => {
           el.style.width = wPx; el.style.height = hPx; el.style.transform = transformCss;
         });
+
+        // Keep Wikipedia vertically scrollable on both devices; only offset X for side-by-side split
         wikiStage.classList.remove('sync-mode'); wikiStage.classList.add('duo-mode');
-        wikiStage.style.width = wPx; wikiStage.style.transform = transformCss;
+        wikiStage.style.width = wPx;
+        wikiStage.style.transform = `translate3d(${-localRect.x}px, 0px, 0px)`;
       }
 
       // ======================================================================
@@ -1451,8 +1381,7 @@
 
       window.openSheet = function (id) {
         closeSheets();
-        const el = document.getElementById(id);
-        if (el) el.classList.add('visible');
+        const el = document.getElementById(id); if (el) el.classList.add('visible');
         if (id === 'rtcSheet') {
           renderGuestList();
           window.requestAnimationFrame(() => { renderStageCanvas(); renderSeamControls(); });
@@ -1580,9 +1509,7 @@
               const maxScroll = Math.max(0, wikiReader.scrollHeight - wikiReader.clientHeight);
               wikiReader.scrollTop = Math.max(0, Math.min(1, targetScrollRatio)) * maxScroll;
             });
-          } else {
-            wikiReader.scrollTop = 0;
-          }
+          } else { wikiReader.scrollTop = 0; }
           refreshStatusLabel();
         } catch (_) { wikiTitleEl.textContent = 'Failed to load Wikipedia'; }
       };
@@ -1608,8 +1535,7 @@
       }
 
       window.openYouTube = function (rawInput, broadcast) {
-        const id = extractYouTubeId(rawInput);
-        if (!id) return;
+        const id = extractYouTubeId(rawInput); if (!id) return;
         ytInput.value = id;
         window.launchUrl(`https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1`, broadcast);
       };
@@ -1617,25 +1543,16 @@
       window.launchUrl = function (rawUrl, broadcast) { if (!String(rawUrl || '').trim()) return; window.hideHome(); window.loadUrl(rawUrl, broadcast); };
 
       window.loadUrl = function (rawUrl, broadcast, skipHistory) {
-        const trimmed = String(rawUrl || '').trim();
-        if (!trimmed) return;
-
+        const trimmed = String(rawUrl || '').trim(); if (!trimmed) return;
         const wikiMatch = trimmed.match(/https?:\/\/([a-z]{2,3})\.wikipedia\.org\/wiki\/([^#?]+)/i);
         if (wikiMatch) { window.loadWiki(decodeURIComponent(wikiMatch[2]), wikiMatch[1].toLowerCase(), broadcast, undefined, skipHistory); return; }
 
         const ytId = extractYouTubeId(trimmed);
         let url;
-        if (ytId) {
-          ytInput.value = ytId;
-          url = `https://www.youtube-nocookie.com/embed/${ytId}?rel=0&modestbranding=1&playsinline=1`;
-        } else if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
-          url = trimmed;
-        } else if (trimmed.includes('.') && !trimmed.includes(' ')) {
-          url = 'https://' + trimmed;
-        } else {
-          window.loadWiki(trimmed, 'en', broadcast, undefined, skipHistory);
-          return;
-        }
+        if (ytId) { ytInput.value = ytId; url = `https://www.youtube-nocookie.com/embed/${ytId}?rel=0&modestbranding=1&playsinline=1`; }
+        else if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) url = trimmed;
+        else if (trimmed.includes('.') && !trimmed.includes(' ')) url = 'https://' + trimmed;
+        else { window.loadWiki(trimmed, 'en', broadcast, undefined, skipHistory); return; }
 
         activeView = 'iframe'; currentUrl = url;
         mediaLayer.classList.remove('visible'); mediaVideo.pause();
@@ -1644,7 +1561,6 @@
         frame.src = url; urlInput.value = url; scrollY = 0;
         if (!skipHistory) pushHistoryEntry({ type: 'iframe', url });
         updateTransform();
-
         if (broadcast && isHostOrLocal()) broadcastToGuests({ type: 'url', url });
       };
 
@@ -1675,31 +1591,24 @@
         if (count === 0) { guestListEl.innerHTML = '<div class="empty-guests">No guests connected yet.</div>'; return; }
 
         guests.forEach((g, id) => {
-          const row = document.createElement('div');
-          row.className = 'guest-row';
-          const meta = document.createElement('div');
-          meta.className = 'guest-meta';
-          const name = document.createElement('div');
-          name.className = 'guest-name'; name.textContent = g.name || 'Guest';
-          const sub = document.createElement('div');
-          sub.className = 'guest-sub';
+          const row = document.createElement('div'); row.className = 'guest-row';
+          const meta = document.createElement('div'); meta.className = 'guest-meta';
+          const name = document.createElement('div'); name.className = 'guest-name'; name.textContent = g.name || 'Guest';
+          const sub = document.createElement('div'); sub.className = 'guest-sub';
           sub.textContent = `${g.w}×${g.h} (${g.orientation}) | ${typeof g.latency === 'number' ? g.latency + 'ms' : '—'}`;
           meta.appendChild(name); meta.appendChild(sub);
 
-          const actions = document.createElement('div');
-          actions.className = 'guest-actions';
+          const actions = document.createElement('div'); actions.className = 'guest-actions';
           const kickBtn = document.createElement('button');
           kickBtn.type = 'button'; kickBtn.className = 'btn btn-sm danger'; kickBtn.textContent = 'Kick';
           kickBtn.onclick = () => {
             try { g.conn.close(); } catch (_) {}
-            const call = mediaCalls.get(id);
-            if (call) { try { call.close(); } catch (_) {} mediaCalls.delete(id); }
+            const call = mediaCalls.get(id); if (call) { try { call.close(); } catch (_) {} mediaCalls.delete(id); }
             guests.delete(id);
             broadcastCanvasLayout(); renderGuestList(); renderStageCanvas(); renderSeamControls();
             setConnectionGradient(guests.size > 0 ? 'connected' : 'hosting');
           };
-          actions.appendChild(kickBtn);
-          row.appendChild(meta); row.appendChild(actions); guestListEl.appendChild(row);
+          actions.appendChild(kickBtn); row.appendChild(meta); row.appendChild(actions); guestListEl.appendChild(row);
         });
       }
 
@@ -1708,14 +1617,10 @@
       window.resyncAllGuests = function () {
         if (rtcRole !== 'host') return;
         broadcastCanvasLayout();
-        if (syncMode === 'stream' && activeView === 'iframe') {
-          pushDomSnapshotNow();
-          return;
-        }
+        if (syncMode === 'stream' && activeView === 'iframe') { pushDomSnapshotNow(); return; }
         const maxWiki = Math.max(0, wikiReader.scrollHeight - wikiReader.clientHeight);
         broadcastToGuests({
-          type: 'snapshot',
-          activeView, syncMode, layoutMode, bx: bezelX, by: bezelY,
+          type: 'snapshot', activeView, syncMode, layoutMode, bx: bezelX, by: bezelY,
           mediaFit, mediaZoom, mediaPanX, mediaPanY,
           photo: activeView === 'photo' ? currentPhotoDataUrl : '',
           url: currentUrl, wiki: currentWiki,
@@ -1726,8 +1631,7 @@
 
       window.disconnectRtc = function () {
         manualDisconnect = true; clearRetry(); stopDomObserver(); stopHostScreenStream();
-        guests.forEach((g) => { try { g.conn.close(); } catch (_) {} });
-        guests.clear();
+        guests.forEach((g) => { try { g.conn.close(); } catch (_) {} }); guests.clear();
         if (hostConn) { try { hostConn.close(); } catch (_) {} hostConn = null; }
         if (peer) { try { peer.destroy(); } catch (_) {} peer = null; }
         rtcRole = null; setRtcUI(false); setConnectionGradient('disconnected');
@@ -1746,8 +1650,7 @@
         if (role === 'host') {
           hostDevice.w = window.innerWidth; hostDevice.h = window.innerHeight;
           hostDevice.orientation = getOrientationLabel(); hostDevice.x = 0; hostDevice.y = 0;
-          setConnectionGradient('hosting');
-          setRtcStatus(`Host ready in "${room}". Waiting for guests...`, 'HOSTING');
+          setConnectionGradient('hosting'); setRtcStatus(`Host ready in "${room}". Waiting for guests...`, 'HOSTING');
           peer = new Peer(hostId);
           peer.on('open', () => { setRtcUI(true); renderGuestList(); renderStageCanvas(); renderSeamControls(); });
 
@@ -1786,8 +1689,7 @@
 
             incoming.on('close', () => {
               guests.delete(id);
-              const call = mediaCalls.get(id);
-              if (call) { try { call.close(); } catch (_) {} mediaCalls.delete(id); }
+              const call = mediaCalls.get(id); if (call) { try { call.close(); } catch (_) {} mediaCalls.delete(id); }
               broadcastCanvasLayout(); renderGuestList(); renderStageCanvas(); renderSeamControls();
               setConnectionGradient(guests.size > 0 ? 'connected' : 'hosting');
             });
@@ -1799,8 +1701,7 @@
             setRtcUI(false);
           });
         } else {
-          setConnectionGradient('warning');
-          setRtcStatus(`Joining "${room}"...`, 'JOINING');
+          setConnectionGradient('warning'); setRtcStatus(`Joining "${room}"...`, 'JOINING');
           peer = new Peer(guestId);
           peer.on('open', () => attemptGuestConnect(hostId));
           peer.on('call', (call) => {
@@ -1830,20 +1731,14 @@
         c.on('data', (msg) => {
           if (!msg || typeof msg !== 'object') return;
           if (msg.type === 'ping') { c.send({ type: 'pong', ts: msg.ts }); return; }
-
-          if (msg.type === 'dom-snapshot') {
-            renderGuestDomSnapshot(msg.html, msg.scrollX, msg.scrollY);
-            window.hideHome();
-            return;
-          }
+          if (msg.type === 'dom-snapshot') { renderGuestDomSnapshot(msg.html, msg.scrollX, msg.scrollY); window.hideHome(); return; }
 
           if (msg.type === 'video-start') {
             incomingVideo = { mime: msg.mime || 'video/mp4', size: msg.size || 0, received: 0, chunks: [] };
             showTransfer('Receiving video (0%)...'); return;
           }
           if (msg.type === 'video-chunk' && incomingVideo) {
-            incomingVideo.chunks.push(msg.data);
-            incomingVideo.received += msg.data.byteLength || 0;
+            incomingVideo.chunks.push(msg.data); incomingVideo.received += msg.data.byteLength || 0;
             showTransfer(`Receiving video (${incomingVideo.size > 0 ? Math.min(100, Math.round((incomingVideo.received / incomingVideo.size) * 100)) : 0}%)...`);
             return;
           }
@@ -1851,18 +1746,15 @@
             const blob = new Blob(incomingVideo.chunks, { type: incomingVideo.mime });
             if (currentVideoObjectUrl) URL.revokeObjectURL(currentVideoObjectUrl);
             currentVideoObjectUrl = URL.createObjectURL(blob);
-            incomingVideo = null; hideTransfer(); displayVideo(currentVideoObjectUrl); window.hideHome();
-            return;
+            incomingVideo = null; hideTransfer(); displayVideo(currentVideoObjectUrl); window.hideHome(); return;
           }
-          if (msg.type === 'stream-stopped') {
-            streamVideo.srcObject = null; streamVideo.classList.remove('visible'); hideTransfer(); return;
-          }
+          if (msg.type === 'stream-stopped') { streamVideo.srcObject = null; streamVideo.classList.remove('visible'); hideTransfer(); return; }
 
           withRemoteGuard(() => {
             switch (msg.type) {
               case 'canvas-rect':
                 if (msg.layoutMode) layoutMode = msg.layoutMode;
-                localRect = { x: msg.x, y: msg.y, totalW: msg.totalW, totalH: msg.totalH, scale: typeof msg.scale === 'number' ? msg.scale : 1 };
+                localRect = { x: msg.x, y: msg.y, totalW: msg.totalW, totalH: msg.totalH };
                 updateTransform(); refreshStatusLabel();
                 break;
               case 'snapshot':
