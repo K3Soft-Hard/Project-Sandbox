@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Project Sandbox</title>
-  <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" href="./icon-192.jpg" sizes="192x192" type="image/jpeg" />
+  <link rel="apple-touch-icon" href="./icon-192.jpg" />
   <meta name="apple-mobile-web-app-title" content="Project Sandbox" />
   <meta name="theme-color" content="#000000" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -87,7 +87,8 @@
       flex-wrap: wrap;
     }
 
-    button {
+    button,
+    select {
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
@@ -96,9 +97,12 @@
       font-family: var(--mono);
       font-size: 0.78rem;
       cursor: pointer;
+      outline: none;
     }
 
-    button:hover {
+    button:hover,
+    select:hover,
+    select:focus {
       background: var(--surface-hover);
       border-color: var(--border-active);
     }
@@ -113,13 +117,22 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
       margin-bottom: 20px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 240px;
+      max-width: 540px;
     }
 
     .search-box {
       flex: 1;
-      max-width: 420px;
     }
 
     .search-box input {
@@ -137,9 +150,12 @@
       border-color: var(--border-active);
     }
 
-    .count {
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
       font-family: var(--mono);
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--muted);
       white-space: nowrap;
     }
@@ -226,24 +242,30 @@
       white-space: nowrap;
     }
 
-    .pin-btn {
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
       background: transparent;
       border: 1px solid transparent;
       color: var(--muted);
       padding: 2px 6px;
-      font-size: 0.9rem;
-      line-height: 1;
+      font-size: 0.88rem;
+      line-height: 1.1;
       border-radius: 4px;
-      flex-shrink: 0;
     }
 
-    .pin-btn:hover {
+    .icon-btn:hover {
       background: var(--bg);
       border-color: var(--border);
       color: var(--text);
     }
 
-    .pin-btn.pinned {
+    .icon-btn.pinned {
       color: var(--pin);
     }
 
@@ -288,10 +310,20 @@
     </header>
 
     <div class="toolbar">
-      <div class="search-box">
-        <input type="search" id="searchInput" placeholder="Search projects..." autocomplete="off" />
+      <div class="toolbar-left">
+        <div class="search-box">
+          <input type="search" id="searchInput" placeholder="Search projects... (press /)" autocomplete="off" />
+        </div>
+        <select id="sortSelect" aria-label="Sort projects">
+          <option value="name">Name</option>
+          <option value="size-asc">Smallest</option>
+          <option value="size-desc">Largest</option>
+        </select>
       </div>
-      <div class="count" id="countLabel"></div>
+      <div class="toolbar-right">
+        <span id="syncedLabel"></span>
+        <span id="countLabel"></span>
+      </div>
     </div>
 
     <div class="status" id="status">Loading projects...</div>
@@ -300,14 +332,16 @@
 
   <script>
     const STORAGE_KEYS = {
-      cache: "project_sandbox_tree_v5",
+      cache: "project_sandbox_tree_v6",
       pins: "project_sandbox_pins_v2",
-      theme: "project_sandbox_theme_v1"
+      theme: "project_sandbox_theme_v1",
+      sort: "project_sandbox_sort_v1"
     };
     const CACHE_TTL = 10 * 60 * 1000;
     const FALLBACK_REPO = { owner: "K3Soft-Hard", repo: "project-sandbox" };
 
     let projects = [];
+    let lastSyncedTime = null;
     let deferredInstallPrompt = null;
     let pinnedIds = new Set();
 
@@ -356,6 +390,7 @@
       return FALLBACK_REPO;
     }
 
+    // Converts "--" to a literal single "-", and single "-" or "_" to a space
     function toTitle(slug) {
       const PLACEHOLDER = "\u0000";
       return slug
@@ -372,6 +407,14 @@
       if (bytes < 1024) return `${bytes} B`;
       if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
       return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function formatSyncTime(ts) {
+      if (!ts) return "";
+      const d = new Date(ts);
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      return `synced ${hh}:${mm}`;
     }
 
     function extractProjects(tree) {
@@ -394,6 +437,7 @@
         const parts = item.path.split("/");
         if (parts.some((p) => p.startsWith(".") || p.startsWith("_"))) continue;
 
+        // 1. Root HTML file: name-name.html (excluding root index.html)
         if (parts.length === 1 && /\.html?$/i.test(parts[0]) && !/^index\.html?$/i.test(parts[0])) {
           list.push({
             id: parts[0],
@@ -406,6 +450,7 @@
           continue;
         }
 
+        // 2. Folder with index.html: folder/index.html (ignores folder/anythingelse.html)
         if (parts.length === 2 && /^index\.html?$/i.test(parts[1])) {
           const folder = parts[0];
           list.push({
@@ -429,6 +474,7 @@
         try {
           const cached = JSON.parse(safeGetStorage(STORAGE_KEYS.cache) || "null");
           if (cached && cached.key === key && Date.now() - cached.time < CACHE_TTL && Array.isArray(cached.tree)) {
+            lastSyncedTime = cached.time;
             return cached.tree;
           }
         } catch (_) {}
@@ -452,12 +498,19 @@
       const treeData = await treeRes.json();
       if (!Array.isArray(treeData.tree)) throw new Error("Invalid tree response");
 
+      lastSyncedTime = Date.now();
       safeSetStorage(
         STORAGE_KEYS.cache,
-        JSON.stringify({ key, time: Date.now(), tree: treeData.tree })
+        JSON.stringify({ key, time: lastSyncedTime, tree: treeData.tree })
       );
 
       return treeData.tree;
+    }
+
+    function compareProjects(a, b, mode) {
+      if (mode === "size-asc") return a.bytes - b.bytes || a.title.localeCompare(b.title);
+      if (mode === "size-desc") return b.bytes - a.bytes || a.title.localeCompare(b.title);
+      return a.title.localeCompare(b.title);
     }
 
     function buildCard(p) {
@@ -482,9 +535,30 @@
 
       titleGroup.append(title, detected);
 
+      const cardActions = document.createElement("div");
+      cardActions.className = "card-actions";
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "icon-btn";
+      copyBtn.title = "Copy direct link";
+      copyBtn.textContent = "⎘";
+      copyBtn.onclick = async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const fullUrl = new URL(p.href, window.location.href).href;
+        try {
+          await navigator.clipboard.writeText(fullUrl);
+          copyBtn.textContent = "✓";
+          setTimeout(() => {
+            copyBtn.textContent = "⎘";
+          }, 900);
+        } catch (_) {}
+      };
+
       const pinBtn = document.createElement("button");
       pinBtn.type = "button";
-      pinBtn.className = isPinned ? "pin-btn pinned" : "pin-btn";
+      pinBtn.className = isPinned ? "icon-btn pinned" : "icon-btn";
       pinBtn.title = isPinned ? "Unpin favorite" : "Pin to favorites";
       pinBtn.textContent = isPinned ? "★" : "☆";
       pinBtn.onclick = (e) => {
@@ -499,7 +573,8 @@
         render();
       };
 
-      head.append(titleGroup, pinBtn);
+      cardActions.append(copyBtn, pinBtn);
+      head.append(titleGroup, cardActions);
 
       const foot = document.createElement("div");
       foot.className = "card-foot";
@@ -541,7 +616,9 @@
       const contentEl = document.getElementById("content");
       const statusEl = document.getElementById("status");
       const countEl = document.getElementById("countLabel");
+      const syncedEl = document.getElementById("syncedLabel");
       const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const sortMode = document.getElementById("sortSelect").value;
 
       const matching = projects.filter((p) => {
         if (!query) return true;
@@ -551,6 +628,7 @@
         );
       });
 
+      syncedEl.textContent = formatSyncTime(lastSyncedTime);
       countEl.textContent = `${matching.length} ${matching.length === 1 ? "project" : "projects"}`;
       contentEl.innerHTML = "";
 
@@ -564,11 +642,11 @@
 
       const pinned = matching
         .filter((p) => pinnedIds.has(p.id))
-        .sort((a, b) => a.title.localeCompare(b.title));
+        .sort((a, b) => compareProjects(a, b, sortMode));
 
       const others = matching
         .filter((p) => !pinnedIds.has(p.id))
-        .sort((a, b) => a.title.localeCompare(b.title));
+        .sort((a, b) => compareProjects(a, b, sortMode));
 
       if (pinned.length > 0) {
         contentEl.appendChild(renderSection(`Pinned (${pinned.length})`, pinned, true));
@@ -628,8 +706,28 @@
       applyTheme(current === "dark" ? "light" : "dark");
     };
 
+    const sortSelect = document.getElementById("sortSelect");
+    sortSelect.value = safeGetStorage(STORAGE_KEYS.sort) || "name";
+    sortSelect.onchange = () => {
+      safeSetStorage(STORAGE_KEYS.sort, sortSelect.value);
+      render();
+    };
+
     document.getElementById("reloadBtn").onclick = hardReload;
-    document.getElementById("searchInput").oninput = render;
+
+    const searchInput = document.getElementById("searchInput");
+    searchInput.oninput = render;
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "/" && document.activeElement !== searchInput) {
+        e.preventDefault();
+        searchInput.focus();
+      } else if (e.key === "Escape" && document.activeElement === searchInput) {
+        searchInput.value = "";
+        searchInput.blur();
+        render();
+      }
+    });
 
     const installBtn = document.getElementById("installBtn");
     window.addEventListener("beforeinstallprompt", (e) => {
